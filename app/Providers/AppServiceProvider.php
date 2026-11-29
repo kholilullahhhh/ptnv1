@@ -30,6 +30,81 @@ class AppServiceProvider extends ServiceProvider
             \App\Contracts\Repositories\ProductsRepository::class,
             \App\Repositories\ProductsRepository::class
         );
+        $this->app->bind(
+            \App\Contracts\Repositories\OrganizationRepository::class,
+            \App\Repositories\OrganizationRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\FarmerProfileRepository::class,
+            \App\Repositories\FarmerProfileRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\CoffeeCommodityRepository::class,
+            \App\Repositories\CoffeeCommodityRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\CoffeeVarietyRepository::class,
+            \App\Repositories\CoffeeVarietyRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\CoffeeGradeRepository::class,
+            \App\Repositories\CoffeeGradeRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\FarmerLandRepository::class,
+            \App\Repositories\FarmerLandRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\CollectorAssignmentRepository::class,
+            \App\Repositories\CollectorAssignmentRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\LandVerificationRepository::class,
+            \App\Repositories\LandVerificationRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\CollectorReportRepository::class,
+            \App\Repositories\CollectorReportRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\CoffeeHarvestRepository::class,
+            \App\Repositories\CoffeeHarvestRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\CoffeeLotRepository::class,
+            \App\Repositories\CoffeeLotRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\LotLineageRepository::class,
+            \App\Repositories\LotLineageRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\CoffeeQualityInspectionRepository::class,
+            \App\Repositories\CoffeeQualityInspectionRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\GlobalPriceRepository::class,
+            \App\Repositories\GlobalPriceRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\ExchangeRateRepository::class,
+            \App\Repositories\ExchangeRateRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\PriceFormulaRepository::class,
+            \App\Repositories\PriceFormulaRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\PriceCalculationRepository::class,
+            \App\Repositories\PriceCalculationRepository::class
+        );
+        $this->app->bind(\App\Contracts\Repositories\OfferRepository::class, \App\Repositories\OfferRepository::class);
+        $this->app->bind(\App\Contracts\Repositories\TransactionRepository::class, \App\Repositories\TransactionRepository::class);
+        $this->app->bind(\App\Contracts\Repositories\TransactionItemRepository::class, \App\Repositories\TransactionItemRepository::class);
+        $this->app->bind(\App\Contracts\Repositories\InventoryStockRepository::class, \App\Repositories\InventoryStockRepository::class);
+        $this->app->bind(\App\Contracts\Repositories\StockMovementRepository::class, \App\Repositories\StockMovementRepository::class);
+        $this->app->bind(\App\Contracts\Repositories\ContractRepository::class, \App\Repositories\ContractRepository::class);
+        $this->app->bind(\App\Contracts\Repositories\PaymentRepository::class, \App\Repositories\PaymentRepository::class);
     }
 
     /**
@@ -90,7 +165,7 @@ class AppServiceProvider extends ServiceProvider
 
         config([
             'variables' => [
-                'templateName' => $settingService->get('app_name', 'Base Laravel'),
+                'templateName' => $settingService->get('app_name', 'COFTRACE'),
                 'templateDescription' => $settingService->get('app_description', 'Base project builder'),
                 'templateKeyword' => $settingService->get('app_keywords', 'laravel, dashboard'),
                 'templateLogo' => $settingService->get('app_logo'),

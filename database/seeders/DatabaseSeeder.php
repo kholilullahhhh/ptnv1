@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace Database\Seeders;
 
@@ -13,9 +13,18 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RoleAndMenuSeeder::class,
+            CoffeeRolesSeeder::class,
+            CoffeeMenuSeeder::class,
+            CoffeeMasterSeeder::class,
+            CoffeePhase4MenuSeeder::class,
+            CoffeePhase5MenuSeeder::class,
+            CoffeePhase6MenuSeeder::class,
+            MenuCleanupSeeder::class,
             UserSeeder::class,
             SettingSeeder::class,
             ExtraMenuSeeder::class,
         ]);
     }
 }
+
+

@@ -3,6 +3,79 @@
 * File include item demo only specific css only
 ******************************************************************************/
 
+/* Compact UI adjustments */
+html {
+  font-size: 14px;
+}
+
+body {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.card .card-header,
+.card .card-body,
+.card .card-footer {
+  padding: 1rem;
+}
+
+.card .table th,
+.card .table td,
+.table th,
+.table td {
+  padding: 0.625rem 0.875rem;
+  font-size: 0.92rem;
+}
+
+.btn {
+  --bs-btn-padding-y: 0.42rem;
+  --bs-btn-padding-x: 0.95rem;
+  --bs-btn-font-size: 0.875rem;
+}
+
+.btn-sm,
+.btn-group-sm > .btn {
+  --bs-btn-padding-y: 0.28rem;
+  --bs-btn-padding-x: 0.65rem;
+  --bs-btn-font-size: 0.8125rem;
+}
+
+.form-control,
+.form-select {
+  padding: 0.55rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.form-label,
+.col-form-label {
+  font-size: 0.875rem;
+  margin-bottom: 0.35rem;
+}
+
+.menu .menu-item .menu-link {
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+  font-size: 0.9rem;
+}
+
+.menu .menu-header {
+  margin-top: 0.75rem;
+  font-size: 0.72rem;
+}
+
+.navbar-nav .nav-link,
+.dropdown-item {
+  font-size: 0.875rem;
+}
+
+.badge {
+  font-size: 0.72em;
+}
+
+h4, .h4 { font-size: 1.3rem; }
+h5, .h5 { font-size: 1.1rem; }
+h6, .h6 { font-size: 0.95rem; }
+
 .light-style .menu .app-brand.demo {
     height: 64px;
 }

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+-   **Coffee Platform Foundation (Phase 3)**: Master data kopi (organizations, farmer profiles, commodities, varieties, grades), role/menu seeders, role-based dashboards, kontrak repository/service, dan Pest coverage.
+-   **Core Business (Phase 4)**: W1 lahan/penugasan/verifikasi laporan collector (append-only, transisi status + audit), W2 panen → lot dengan kode unik, W3 inspeksi kualitas dan update grade lot, W4 harga acuan global/kurs/formula/kalkulasi indikatif (snapshot, bukan harga transaksi).
+-   **Trading (Phase 5)**: Penawaran, transaksi, item transaksi, inventory stock, stock movements (satu pintu stok), kontrak, pembayaran parsial/konfirmasi. Accept offer membuat transaksi dan memindahkan stok secara atomik (DB transaction + lock).
+-   **Reporting & Notifications (Phase 6)**: Ringkasan laporan ter-scope per role dengan export Excel/PDF, notifikasi database Laravel (bell navbar + halaman), trigger notifikasi DB untuk accept offer, konfirmasi pembayaran, assignment collector, dan hasil verifikasi lahan.
+-   **Tests**: `CoffeeMasterTest`, `CoffeePhase4Test`, `CoffeePhase5Test`, `CoffeePhase6Test` (Pest, SQLite `:memory:`).
+
 ## [1.4.0] - 2026-02-23
 
 ### Added

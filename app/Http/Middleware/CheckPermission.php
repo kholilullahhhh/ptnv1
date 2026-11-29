@@ -25,6 +25,16 @@ class CheckPermission
             'destroy' => 'delete',
             'health' => 'read',
             'backup' => 'create',
+            // Aksi workflow modul kopi (Phase 4)
+            'submit' => 'update',
+            'start' => 'update',
+            'finalize' => 'update',
+            'calculate' => 'create',
+            // Aksi workflow trading (Phase 5)
+            'accept' => 'update',
+            'reject' => 'update',
+            'cancel' => 'update',
+            'confirm' => 'update',
         ];
 
         // Full route-name map, checked before the suffix map
@@ -32,6 +42,8 @@ class CheckPermission
             'products.export.excel' => 'read',
             'products.export.pdf' => 'read',
             'products.import.excel' => 'create',
+            'reports.export.excel' => 'read',
+            'reports.export.pdf' => 'read',
             'settings.clear-cache' => 'update',
         ];
 
@@ -53,3 +65,4 @@ class CheckPermission
         return $next($request);
     }
 }
+

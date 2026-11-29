@@ -1,0 +1,55 @@
+@extends('layouts/layoutMaster')
+
+@section('title', 'Penugasan Collector')
+
+@section('content')
+   @php $role = auth()->user()->role->slug ?? ''; @endphp
+   <div class="container-xxl flex-grow-1 container-p-y">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+         <h4 class="fw-bold mb-0"><span class="text-muted fw-light">Lahan & Produksi /</span> Penugasan Collector</h4>
+         @if (in_array($role, ['super-admin','admin']))
+            <a href="{{ route('assignments.create') }}" class="btn btn-primary"><i class="ri-add-line me-1"></i> Buat Penugasan</a>
+         @endif
+      </div>
+      <div class="card">
+         <div class="table-responsive">
+            <table class="table table-hover">
+               <thead><tr><th>#</th><th>Lahan</th><th>Petani</th><th>Collector</th><th>Status</th><th>Ditugaskan</th><th class="text-center">Aksi</th></tr></thead>
+               <tbody>
+                  @forelse($assignments as $i => $a)
+                     @php
+                        $map = ['assigned'=>['bg-label-warning','Ditugaskan'],'in_progress'=>['bg-label-info','Berjalan'],'completed'=>['bg-label-success','Selesai'],'cancelled'=>['bg-label-secondary','Dibatalkan']];
+                        [$cls,$lbl] = $map[$a->status] ?? ['bg-label-secondary',$a->status];
+                     @endphp
+                     <tr>
+                        <td>{{ $i+1 }}</td>
+                        <td>{{ $a->land->name ?? '-' }}</td>
+                        <td>{{ $a->land->farmer->name ?? '-' }}</td>
+                        <td>{{ $a->collector->name ?? '-' }}</td>
+                        <td><span class="badge {{ $cls }}">{{ $lbl }}</span></td>
+                        <td>{{ $a->assigned_at?->format('d M Y H:i') ?? '-' }}</td>
+                        <td class="text-center">
+                           <div class="d-flex justify-content-center gap-1">
+                              @if ($role === 'collector' && $a->collector_id === auth()->id() && $a->status === 'assigned')
+                                 <form action="{{ route('assignments.start', $a->id) }}" method="POST" class="d-inline">@csrf
+                                    <button class="btn btn-sm btn-outline-primary" title="Mulai"><i class="ri-play-line"></i></button>
+                                 </form>
+                              @endif
+                              @if (in_array($role, ['super-admin','admin']) && in_array($a->status, ['assigned','in_progress']))
+                                 <form action="{{ route('assignments.destroy', $a->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Batalkan penugasan ini?')">
+                                    @csrf @method('DELETE')
+                                    <button class="btn btn-sm btn-outline-danger" title="Batalkan"><i class="ri-close-line"></i></button>
+                                 </form>
+                              @endif
+                           </div>
+                        </td>
+                     </tr>
+                  @empty
+                     <tr><td colspan="7" class="text-center py-4 text-muted">Belum ada penugasan.</td></tr>
+                  @endforelse
+               </tbody>
+            </table>
+         </div>
+      </div>
+   </div>
+@endsection

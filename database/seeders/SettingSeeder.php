@@ -13,7 +13,7 @@ class SettingSeeder extends Seeder
             // General
             [
                 'key' => 'app_name',
-                'value' => 'Base Laravel',
+                'value' => 'COFTRACE',
                 'group' => 'general',
                 'type' => 'text',
                 'label' => 'Nama Aplikasi',

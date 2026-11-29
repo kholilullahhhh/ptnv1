@@ -1,11 +1,15 @@
-<?php
+﻿<?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PublicLandingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductsController;
+
+// Public landing page
+Route::get('/', [PublicLandingController::class, 'index'])->name('public.landing');
 
 // Auth Routes
 Route::get('login', [AuthController::class, 'showLogin'])->name('login');
@@ -15,8 +19,8 @@ Route::post('register', [AuthController::class, 'register']);
 Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware(['auth'])->group(function () {
-    // Dashboard as home page
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    // Dashboard
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // User CRUD routes
     Route::resource('user', UserController::class)->middleware('check.permission:user.index');
@@ -57,3 +61,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('system/backup', [\App\Http\Controllers\SystemController::class, 'backup'])->name('system.backup')->middleware('check.permission:system.health');
 });
 
+// Modular routes (satu file per modul, tetap berada di bawah guard auth masing-masing)
+require __DIR__ . '/modules/master.php';
+require __DIR__ . '/modules/production.php';
+require __DIR__ . '/modules/pricing.php';
+require __DIR__ . '/modules/trading.php';
+require __DIR__ . '/modules/reporting.php';

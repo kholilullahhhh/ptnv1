@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Helpers\ResponseHelper;
+use App\Http\Requests\FarmerProfileRequest;
+use App\Models\FarmerProfile;
+use App\Models\Role;
+use App\Models\User;
+use App\Services\FarmerProfileService;
+
+class FarmerProfileController extends Controller
+{
+    public function __construct(
+        protected FarmerProfileService $service
+    ) {}
+
+    public function index()
+    {
+        $farmers = $this->service->all();
+        $farmers = $farmers->sortBy('user.name')->values();
+
+        return view('pages.farmers.index', compact('farmers'));
+    }
+
+    public function create()
+    {
+        $users = $this->availableUsers();
+
+        return view('pages.farmers.create', compact('users'));
+    }
+
+    public function store(FarmerProfileRequest $request)
+    {
+        $this->service->create($request->validated());
+
+        return redirect()->route('farmers.index')->with('success', 'Profil petani berhasil ditambahkan');
+    }
+
+    public function edit(int $id)
+    {
+        $farmer = $this->service->find($id);
+
+        return view('pages.farmers.edit', compact('farmer'));
+    }
+
+    public function update(FarmerProfileRequest $request, int $id)
+    {
+        $this->service->update($id, $request->validated());
+
+        return redirect()->route('farmers.index')->with('success', 'Profil petani berhasil diperbarui');
+    }
+
+    public function destroy(int $id)
+    {
+        try {
+            $this->service->delete($id);
+
+            if (request()->wantsJson()) {
+                return ResponseHelper::success(null, 'Profil petani berhasil dihapus');
+            }
+
+            return redirect()->route('farmers.index')->with('success', 'Profil petani berhasil dihapus');
+        } catch (\Exception $e) {
+            if (request()->wantsJson()) {
+                return ResponseHelper::error('Gagal menghapus profil petani: ' . $e->getMessage());
+            }
+
+            return redirect()->back()->with('error', 'Gagal menghapus profil petani');
+        }
+    }
+
+    /**
+     * User dengan role farmer yang belum memiliki profil.
+     */
+    private function availableUsers()
+    {
+        $linkedUserIds = FarmerProfile::withTrashed()->pluck('user_id');
+        $farmerRole = Role::where('slug', 'farmer')->first();
+
+        if (! $farmerRole) {
+            return collect();
+        }
+
+        return User::where('role_id', $farmerRole->id)
+            ->whereNotIn('id', $linkedUserIds)
+            ->get();
+    }
+}

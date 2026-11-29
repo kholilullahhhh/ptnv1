@@ -3,6 +3,8 @@
    $configData = Helper::appClasses();
 
    // Helper function to check if a menu item or any of its children is active (recursive)
+   // Guard: compiled view can be included multiple times in one process (e.g. tests)
+   if (!function_exists('isMenuItemActive')) {
    function isMenuItemActive($item, $currentRouteName, $currentUrl)
    {
        // Check if this item itself is active
@@ -36,8 +38,10 @@
 
        return false;
    }
+   }
 
    // Helper function to check if any child (recursive) is active
+   if (!function_exists('hasActiveChild')) {
    function hasActiveChild($item, $currentRouteName, $currentUrl)
    {
        $children = $item->submenu ?? ($item->children ?? []);
@@ -58,6 +62,7 @@
 
        return false;
    }
+   }
 @endphp
 
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
@@ -65,7 +70,7 @@
    <!-- ! Hide app brand if navbar-full -->
    @if (!isset($navbarFull))
       <div class="app-brand demo">
-         <a href="{{ url('/') }}" class="app-brand-link">
+         <a href="{{ route('dashboard') }}" class="app-brand-link">
             <span class="app-brand-logo demo">
                @if (config('variables.templateLogo'))
                   <img src="{{ asset('storage/' . config('variables.templateLogo')) }}" alt="Logo" height="30">

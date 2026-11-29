@@ -3,5 +3,19 @@
 //  Copy and paste variables as needed, modify their values, and remove the !default flag.
 //  ===================================================================================================================
 
-// $font-size-root: 14px !default;
-// $success: #00ff00 !default;
+// Compact UI sizing (global rem scale)
+$font-size-root: 14px;
+
+$card-spacer-y: 1rem;
+$card-spacer-x: 1rem;
+$card-cap-padding-y: 1rem;
+$card-cap-padding-x: 1rem;
+
+$table-cell-padding-y: 0.625rem;
+$table-cell-padding-x: 0.875rem;
+$table-head-padding-y: 1rem;
+$table-head-padding-y-sm: 0.875rem;
+
+$input-padding-y: 0.65rem;
+$input-padding-x: 0.875rem;
+$btn-padding-y: 0.42rem;
