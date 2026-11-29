@@ -4,7 +4,7 @@
   $customizerHidden = 'customizer-hide';
 @endphp
 <html lang="{{ session()->get('locale') ?? app()->getLocale() }}"
-  class="{{ $configData['style'] }}-style layout-navbar-fixed layout-wide {{ $customizerHidden }}"
+  class="{{ $configData['style'] }}-style layout-wide {{ $customizerHidden }}"
   dir="{{ $configData['textDirection'] }}" data-theme="{{ $configData['theme'] }}"
   data-assets-path="{{ asset('/assets') . '/' }}" data-base-url="{{ url('/') }}" data-framework="laravel"
   data-template="front-menu-{{ $configData['themeOpt'] }}-{{ $configData['styleOpt'] }}"

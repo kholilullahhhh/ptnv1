@@ -17,7 +17,7 @@
 
 {{-- HERO --}}
 <section id="hero" class="lp-hero">
-  <div class="lp-hero-bg" role="img" aria-label="Perkebunan kopi dengan lanskap hijau"></div>
+  <div class="lp-hero-bg" role="img" aria-label="Perkebunan kopi dengan lanskap hijau" style="background-image: url('{{ asset('images/landing/hero-coffee-plantation.jpg') }}');"></div>
   <div class="lp-hero-overlay"></div>
   <div class="container">
     <div class="lp-hero-content">
@@ -201,7 +201,7 @@
         <span class="lp-eyebrow">Alur Perdagangan</span>
         <h2 class="lp-title">Proses terstruktur, dari registrasi hingga ekspor.</h2>
         <p class="lp-lead mb-4">COFTRACE dirancang untuk mendukung alur perdagangan kopi yang dapat diaudit: data dicatat, diverifikasi, diproses, dan ditelusuri di setiap tahap.</p>
-        <img src="{{ asset('images/landing/quality-green-beans.jpg') }}" alt="Biji kopi hijau untuk pemeriksaan kualitas" class="lp-story-img" loading="lazy" style="min-height:300px;">
+        <img src="{{ asset('images/landing/quality-green-beans.jpg') }}" alt="Biji kopi hijau untuk pemeriksaan kualitas" class="lp-story-img lp-workflow-img" loading="lazy">
       </div>
       <div class="col-lg-7">
         @php
@@ -214,12 +214,14 @@
             ['06','Kontrak, pembayaran, pengiriman','Kontrak disepakati, pembayaran dipantau, dan pengiriman/ekspor dikelola.'],
           ];
         @endphp
-        @foreach($steps as $step)
-        <div class="lp-step">
-          <div class="lp-step-num">{{ $step[0] }}</div>
-          <div><h3>{{ $step[1] }}</h3><p>{{ $step[2] }}</p></div>
-        </div>
-        @endforeach
+        <ol class="lp-step-list">
+          @foreach($steps as $step)
+          <li class="lp-step">
+            <span class="lp-step-num" aria-hidden="true">{{ $step[0] }}</span>
+            <div class="lp-step-body"><h3>{{ $step[1] }}</h3><p>{{ $step[2] }}</p></div>
+          </li>
+          @endforeach
+        </ol>
       </div>
     </div>
   </div>
@@ -247,7 +249,7 @@
       @foreach($benefits as $b)
       <div class="col-md-6 col-lg-4">
         <div class="lp-benefit">
-          <h3><i class="{{ $b[1] }}"></i>{{ $b[0] }}</h3>
+          <h3><i class="{{ $b[1] }}" aria-hidden="true"></i>{{ $b[0] }}</h3>
           <ul>@foreach($b[2] as $item)<li>{{ $item }}</li>@endforeach</ul>
         </div>
       </div>
@@ -296,7 +298,7 @@
 
 {{-- FINAL CTA --}}
 <section class="lp-cta">
-  <div class="lp-cta-bg" role="img" aria-label="Gudang dan logistik perdagangan kopi"></div>
+  <div class="lp-cta-bg" role="img" aria-label="Gudang dan logistik perdagangan kopi" style="background-image: url('{{ asset('images/landing/supply-chain-warehouse.jpg') }}');"></div>
   <div class="lp-cta-overlay"></div>
   <div class="container">
     <div class="lp-cta-content">
