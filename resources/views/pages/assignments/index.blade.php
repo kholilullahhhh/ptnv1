@@ -23,13 +23,22 @@
                      @endphp
                      <tr>
                         <td>{{ $i+1 }}</td>
-                        <td>{{ $a->land->name ?? '-' }}</td>
+                        <td>
+                           {{ $a->land->name ?? '-' }}
+                           @if ($a->land?->land_code)
+                              <div class="small text-muted">{{ $a->land->land_code }}</div>
+                           @endif
+                        </td>
                         <td>{{ $a->land->farmer->name ?? '-' }}</td>
                         <td>{{ $a->collector->name ?? '-' }}</td>
                         <td><span class="badge {{ $cls }}">{{ $lbl }}</span></td>
                         <td>{{ $a->assigned_at?->format('d M Y H:i') ?? '-' }}</td>
                         <td class="text-center">
                            <div class="d-flex justify-content-center gap-1">
+                              <a href="{{ route('lands.show', $a->land_id) }}" class="btn btn-sm btn-outline-info"
+                                 title="Lihat Peta Lahan">
+                                 <i class="ri-map-2-line"></i>
+                              </a>
                               @if ($role === 'collector' && $a->collector_id === auth()->id() && $a->status === 'assigned')
                                  <form action="{{ route('assignments.start', $a->id) }}" method="POST" class="d-inline">@csrf
                                     <button class="btn btn-sm btn-outline-primary" title="Mulai"><i class="ri-play-line"></i></button>

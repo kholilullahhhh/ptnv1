@@ -1,4 +1,4 @@
-﻿/* COFTRACE Public Landing - namespaced, isolated from Sneat dashboard */
+/* COFTRACE Public Landing - namespaced, isolated from Sneat dashboard */
 .public-landing {
   --lp-forest: #183D2B;
   --lp-forest-2: #24543d;
@@ -18,8 +18,11 @@
   padding-top: 0;
   margin-top: 0;
 }
-html:has(body.public-landing) { background: var(--lp-forest); margin: 0; padding: 0; }
-body.public-landing { background: var(--lp-forest); margin: 0; padding: 0; border: 0; }
+html:has(body.public-landing),
+html:has(body.public-landing) body { background: var(--lp-forest) !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+body.public-landing { background: var(--lp-forest) !important; margin: 0 !important; padding: 0 !important; padding-top: 0 !important; margin-top: 0 !important; border: 0 !important; }
+body.public-landing::before, body.public-landing::after { display: none !important; content: none !important; }
+body.public-landing > main { margin: 0 !important; padding: 0 !important; padding-top: 0 !important; display: block; background: var(--lp-offwhite); }
 .public-landing h1,.public-landing h2,.public-landing h3,.public-landing .lp-serif { font-family: 'Cormorant Garamond', serif; }
 .public-landing img { max-width: 100%; height: auto; }
 .public-landing a { text-decoration: none; }
@@ -66,9 +69,14 @@ body.public-landing { background: var(--lp-forest); margin: 0; padding: 0; borde
 .public-landing .lp-nav.is-scrolled .lp-nav-link { color:rgba(255,255,255,.86); }
 .public-landing .lp-nav.is-scrolled .lp-nav-link:hover,.public-landing .lp-nav.is-scrolled .lp-nav-link:focus { color:#fff; }
 .public-landing .lp-nav-actions { display:flex; align-items:center; gap:.75rem; margin-left:auto; }
+.public-landing .lp-nav .lp-nav-actions .lp-btn-ghost:hover,
+.public-landing .lp-nav .lp-nav-actions .lp-btn-ghost:focus-visible { background:rgba(255,255,255,.28) !important; border-color:rgba(255,255,255,.65) !important; color:#fff !important; }
 .public-landing .lp-nav.is-scrolled .lp-btn-ghost { color:#fff; border-color:rgba(255,255,255,.35); background:rgba(255,255,255,.05); }
-.public-landing .lp-nav.is-scrolled .lp-btn-ghost:hover { background:rgba(255,255,255,.15); color:#fff; }
+.public-landing .lp-nav.is-scrolled .lp-nav-actions .lp-btn-ghost:hover,
+.public-landing .lp-nav.is-scrolled .lp-nav-actions .lp-btn-ghost:focus-visible { background:rgba(255,255,255,.22) !important; border-color:rgba(255,255,255,.65) !important; color:#fff !important; }
 .public-landing .lp-nav .lp-btn-primary { box-shadow:0 8px 20px rgba(24,61,43,.2); }
+.public-landing .lp-nav .lp-nav-actions .lp-btn-primary:hover,
+.public-landing .lp-nav .lp-nav-actions .lp-btn-primary:focus-visible { background:#2f6b4f !important; border-color:#2f6b4f !important; color:#fff !important; box-shadow:0 10px 24px rgba(24,61,43,.28); }
 @media (max-width: 991.98px) {
   .public-landing .lp-nav.is-scrolled .lp-nav-inner { border-radius:16px; padding:.55rem .75rem .55rem 1rem; }
   .public-landing .lp-nav-menu.collapse:not(.show) { display:none; }
@@ -79,7 +87,11 @@ body.public-landing { background: var(--lp-forest); margin: 0; padding: 0; borde
   .public-landing .lp-nav-link:hover, .public-landing .lp-nav.is-scrolled .lp-nav-link:hover { color:var(--lp-forest); }
   .public-landing .lp-nav-actions { margin-left:0; flex-direction:column; align-items:stretch; }
   .public-landing .lp-nav .lp-nav-actions .lp-btn-ghost, .public-landing .lp-nav.is-scrolled .lp-nav-actions .lp-btn-ghost { color:var(--lp-forest); border-color:var(--lp-line); background:transparent; }
+  .public-landing .lp-nav .lp-nav-actions .lp-btn-ghost:hover, .public-landing .lp-nav.is-scrolled .lp-nav-actions .lp-btn-ghost:hover,
+  .public-landing .lp-nav .lp-nav-actions .lp-btn-ghost:focus-visible, .public-landing .lp-nav.is-scrolled .lp-nav-actions .lp-btn-ghost:focus-visible { color:var(--lp-forest) !important; border-color:var(--lp-forest) !important; background:rgba(24,61,43,.1) !important; }
   .public-landing .lp-nav .lp-nav-actions .lp-btn-primary { width:100%; box-shadow:none; }
+  .public-landing .lp-nav .lp-nav-actions .lp-btn-primary:hover, .public-landing .lp-nav.is-scrolled .lp-nav-actions .lp-btn-primary:hover,
+  .public-landing .lp-nav .lp-nav-actions .lp-btn-primary:focus-visible, .public-landing .lp-nav.is-scrolled .lp-nav-actions .lp-btn-primary:focus-visible { background:#2f6b4f !important; border-color:#2f6b4f !important; color:#fff !important; }
 }
 
 /* Sections */
@@ -100,7 +112,7 @@ body.public-landing { background: var(--lp-forest); margin: 0; padding: 0; borde
 .public-landing .lp-section-head.center .lp-lead { margin-left:auto; margin-right:auto; }
 
 /* Hero */
-.public-landing .lp-hero { position:relative; min-height:100vh; display:flex; align-items:center; padding:148px 0 104px; color:#fff; overflow:hidden; background-color:var(--lp-forest); margin-top:0; border-top:0; isolation:isolate; }
+.public-landing #hero.lp-hero, .public-landing .lp-hero { position:relative; min-height:100vh; display:flex; align-items:center; padding:248px 0 104px !important; color:#fff; overflow:hidden; background-color:var(--lp-forest); margin:-100px 0 0 0 !important; top:0 !important; border:0 !important; isolation:isolate; }
 .public-landing main { margin:0; padding:0; display:block; background:var(--lp-offwhite); }
 .public-landing .lp-hero-bg { position:absolute; inset:0; width:100%; height:100%; background:url('/images/landing/hero-coffee-plantation.jpg') center/cover no-repeat; transform:scale(1.01); z-index:0; }
 .public-landing .lp-hero-overlay { position:absolute; inset:0; z-index:1; background:linear-gradient(100deg, rgba(24,61,43,.72) 0%, rgba(24,61,43,.46) 45%, rgba(32,39,32,.28) 100%); }
@@ -118,11 +130,11 @@ body.public-landing { background: var(--lp-forest); margin: 0; padding: 0; borde
 .public-landing .lp-scroll-hint { position:absolute; left:50%; bottom:2rem; transform:translateX(-50%); z-index:2; color:rgba(255,255,255,.72); font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; display:flex; flex-direction:column; align-items:center; gap:.4rem; }
 .public-landing .lp-scroll-hint::after { content:''; width:1px; height:40px; background:rgba(255,255,255,.45); }
 @media (max-width: 991.98px) {
-  .public-landing .lp-hero { min-height:88vh; padding:132px 0 84px; }
+  .public-landing #hero.lp-hero, .public-landing .lp-hero { min-height:88vh; padding:220px 0 84px !important; margin-top:-88px !important; }
   .public-landing .lp-hero-title { max-width:100%; }
 }
 @media (max-width: 575.98px) {
-  .public-landing .lp-hero { min-height:auto; padding:124px 0 72px; }
+  .public-landing #hero.lp-hero, .public-landing .lp-hero { min-height:auto; padding:212px 0 72px !important; margin-top:-88px !important; }
   .public-landing .lp-hero-title { font-size:clamp(2.4rem,11vw,3.3rem); line-height:1.08; margin-bottom:1.25rem; }
   .public-landing .lp-hero-desc { font-size:1rem; line-height:1.75; margin-bottom:1.75rem; }
   .public-landing .lp-hero-actions { margin-bottom:2rem; }
@@ -221,7 +233,7 @@ body.public-landing { background: var(--lp-forest); margin: 0; padding: 0; borde
 .public-landing .lp-footer-links a:hover { color:#fff; }
 .public-landing .lp-footer-bottom { margin-top:3rem; padding:1.25rem 0; border-top:1px solid rgba(255,255,255,.1); display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; font-size:.82rem; color:rgba(255,255,255,.55); }
 
-@media (max-width: 991.98px) { .public-landing .lp-section, .public-landing .lp-cta { padding:72px 0; } .public-landing .lp-hero { min-height:auto; padding:132px 0 72px; } .public-landing .lp-story-img { min-height:320px; } }
+@media (max-width: 991.98px) { .public-landing .lp-section, .public-landing .lp-cta { padding:72px 0; } .public-landing #hero.lp-hero, .public-landing .lp-hero { min-height:auto; padding:220px 0 72px !important; margin-top:-88px !important; } .public-landing .lp-story-img { min-height:320px; } }
 @media (max-width: 575.98px) {
   .public-landing .lp-section, .public-landing .lp-cta { padding:56px 0; }
   .public-landing .lp-hero-actions .lp-btn, .public-landing .lp-cta-actions .lp-btn { width:100%; }
@@ -235,4 +247,39 @@ body.public-landing { background: var(--lp-forest); margin: 0; padding: 0; borde
 }
 @media (prefers-reduced-motion: reduce) {
   .public-landing *, .public-landing *::before, .public-landing *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+}
+
+/* Hard flush: eliminate any top gap above hero across browsers */
+html, body.public-landing { margin-top: 0 !important; padding-top: 0 !important; }
+body.public-landing { position: relative; top: 0 !important; }
+body.public-landing > .lp-nav + main,
+body.public-landing > main { margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; }
+body.public-landing > main > #hero.lp-hero:first-child { margin-top: -100px !important; }
+@media (max-width: 991.98px) { body.public-landing > main > #hero.lp-hero:first-child { margin-top: -88px !important; } }
+/* Nav action button hover - explicit overrides */
+.public-landing .lp-nav .lp-nav-actions a.lp-btn-primary:hover,
+.public-landing .lp-nav .lp-nav-actions a.lp-btn-primary:focus,
+.public-landing .lp-nav .lp-nav-actions a.lp-btn-primary:focus-visible,
+.public-landing .lp-nav.is-scrolled .lp-nav-actions a.lp-btn-primary:hover,
+.public-landing .lp-nav.is-scrolled .lp-nav-actions a.lp-btn-primary:focus,
+.public-landing .lp-nav.is-scrolled .lp-nav-actions a.lp-btn-primary:focus-visible { background:#24543d !important; border-color:#24543d !important; color:#fff !important; transform:translateY(-1px); box-shadow:0 10px 24px rgba(24,61,43,.28) !important; }
+.public-landing .lp-nav .lp-nav-actions a.lp-btn-ghost:hover,
+.public-landing .lp-nav .lp-nav-actions a.lp-btn-ghost:focus,
+.public-landing .lp-nav .lp-nav-actions a.lp-btn-ghost:focus-visible,
+.public-landing .lp-nav.is-scrolled .lp-nav-actions a.lp-btn-ghost:hover,
+.public-landing .lp-nav.is-scrolled .lp-nav-actions a.lp-btn-ghost:focus,
+.public-landing .lp-nav.is-scrolled .lp-nav-actions a.lp-btn-ghost:focus-visible { background:rgba(36,84,61,.52) !important; border-color:rgba(200,230,215,.55) !important; color:#fff !important; }
+@media (max-width: 991.98px) {
+  .public-landing .lp-nav .lp-nav-actions a.lp-btn-ghost:hover,
+  .public-landing .lp-nav .lp-nav-actions a.lp-btn-ghost:focus,
+  .public-landing .lp-nav .lp-nav-actions a.lp-btn-ghost:focus-visible,
+  .public-landing .lp-nav.is-scrolled .lp-nav-actions a.lp-btn-ghost:hover,
+  .public-landing .lp-nav.is-scrolled .lp-nav-actions a.lp-btn-ghost:focus,
+  .public-landing .lp-nav.is-scrolled .lp-nav-actions a.lp-btn-ghost:focus-visible { background:rgba(24,61,43,.1) !important; border-color:#24543d !important; color:#24543d !important; }
+  .public-landing .lp-nav .lp-nav-actions a.lp-btn-primary:hover,
+  .public-landing .lp-nav .lp-nav-actions a.lp-btn-primary:focus,
+  .public-landing .lp-nav .lp-nav-actions a.lp-btn-primary:focus-visible,
+  .public-landing .lp-nav.is-scrolled .lp-nav-actions a.lp-btn-primary:hover,
+  .public-landing .lp-nav.is-scrolled .lp-nav-actions a.lp-btn-primary:focus,
+  .public-landing .lp-nav.is-scrolled .lp-nav-actions a.lp-btn-primary:focus-visible { background:#24543d !important; border-color:#24543d !important; color:#fff !important; }
 }

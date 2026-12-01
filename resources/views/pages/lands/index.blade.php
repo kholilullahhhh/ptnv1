@@ -5,7 +5,7 @@
 @section('content')
    @php $role = auth()->user()->role->slug ?? ''; @endphp
    <div class="container-xxl flex-grow-1 container-p-y">
-      <div class="d-flex justify-content-between align-items-center mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
          <h4 class="fw-bold mb-0">
             <span class="text-muted fw-light">Lahan & Produksi /</span> Lahan Petani
          </h4>
@@ -16,19 +16,49 @@
          @endif
       </div>
 
+      <div class="card mb-4">
+         <div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+               <h5 class="card-title mb-0"><i class="ri-map-2-line me-1"></i> Peta Sebaran Lahan</h5>
+               <small class="text-muted">Visualisasi 2D batas lahan berdasarkan koordinat GeoJSON aktual.</small>
+            </div>
+            <div class="land-legend">
+               <span class="land-legend-item"><span class="land-legend-swatch" style="color:#FFC107"></span>Pending</span>
+               <span class="land-legend-item"><span class="land-legend-swatch" style="color:#28A745"></span>Verified</span>
+               <span class="land-legend-item"><span class="land-legend-swatch" style="color:#DC3545"></span>Rejected</span>
+               <span class="land-legend-item"><span class="land-legend-swatch" style="color:#FD7E14"></span>Revisi</span>
+            </div>
+         </div>
+         <div class="card-body">
+            <div class="land-map-wrapper">
+               <div id="lands-overview-map" class="land-map land-map-sm"></div>
+               <div id="lands-overview-empty" class="land-map-empty d-none">
+                  <i class="ri-map-pin-2-line ri-2x d-block mb-1"></i>
+                  Belum ada lahan dengan batas polygon. Tambahkan lahan lalu gambar batasnya pada peta.
+               </div>
+            </div>
+            <div class="form-text mt-2 mb-0">
+               <i class="ri-information-line me-1"></i>
+               Klik polygon untuk melihat ringkasan lahan. Warna polygon mengikuti status verifikasi.
+            </div>
+         </div>
+      </div>
+
       <div class="card">
-         <div class="card-header border-bottom">
+         <div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h5 class="card-title mb-0">Daftar Lahan</h5>
+            <span class="badge bg-label-primary">{{ $lands->count() }} lahan</span>
          </div>
          <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table table-hover align-middle">
                <thead>
                   <tr>
                      <th>#</th>
-                     <th>Nama Lahan</th>
+                     <th>Lahan</th>
                      <th>Petani</th>
                      <th>Varietas</th>
-                     <th>Luas (ha)</th>
+                     <th>Luas</th>
+                     <th>Batas</th>
                      <th>Status</th>
                      <th class="text-center">Aksi</th>
                   </tr>
@@ -39,43 +69,59 @@
                         <td>{{ $i + 1 }}</td>
                         <td>
                            <span class="fw-bold">{{ $land->name }}</span>
+                           <div class="small text-muted">{{ $land->land_code ?? '-' }}</div>
                            @if ($land->address)
-                              <br><small class="text-muted">{{ \Illuminate\Support\Str::limit($land->address, 60) }}</small>
+                              <small class="text-muted">{{ \Illuminate\Support\Str::limit($land->address, 60) }}</small>
                            @endif
                         </td>
                         <td>{{ $land->farmer->name ?? '-' }}</td>
                         <td>{{ $land->variety->name ?? '-' }}</td>
-                        <td>{{ number_format((float) $land->area_hectares, 2) }}</td>
+                        <td>
+                           <span class="fw-semibold">{{ number_format((float) $land->display_area_hectare, 2) }} ha</span>
+                           @if ($land->calculated_area_sqm)
+                              <div class="small text-muted">{{ number_format((float) $land->calculated_area_sqm, 0, ',', '.') }} m²</div>
+                           @endif
+                        </td>
+                        <td>
+                           @if ($land->hasBoundary())
+                              <span class="badge bg-label-success"><i class="ri-shape-line me-1"></i>Polygon</span>
+                           @else
+                              <span class="badge bg-label-secondary">Belum ada</span>
+                           @endif
+                        </td>
                         <td>
                            @php
-                              $statusMap = [
-                                  'draft' => ['bg-label-secondary', 'Draft'],
-                                  'submitted' => ['bg-label-warning', 'Diajukan'],
-                                  'verified' => ['bg-label-success', 'Terverifikasi'],
-                                  'rejected' => ['bg-label-danger', 'Ditolak'],
-                                  'revision' => ['bg-label-info', 'Revisi'],
+                              $statusClasses = [
+                                  'draft' => 'bg-label-warning',
+                                  'submitted' => 'bg-label-warning',
+                                  'verified' => 'bg-label-success',
+                                  'rejected' => 'bg-label-danger',
+                                  'revision' => 'bg-label-info',
                               ];
-                              [$cls, $label] = $statusMap[$land->status] ?? ['bg-label-secondary', $land->status];
+                              $cls = $statusClasses[$land->status] ?? 'bg-label-secondary';
                            @endphp
-                           <span class="badge {{ $cls }}">{{ $label }}</span>
+                           <span class="badge {{ $cls }}">{{ $land->status_label }}</span>
                         </td>
                         <td class="text-center">
                            <div class="d-flex justify-content-center gap-1 flex-wrap">
-                              <a href="{{ route('lands.show', $land->id) }}" class="btn btn-sm btn-outline-info" title="Detail">
+                              <a href="{{ route('lands.show', $land->id) }}" class="btn btn-sm btn-outline-info"
+                                 title="Detail & Peta">
                                  <i class="ri-eye-line"></i>
                               </a>
                               @if (in_array($role, ['super-admin', 'admin']) || ($role === 'farmer' && $land->farmer_id === auth()->id()))
                                  @if (in_array($land->status, ['draft', 'rejected', 'revision']))
                                     <form action="{{ route('lands.submit', $land->id) }}" method="POST" class="d-inline">
                                        @csrf
-                                       <button type="submit" class="btn btn-sm btn-outline-success" title="Ajukan Verifikasi"
+                                       <button type="submit" class="btn btn-sm btn-outline-success"
+                                          title="Ajukan Verifikasi"
                                           onclick="return confirm('Ajukan lahan ini untuk verifikasi?')">
                                           <i class="ri-send-plane-line"></i>
                                        </button>
                                     </form>
                                  @endif
                                  @if ($land->status !== 'verified')
-                                    <a href="{{ route('lands.edit', $land->id) }}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                    <a href="{{ route('lands.edit', $land->id) }}"
+                                       class="btn btn-sm btn-outline-primary" title="Edit">
                                        <i class="ri-pencil-line"></i>
                                     </a>
                                  @endif
@@ -89,7 +135,7 @@
                      </tr>
                   @empty
                      <tr>
-                        <td colspan="7" class="text-center py-5">
+                        <td colspan="8" class="text-center py-5">
                            <div class="text-muted">
                               <i class="ri-map-pin-2-line ri-3x mb-2"></i>
                               <p>Belum ada data lahan.</p>
@@ -101,10 +147,13 @@
             </table>
          </div>
       </div>
+
+      <script type="application/json" id="lands-map-data">@json($mapLands)</script>
    </div>
 @endsection
 
 @section('page-script')
+   @vite(['resources/assets/js/land-map.js'])
    <script>
       document.addEventListener('DOMContentLoaded', function() {
          $('.delete-record').on('click', function() {

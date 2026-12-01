@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResponseHelper;
+use App\Models\ActivityLog;
 use App\Models\CollectorAssignment;
 use App\Models\FarmerLand;
 use App\Models\Role;
@@ -37,8 +38,9 @@ class LandController extends Controller
         }
 
         $lands = $query->get();
+        $mapLands = $this->service->mapCollection($lands);
 
-        return view('pages.lands.index', compact('lands'));
+        return view('pages.lands.index', compact('lands', 'mapLands'));
     }
 
     public function create()
@@ -83,9 +85,27 @@ class LandController extends Controller
             'assignments.collector', 'harvests',
         ])->findOrFail($id);
 
-        $this->service->assertOwner($land);
+        $this->service->authorizeView($land);
 
-        return view('pages.lands.show', compact('land'));
+        $role = auth()->user()->role->slug ?? '';
+        $isAssignedCollector = $role === 'collector'
+            && $this->service->isAssignedCollector($land, auth()->id());
+
+        $activityLogs = ActivityLog::with('user')
+            ->where('subject_type', FarmerLand::class)
+            ->where('subject_id', $land->id)
+            ->latest()
+            ->limit(25)
+            ->get();
+
+        $mapData = $this->service->mapData($land);
+
+        return view('pages.lands.show', compact(
+            'land',
+            'mapData',
+            'activityLogs',
+            'isAssignedCollector'
+        ));
     }
 
     public function edit(int $id)

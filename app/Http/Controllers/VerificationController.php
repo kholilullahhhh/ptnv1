@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\CollectorAssignment;
 use App\Models\FarmerLand;
 use App\Models\LandVerification;
+use App\Services\LandService;
 use App\Services\VerificationService;
 
 class VerificationController extends Controller
 {
     public function __construct(
-        protected VerificationService $service
+        protected VerificationService $service,
+        protected LandService $landService
     ) {}
 
     /**
@@ -46,20 +48,46 @@ class VerificationController extends Controller
             $lands = FarmerLand::whereIn('id', CollectorAssignment::where('collector_id', $user->id)
                 ->whereIn('status', ['assigned', 'in_progress'])
                 ->pluck('land_id'))
-                ->with('farmer')
+                ->with(['farmer', 'variety'])
                 ->get();
         } else {
             // Admin dapat memverifikasi lahan submitted mana pun
-            $lands = FarmerLand::where('status', 'submitted')->with('farmer')->get();
+            $lands = FarmerLand::where('status', 'submitted')
+                ->with(['farmer', 'variety'])
+                ->get();
         }
 
-        return view('pages.verifications.create', compact('lands'));
+        $mapLands = $this->landService->mapCollection($lands);
+
+        return view('pages.verifications.create', compact('lands', 'mapLands'));
     }
 
     public function store(\App\Http\Requests\VerificationRequest $request)
     {
-        $this->service->verify($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('photos')) {
+            $data['photos'] = $this->uploadPhotos($request->file('photos'));
+        }
+
+        $this->service->verify($data);
 
         return redirect()->route('verifications.index')->with('success', 'Hasil verifikasi tersimpan');
+    }
+
+    /**
+     * @param  array<int, \Illuminate\Http\UploadedFile>  $files
+     * @return array<int, string>
+     */
+    private function uploadPhotos(array $files): array
+    {
+        $service = app(\App\Services\FileUploadService::class);
+        $paths = [];
+
+        foreach ($files as $file) {
+            $paths[] = $service->upload($file, 'verifications')->path;
+        }
+
+        return $paths;
     }
 }

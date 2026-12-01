@@ -4,24 +4,43 @@ namespace App\Services;
 
 use App\Models\FarmerLand;
 use App\Repositories\FarmerLandRepository;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 class LandService extends BaseService
 {
-    public function __construct(FarmerLandRepository $repository)
-    {
+    public function __construct(
+        FarmerLandRepository $repository,
+        protected LandGeometryService $geometry
+    ) {
         parent::__construct($repository);
     }
 
     /**
-     * Buat lahan baru — selalu berstatus draft.
+     * Buat lahan baru — selalu berstatus draft (pending) sampai diajukan.
      */
     public function create(array $data)
     {
         $data['status'] = 'draft';
         $data['submitted_at'] = null;
+        $data = $this->applyGeospatialData($data);
 
-        return parent::create($data);
+        $land = parent::create($data);
+
+        if ($land->hasBoundary()) {
+            $land->logCustomActivity(
+                'boundary_saved',
+                "Batas lahan '{$land->name}' disimpan ({$land->calculated_area_hectare} ha)",
+                [
+                    'area_sqm' => (float) $land->calculated_area_sqm,
+                    'area_hectare' => (float) $land->calculated_area_hectare,
+                    'point_count' => $this->geometry->pointCountFromGeometry($land->boundary_geojson),
+                ]
+            );
+        }
+
+        return $land;
     }
 
     /**
@@ -35,7 +54,22 @@ class LandService extends BaseService
 
         unset($data['status'], $data['submitted_at']);
 
-        return parent::update($id, $data);
+        $data = $this->applyGeospatialData($data, $land);
+        $updated = parent::update($id, $data);
+
+        if (array_key_exists('boundary_geojson', $data) && $updated->hasBoundary()) {
+            $updated->logCustomActivity(
+                'boundary_updated',
+                "Batas lahan '{$updated->name}' diperbarui ({$updated->calculated_area_hectare} ha)",
+                [
+                    'area_sqm' => (float) $updated->calculated_area_sqm,
+                    'area_hectare' => (float) $updated->calculated_area_hectare,
+                    'point_count' => $this->geometry->pointCountFromGeometry($updated->boundary_geojson),
+                ]
+            );
+        }
+
+        return $updated;
     }
 
     /**
@@ -85,5 +119,163 @@ class LandService extends BaseService
         if ($land->farmer_id !== $user->id) {
             abort(403, 'Anda hanya dapat mengelola lahan milik Anda sendiri.');
         }
+    }
+
+    /**
+     * Collector hanya boleh melihat lahan yang ditugaskan kepadanya.
+     * Pengepul/koperasi hanya boleh melihat lahan terverifikasi.
+     */
+    public function authorizeView(FarmerLand $land): void
+    {
+        $user = auth()->user();
+
+        if (! $user) {
+            abort(403);
+        }
+
+        $slug = $user->role->slug ?? '';
+
+        if (in_array($slug, ['super-admin', 'admin'], true)) {
+            return;
+        }
+
+        if ($land->farmer_id === $user->id) {
+            return;
+        }
+
+        if ($slug === 'collector') {
+            $assigned = $land->assignments()
+                ->where('collector_id', $user->id)
+                ->exists();
+
+            abort_unless($assigned, 403, 'Lahan ini tidak ditugaskan kepada Anda.');
+
+            return;
+        }
+
+        if (in_array($slug, ['pengepul', 'cooperative', 'exporter'], true)) {
+            abort_unless($land->status === 'verified', 403, 'Lahan belum terverifikasi.');
+            return;
+        }
+
+        abort(403, 'Anda tidak memiliki akses ke lahan ini.');
+    }
+
+    public function isAssignedCollector(FarmerLand $land, int $userId): bool
+    {
+        return $land->assignments()->where('collector_id', $userId)->exists();
+    }
+
+    /**
+     * Data siap pakai untuk peta Leaflet.
+     */
+    public function mapData(FarmerLand $land): array
+    {
+        $boundary = $land->boundary_geojson;
+        $outerRing = $this->outerRing($boundary);
+
+        return [
+            'id' => $land->id,
+            'code' => $land->land_code,
+            'name' => $land->name,
+            'owner' => $land->farmer->name ?? '-',
+            'variety' => $land->variety->name ?? '-',
+            'status' => $land->status,
+            'status_label' => $land->status_label,
+            'color' => $land->map_color,
+            'area_hectare' => (float) $land->display_area_hectare,
+            'area_sqm' => (float) ($land->calculated_area_sqm ?? 0),
+            'centroid_latitude' => $land->centroid_latitude !== null ? (float) $land->centroid_latitude : null,
+            'centroid_longitude' => $land->centroid_longitude !== null ? (float) $land->centroid_longitude : null,
+            'point_count' => $this->geometry->pointCountFromGeometry($boundary),
+            'boundary' => $boundary,
+            'detail' => $land->detail_geojson,
+            'coordinates' => $outerRing,
+            'plant_count' => $land->plant_count,
+            'submitted_at' => $land->submitted_at?->format('d M Y H:i'),
+            'created_at' => $land->created_at?->format('d M Y H:i'),
+            'show_url' => route('lands.show', $land->id),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, FarmerLand>  $lands
+     * @return array<int, array<string, mixed>>
+     */
+    public function mapCollection(Collection $lands): array
+    {
+        return $lands
+            ->filter(fn (FarmerLand $land) => $land->hasBoundary())
+            ->map(fn (FarmerLand $land) => $this->mapData($land))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array<int, array{0: float, 1: float}>
+     */
+    public function outerRing(?array $geometry): array
+    {
+        if (! is_array($geometry) || empty($geometry['coordinates'])) {
+            return [];
+        }
+
+        $coordinates = $geometry['type'] === 'Polygon'
+            ? $geometry['coordinates'][0] ?? []
+            : ($geometry['coordinates'][0][0] ?? []);
+
+        return array_map(
+            fn ($position) => [(float) $position[0], (float) $position[1]],
+            is_array($coordinates) ? $coordinates : []
+        );
+    }
+
+    /**
+     * Hitung dan simpan metadata geospasial dari boundary yang dikirim.
+     * Semua hasil kalkulasi dihitung ulang di backend — input klien tidak dipercaya.
+     */
+    private function applyGeospatialData(array $data, ?FarmerLand $existing = null): array
+    {
+        if (array_key_exists('boundary_geojson', $data)) {
+            if (empty($data['boundary_geojson'])) {
+                $data['boundary_geojson'] = null;
+                $data['centroid_latitude'] = null;
+                $data['centroid_longitude'] = null;
+                $data['calculated_area_sqm'] = null;
+                $data['calculated_area_hectare'] = null;
+                $data['boundary_updated_at'] = null;
+
+                if (($data['area_hectares'] ?? null) === null && $existing) {
+                    $data['area_hectares'] = $existing->area_hectares;
+                }
+            } else {
+                try {
+                    $metrics = $this->geometry->analyze($data['boundary_geojson']);
+                } catch (InvalidArgumentException $e) {
+                    abort(422, $e->getMessage());
+                }
+
+                $data['boundary_geojson'] = $metrics['geometry'];
+                $data['centroid_latitude'] = $metrics['centroid_lat'];
+                $data['centroid_longitude'] = $metrics['centroid_lon'];
+                $data['calculated_area_sqm'] = $metrics['area_sqm'];
+                $data['calculated_area_hectare'] = $metrics['area_hectare'];
+                $data['boundary_updated_at'] = now();
+
+                // area_hectares tetap dipertahankan sebagai luas final untuk
+                // kompatibilitas modul panen/verifikasi yang sudah ada.
+                $data['area_hectares'] = round($metrics['area_hectare'], 2);
+                $data['latitude'] = $metrics['centroid_lat'];
+                $data['longitude'] = $metrics['centroid_lon'];
+            }
+        }
+
+        if (array_key_exists('detail_geojson', $data)) {
+            $data['detail_geojson'] = empty($data['detail_geojson'])
+                ? null
+                : $this->geometry->normalizeDetails($data['detail_geojson']);
+        }
+
+        return $data;
     }
 }

@@ -23,7 +23,11 @@
                      @endphp
                      <tr>
                         <td>{{ $i+1 }}</td>
-                        <td>{{ $v->land->name ?? '-' }}</td>
+                        <td>
+                           <a href="{{ route('lands.show', $v->land_id) }}" class="fw-semibold">
+                              {{ $v->land->name ?? '-' }}
+                           </a>
+                        </td>
                         <td>{{ $v->land->farmer->name ?? '-' }}</td>
                         <td>{{ $v->collector->name ?? '-' }}</td>
                         <td><span class="badge {{ $cls }}">{{ $lbl }}</span></td>

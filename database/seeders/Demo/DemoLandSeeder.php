@@ -7,6 +7,7 @@ use App\Models\CollectorReport;
 use App\Models\CoffeeVariety;
 use App\Models\FarmerLand;
 use App\Models\LandVerification;
+use App\Services\LandGeometryService;
 use Illuminate\Database\Seeder;
 
 class DemoLandSeeder extends Seeder
@@ -20,6 +21,8 @@ class DemoLandSeeder extends Seeder
         if ($farmers->isEmpty() || $collectors->isEmpty() || $varieties->isEmpty() || ! $admin) {
             return;
         }
+
+        $geometry = app(LandGeometryService::class);
 
         $statuses = [
             'verified','verified','verified','verified','verified','verified','verified','verified','verified','verified',
@@ -36,13 +39,31 @@ class DemoLandSeeder extends Seeder
             $status = $statuses[$i - 1];
             $name = 'Lahan Demo ' . str_pad((string) $i, 2, '0', STR_PAD_LEFT);
 
+            // Sebar lahan pada grid agar polygon demo tidak saling tumpang tindih.
+            [$latitude, $longitude] = $this->gridCenter($i);
+            $targetHectares = 1 + ($i % 5) * 0.75;
+
+            $boundary = $this->buildBoundary($geometry, $latitude, $longitude, $targetHectares, $i);
+            $metrics = $geometry->analyze($boundary);
+            $areaHectares = round($metrics['area_hectare'], 2);
+            $detail = $this->buildDetails($geometry, $metrics['geometry'], $i);
+
             $land = FarmerLand::updateOrCreate(
                 ['farmer_id' => $farmer->id, 'name' => $name],
                 [
                     'address' => 'Blok ' . $i . ', Desa Kopi Demo, Aceh',
-                    'latitude' => 4.5000000 + ($i * 0.001),
-                    'longitude' => 96.8000000 + ($i * 0.001),
-                    'area_hectares' => 1 + ($i % 5) * 0.75,
+                    'description' => '[DEMO] Lahan ' . $name . ' dengan batas polygon dan layer detail untuk demonstrasi visualisasi 2D.',
+                    'latitude' => $metrics['centroid_lat'],
+                    'longitude' => $metrics['centroid_lon'],
+                    'area_hectares' => $areaHectares,
+                    'boundary_geojson' => $metrics['geometry'],
+                    'centroid_latitude' => $metrics['centroid_lat'],
+                    'centroid_longitude' => $metrics['centroid_lon'],
+                    'calculated_area_sqm' => $metrics['area_sqm'],
+                    'calculated_area_hectare' => $metrics['area_hectare'],
+                    'plant_count' => (int) round($areaHectares * 550),
+                    'detail_geojson' => $detail,
+                    'boundary_updated_at' => now(),
                     'variety_id' => $variety->id,
                     'planting_year' => 2018 + ($i % 6),
                     'photos' => null,
@@ -50,6 +71,11 @@ class DemoLandSeeder extends Seeder
                     'submitted_at' => in_array($status, ['draft'], true) ? null : now()->subDays(40 - $i),
                 ]
             );
+
+            // Baris lama yang dibuat sebelum fitur land_code ada.
+            if (empty($land->land_code)) {
+                $land->updateQuietly(['land_code' => FarmerLand::generateLandCode()]);
+            }
 
             $assignmentStatus = match ($status) {
                 'draft' => null,
@@ -106,5 +132,212 @@ class DemoLandSeeder extends Seeder
                 }
             }
         }
+    }
+
+    /**
+     * Titik pusat grid demo; jarak antar lahan cukup lebar agar polygon tidak beririsan.
+     *
+     * @return array{0: float, 1: float}
+     */
+    private function gridCenter(int $index): array
+    {
+        $row = intdiv($index - 1, 5);
+        $column = ($index - 1) % 5;
+
+        $latitude = 4.4800 + $row * 0.0125 + ((($index * 7) % 5) - 2) * 0.0004;
+        $longitude = 96.7800 + $column * 0.0125 + ((($index * 11) % 5) - 2) * 0.0004;
+
+        return [round($latitude, 7), round($longitude, 7)];
+    }
+
+    /**
+     * Bangun polygon heksagon tidak beraturan dengan luas mendekati target.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildBoundary(
+        LandGeometryService $geometry,
+        float $latitude,
+        float $longitude,
+        float $targetHectares,
+        int $seed
+    ): array {
+        $targetSqm = $targetHectares * 10000;
+        $radius = sqrt($targetSqm / (1.5 * sqrt(3)));
+
+        $ring = $this->hexagon($latitude, $longitude, $radius, $seed);
+        $initial = $geometry->analyze(['type' => 'Polygon', 'coordinates' => [$ring]]);
+
+        $scale = sqrt($targetSqm / max(1.0, $initial['area_sqm']));
+        $ring = $this->scaleRing($ring, $scale);
+
+        return ['type' => 'Polygon', 'coordinates' => [$ring]];
+    }
+
+    /**
+     * Layer detail demo: blok, tanaman, air, dan beberapa fasilitas.
+     *
+     * @param  array<string, mixed>  $boundary
+     * @return array<string, mixed>|null
+     */
+    private function buildDetails(LandGeometryService $geometry, array $boundary, int $seed): ?array
+    {
+        if ($seed % 4 === 0) {
+            return null;
+        }
+
+        $ring = $boundary['coordinates'][0] ?? [];
+
+        if (count($ring) < 4) {
+            return null;
+        }
+
+        $points = array_slice($ring, 0, -1);
+        $centerLon = array_sum(array_column($points, 0)) / count($points);
+        $centerLat = array_sum(array_column($points, 1)) / count($points);
+
+        $block = $this->scaleRing($ring, 0.42);
+        $road = $this->scaleRing($ring, 0.78);
+
+        $features = [
+            [
+                'type' => 'Feature',
+                'properties' => ['type' => 'block', 'name' => 'Blok utama', 'description' => 'Area tanaman kopi demo'],
+                'geometry' => ['type' => 'Polygon', 'coordinates' => [$block]],
+            ],
+            [
+                'type' => 'Feature',
+                'properties' => ['type' => 'plant', 'name' => 'Pohon sampel'],
+                'geometry' => ['type' => 'Point', 'coordinates' => [round($centerLon, 7), round($centerLat, 7)]],
+            ],
+            [
+                'type' => 'Feature',
+                'properties' => ['type' => 'water', 'name' => 'Mata air'],
+                'geometry' => [
+                    'type' => 'Point',
+                    'coordinates' => $this->pointToward($centerLon, $centerLat, $points[0][0], $points[0][1], 0.55),
+                ],
+            ],
+        ];
+
+        if ($seed % 2 === 0) {
+            $features[] = [
+                'type' => 'Feature',
+                'properties' => ['type' => 'road', 'name' => 'Jalan kebun'],
+                'geometry' => ['type' => 'LineString', 'coordinates' => [$road[1], $road[4]]],
+            ];
+        }
+
+        if ($seed % 3 === 0) {
+            $features[] = [
+                'type' => 'Feature',
+                'properties' => ['type' => 'storage', 'name' => 'Gudang hasil'],
+                'geometry' => [
+                    'type' => 'Point',
+                    'coordinates' => $this->pointToward($centerLon, $centerLat, $points[2][0], $points[2][1], 0.55),
+                ],
+            ];
+        }
+
+        if ($seed % 5 === 0) {
+            $features[] = [
+                'type' => 'Feature',
+                'properties' => ['type' => 'building', 'name' => 'Pos panen'],
+                'geometry' => [
+                    'type' => 'Point',
+                    'coordinates' => $this->pointToward($centerLon, $centerLat, $points[3][0], $points[3][1], 0.45),
+                ],
+            ];
+            $features[] = [
+                'type' => 'Feature',
+                'properties' => ['type' => 'facility', 'name' => 'Fasilitas sortir'],
+                'geometry' => [
+                    'type' => 'Point',
+                    'coordinates' => $this->pointToward($centerLon, $centerLat, $points[5][0], $points[5][1], 0.5),
+                ],
+            ];
+        }
+
+        $collection = ['type' => 'FeatureCollection', 'features' => $features];
+
+        if ($geometry->detailValidationErrors($collection) !== []) {
+            return null;
+        }
+
+        return $geometry->normalizeDetails($collection);
+    }
+
+    /**
+     * @return array<int, array{0: float, 1: float}>
+     */
+    private function hexagon(float $latitude, float $longitude, float $radius, int $seed): array
+    {
+        $latScale = 110574.0;
+        $lonScale = 111320.0 * max(0.1, cos(deg2rad($latitude)));
+        $jitter = [1.0, 0.9, 1.06, 0.94, 1.08, 0.88];
+        $offset = deg2rad(($seed * 37) % 360);
+        $ring = [];
+
+        for ($i = 0; $i < 6; $i++) {
+            $angle = $offset + ($i * 2 * M_PI / 6);
+            $factor = $jitter[($seed + $i) % count($jitter)];
+            $dx = cos($angle) * $radius * $factor;
+            $dy = sin($angle) * $radius * $factor;
+
+            $ring[] = [
+                round($longitude + $dx / $lonScale, 7),
+                round($latitude + $dy / $latScale, 7),
+            ];
+        }
+
+        $ring[] = $ring[0];
+
+        return $ring;
+    }
+
+    /**
+     * Skalakan ring terhadap titik pusatnya lalu tutup kembali.
+     *
+     * @param  array<int, array{0: float, 1: float}>  $ring
+     * @return array<int, array{0: float, 1: float}>
+     */
+    private function scaleRing(array $ring, float $scale): array
+    {
+        $points = array_slice($ring, 0, -1);
+
+        if ($points === []) {
+            return $ring;
+        }
+
+        $centerLon = array_sum(array_column($points, 0)) / count($points);
+        $centerLat = array_sum(array_column($points, 1)) / count($points);
+
+        $scaled = array_map(
+            fn (array $position) => [
+                round($centerLon + ($position[0] - $centerLon) * $scale, 7),
+                round($centerLat + ($position[1] - $centerLat) * $scale, 7),
+            ],
+            $points
+        );
+
+        $scaled[] = $scaled[0];
+
+        return $scaled;
+    }
+
+    /**
+     * @return array{0: float, 1: float}
+     */
+    private function pointToward(
+        float $centerLon,
+        float $centerLat,
+        float $pointLon,
+        float $pointLat,
+        float $fraction
+    ): array {
+        return [
+            round($centerLon + ($pointLon - $centerLon) * $fraction, 7),
+            round($centerLat + ($pointLat - $centerLat) * $fraction, 7),
+        ];
     }
 }
