@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 @php
   $configData = Helper::appClasses();
   $customizerHidden = 'customizer-hide';

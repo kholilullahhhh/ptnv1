@@ -38,14 +38,15 @@
     ],
 ])
 
-@include('pages.public.partials.section-head', [
-    'eyebrow' => 'Konsep Harga',
-    'title' => 'Perbedaan tiga jenis harga kopi.',
-    'lead' => 'Memahami perbedaan antara harga acuan, harga indikatif lokal, dan harga transaksi aktual adalah dasar keputusan perdagangan yang lebih jelas.',
-])
-
 <section class="lp-section">
     <div class="container">
+        @include('pages.public.partials.section-head', [
+            'embedded' => true,
+            'eyebrow' => 'Konsep Harga',
+            'title' => 'Perbedaan tiga jenis harga kopi.',
+            'lead' => 'Memahami perbedaan antara harga acuan, harga indikatif lokal, dan harga transaksi aktual adalah dasar keputusan perdagangan yang lebih jelas.',
+        ])
+
         <div class="row g-4">
             @foreach($concepts as $concept)
                 <div class="col-md-6 col-lg-4">

@@ -42,7 +42,7 @@
                         <div class="lp-flow-node">
                             <span class="lp-flow-node-icon"><i class="{{ $role['icon'] }}" aria-hidden="true"></i></span>
                             <strong>{{ $role['name'] }}</strong>
-                            <span>{{ Str::limit($role['summary'], 48) }}</span>
+                            <span class="lp-flow-node-text">{{ $role['summary'] }}</span>
                         </div>
                     </li>
                 @endforeach

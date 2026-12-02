@@ -1,4 +1,4 @@
-﻿@php
+@php
   $isAuth = $auth['check'] ?? auth()->check();
   $dashboardUrl = $auth['dashboardUrl'] ?? (Route::has('dashboard') ? route('dashboard') : url('/dashboard'));
   $loginUrl = $auth['loginUrl'] ?? route('login');
@@ -10,7 +10,7 @@
   <div class="container">
     <div class="lp-nav-inner">
       <a href="{{ route('public.landing') }}" class="lp-brand" aria-label="{{ config('variables.templateName', 'COFTRACE') }} beranda">
-        <span class="lp-brand-mark">@include('_partials.macros',["width"=>28,"withbg"=>'#183D2B'])</span>
+        <span class="lp-brand-mark">@include('_partials.macros',["width"=>28,"withbg"=>'#603b00'])</span>
         <span class="lp-brand-name">{{ config('variables.templateName', 'COFTRACE') }}</span>
       </a>
 

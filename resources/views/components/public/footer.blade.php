@@ -1,4 +1,4 @@
-﻿@php
+@php
   $isAuth = $auth['check'] ?? auth()->check();
   $dashboardUrl = $auth['dashboardUrl'] ?? (Route::has('dashboard') ? route('dashboard') : url('/dashboard'));
   $loginUrl = $auth['loginUrl'] ?? route('login');
