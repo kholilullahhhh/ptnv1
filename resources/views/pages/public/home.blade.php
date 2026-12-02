@@ -64,10 +64,10 @@
 <section class="lp-value-strip" aria-label="Nilai utama platform">
   <div class="container">
     <div class="row g-4">
-      <div class="col-sm-6 col-lg-3"><div class="lp-value-item"><span class="lp-value-icon"><i class="ri-funds-line"></i></span><div><h3>Transparent Reference Price</h3><p>Harga acuan global sebagai referensi indikatif.</p></div></div></div>
-      <div class="col-sm-6 col-lg-3"><div class="lp-value-item"><span class="lp-value-icon"><i class="ri-map-pin-user-line"></i></span><div><h3>Verified Coffee Origin</h3><p>Data lahan dan pemasok melalui verifikasi lapangan.</p></div></div></div>
-      <div class="col-sm-6 col-lg-3"><div class="lp-value-item"><span class="lp-value-icon"><i class="ri-award-line"></i></span><div><h3>Quality Traceability</h3><p>Kualitas, grade, dan lot dapat ditelusuri.</p></div></div></div>
-      <div class="col-sm-6 col-lg-3"><div class="lp-value-item"><span class="lp-value-icon"><i class="ri-links-line"></i></span><div><h3>Integrated Supply Chain</h3><p>Alur perdagangan terhubung antar pelaku.</p></div></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="lp-value-item"><span class="lp-value-icon"><i class="ri-funds-line"></i></span><div><h3>Transparent Reference Price</h3><p>Harga acuan global sebagai referensi indikatif.</p></div></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="lp-value-item"><span class="lp-value-icon"><i class="ri-map-pin-user-line"></i></span><div><h3>Verified Coffee Origin</h3><p>Data lahan dan pemasok melalui verifikasi lapangan.</p></div></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="lp-value-item"><span class="lp-value-icon"><i class="ri-award-line"></i></span><div><h3>Quality Traceability</h3><p>Kualitas, grade, dan lot dapat ditelusuri.</p></div></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="lp-value-item"><span class="lp-value-icon"><i class="ri-links-line"></i></span><div><h3>Integrated Supply Chain</h3><p>Alur perdagangan terhubung antar pelaku.</p></div></div></div>
     </div>
   </div>
 </section>
