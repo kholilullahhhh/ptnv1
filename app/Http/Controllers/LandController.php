@@ -21,24 +21,10 @@ class LandController extends Controller
      * Farmer melihat lahan sendiri; admin semua; collector yang ditugaskan;
      * pengepul/koperasi hanya lahan terverifikasi.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $user = auth()->user();
-        $slug = $user->role->slug ?? '';
-
-        $query = FarmerLand::with(['farmer', 'variety'])->latest();
-
-        if ($slug === 'farmer') {
-            $query->where('farmer_id', $user->id);
-        } elseif ($slug === 'collector') {
-            $landIds = CollectorAssignment::where('collector_id', $user->id)->pluck('land_id');
-            $query->whereIn('id', $landIds);
-        } elseif (in_array($slug, ['pengepul', 'cooperative'], true)) {
-            $query->where('status', 'verified');
-        }
-
-        $lands = $query->get();
-        $mapLands = $this->service->mapCollection($lands);
+        $lands = $this->service->getPaginated($request->all());
+        $mapLands = $this->service->mapCollection($lands->getCollection());
 
         return view('pages.lands.index', compact('lands', 'mapLands'));
     }

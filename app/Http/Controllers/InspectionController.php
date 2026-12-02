@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\CoffeeLot;
-use App\Models\CoffeeQualityInspection;
 use App\Services\InspectionService;
+use Illuminate\Http\Request;
 
 class InspectionController extends Controller
 {
@@ -15,18 +15,9 @@ class InspectionController extends Controller
     /**
      * Admin/collector: semua. Pemilik lot: miliknya sendiri.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $user = auth()->user();
-        $slug = $user->role->slug ?? '';
-
-        $query = CoffeeQualityInspection::with(['lot.owner', 'inspector', 'grade'])->latest('inspected_at');
-
-        if (! in_array($slug, ['super-admin', 'admin', 'collector'], true)) {
-            $query->whereHas('lot', fn ($q) => $q->where('owner_id', $user->id));
-        }
-
-        $inspections = $query->get();
+        $inspections = $this->service->getPaginated($request->all());
 
         return view('pages.inspections.index', compact('inspections'));
     }

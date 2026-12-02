@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Models\PriceFormula;
 use App\Services\PriceFormulaService;
+use Illuminate\Http\Request;
 
 class PriceFormulaController extends Controller
 {
@@ -12,9 +13,9 @@ class PriceFormulaController extends Controller
         protected PriceFormulaService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $formulas = PriceFormula::with(['commodity', 'variety', 'grade'])->latest()->get();
+        $formulas = $this->service->getPaginated($request->all());
 
         return view('pages.formulas.index', compact('formulas'));
     }

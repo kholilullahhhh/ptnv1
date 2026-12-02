@@ -3,9 +3,10 @@ namespace App\Http\Controllers;
 use App\Models\Contract;
 use App\Models\User;
 use App\Services\ContractService;
+use Illuminate\Http\Request;
 class ContractController extends Controller {
   public function __construct(protected ContractService $service) {}
-  public function index() { $contracts = $this->service->visible(); return view('pages.contracts.index', compact('contracts')); }
+  public function index(Request $request) { $contracts = $this->service->getPaginated($request->all()); return view('pages.contracts.index', compact('contracts')); }
   public function create() {
     $users = User::orderBy('name')->get();
     $commodities = \App\Models\CoffeeCommodity::where('is_active',true)->orderBy('name')->get();

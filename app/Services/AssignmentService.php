@@ -16,6 +16,11 @@ class AssignmentService extends BaseService
         parent::__construct($repository);
     }
 
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
+
     /**
      * Admin menugaskan collector ke lahan yang sudah diajukan (W1).
      */

@@ -11,6 +11,11 @@ class ExchangeRateService extends BaseService
         parent::__construct($repository);
     }
 
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
+
     /**
      * Kurs terbaru untuk suatu mata uang (untuk kalkulasi harga).
      */

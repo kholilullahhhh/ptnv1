@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Models\CoffeeLot;
 use App\Services\LotService;
+use Illuminate\Http\Request;
 
 class LotController extends Controller
 {
@@ -12,9 +13,9 @@ class LotController extends Controller
         protected LotService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $lots = $this->service->visibleLots();
+        $lots = $this->service->getPaginated($request->all());
 
         return view('pages.lots.index', compact('lots'));
     }

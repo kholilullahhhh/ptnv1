@@ -12,6 +12,22 @@ class UserService extends BaseService
         parent::__construct($repository);
     }
 
+    /**
+     * Get users with pagination and search
+     */
+    public function getPaginated(array $request)
+    {
+        try {
+            return $this->repository->paginated($request);
+        } catch (\Throwable $e) {
+            Log::error('[USER_GET_PAGINATED]', [
+                'error' => $e->getMessage(),
+            ]);
+
+            throw $e;
+        }
+    }
+
     public function store(array $data)
     {
         try {

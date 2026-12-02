@@ -14,6 +14,11 @@ class GlobalPriceService extends BaseService
         parent::__construct($repository);
     }
 
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
+
     public function create(array $data)
     {
         $data['created_by'] = $data['created_by'] ?? auth()->id();

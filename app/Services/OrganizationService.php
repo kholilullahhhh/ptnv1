@@ -10,4 +10,9 @@ class OrganizationService extends BaseService
     {
         parent::__construct($repository);
     }
+
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
 }

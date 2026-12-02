@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Http\Requests\CommodityRequest;
 use App\Services\CoffeeCommodityService;
+use Illuminate\Http\Request;
 
 class CommodityController extends Controller
 {
@@ -12,9 +13,9 @@ class CommodityController extends Controller
         protected CoffeeCommodityService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $commodities = \App\Models\CoffeeCommodity::with(['varieties', 'grades'])->get();
+        $commodities = $this->service->getPaginated($request->all());
 
         return view('pages.commodities.index', compact('commodities'));
     }

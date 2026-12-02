@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Models\ExchangeRate;
 use App\Services\ExchangeRateService;
+use Illuminate\Http\Request;
 
 class ExchangeRateController extends Controller
 {
@@ -12,9 +13,9 @@ class ExchangeRateController extends Controller
         protected ExchangeRateService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $rates = ExchangeRate::orderByDesc('rate_date')->orderBy('currency')->get();
+        $rates = $this->service->getPaginated($request->all());
 
         return view('pages.rates.index', compact('rates'));
     }

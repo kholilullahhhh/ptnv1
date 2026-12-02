@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AssignmentRequest;
 use App\Models\CollectorAssignment;
 use App\Services\AssignmentService;
+use Illuminate\Http\Request;
 
 class AssignmentController extends Controller
 {
@@ -15,18 +16,9 @@ class AssignmentController extends Controller
     /**
      * Admin melihat semua; collector hanya penugasan miliknya.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $user = auth()->user();
-        $slug = $user->role->slug ?? '';
-
-        $query = CollectorAssignment::with(['land.farmer', 'collector', 'assigner'])->latest();
-
-        if ($slug === 'collector') {
-            $query->where('collector_id', $user->id);
-        }
-
-        $assignments = $query->get();
+        $assignments = $this->service->getPaginated($request->all());
 
         return view('pages.assignments.index', compact('assignments'));
     }

@@ -18,6 +18,11 @@ class OfferService extends BaseService
         parent::__construct($repository);
     }
 
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
+
     public function create(array $data)
     {
         $data['offerer_id'] = $data['offerer_id'] ?? auth()->id();

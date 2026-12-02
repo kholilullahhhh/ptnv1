@@ -12,6 +12,11 @@ class ContractService extends BaseService
         parent::__construct($repository);
     }
 
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
+
     public function create(array $data)
     {
         $data['code'] = $data['code'] ?? $this->generateCode();

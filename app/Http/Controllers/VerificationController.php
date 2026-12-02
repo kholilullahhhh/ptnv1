@@ -7,6 +7,7 @@ use App\Models\FarmerLand;
 use App\Models\LandVerification;
 use App\Services\LandService;
 use App\Services\VerificationService;
+use Illuminate\Http\Request;
 
 class VerificationController extends Controller
 {
@@ -18,20 +19,9 @@ class VerificationController extends Controller
     /**
      * Admin: semua histori. Collector: miliknya. Petani: lahan miliknya sendiri.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $user = auth()->user();
-        $slug = $user->role->slug ?? '';
-
-        $query = LandVerification::with(['land.farmer', 'collector'])->latest('verified_at');
-
-        if ($slug === 'collector') {
-            $query->where('collector_id', $user->id);
-        } elseif ($slug === 'farmer') {
-            $query->whereHas('land', fn ($q) => $q->where('farmer_id', $user->id));
-        }
-
-        $verifications = $query->get();
+        $verifications = $this->service->getPaginated($request->all());
 
         return view('pages.verifications.index', compact('verifications'));
     }

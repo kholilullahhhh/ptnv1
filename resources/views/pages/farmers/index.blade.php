@@ -17,7 +17,19 @@
          <div class="card-header border-bottom">
             <h5 class="card-title mb-0">Daftar Profil Petani</h5>
          </div>
-         <div class="table-responsive">
+         <div class="card-body">
+            <form method="GET" action="{{ route('farmers.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
+               <div class="input-group" style="max-width: 420px;">
+                  <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
+                  <input type="search" name="search" class="form-control" placeholder="Cari nama, email, atau NIK petani..."
+                     value="{{ request('search') }}" aria-label="Cari petani">
+               </div>
+               <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
+               @if (request('search'))
+                  <a href="{{ route('farmers.index') }}" class="btn btn-outline-secondary"><i class="ri-refresh-line me-1"></i> Reset</a>
+               @endif
+            </form>
+            <div class="table-responsive">
             <table class="table table-hover">
                <thead>
                   <tr>
@@ -30,9 +42,9 @@
                   </tr>
                </thead>
                <tbody>
-                  @forelse($farmers as $index => $farmer)
+                  @forelse($farmers as $farmer)
                      <tr>
-                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $loop->iteration }}</td>
                         <td>
                            <span class="fw-bold">{{ $farmer->user->name ?? '-' }}</span>
                            <br><small class="text-muted">{{ $farmer->user->email ?? '-' }}</small>
@@ -74,6 +86,8 @@
                   @endforelse
                </tbody>
             </table>
+            </div>
+            {{ $farmers->withQueryString()->links() }}
          </div>
       </div>
    </div>

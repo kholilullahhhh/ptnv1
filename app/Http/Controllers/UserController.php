@@ -20,7 +20,7 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        $users = $this->service->all();
+        $users = $this->service->getPaginated($request->all());
 
         return view('pages.user.index', compact('users'));
     }

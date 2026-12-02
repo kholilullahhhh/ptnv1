@@ -8,6 +8,7 @@ use App\Models\FarmerProfile;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\FarmerProfileService;
+use Illuminate\Http\Request;
 
 class FarmerProfileController extends Controller
 {
@@ -15,10 +16,9 @@ class FarmerProfileController extends Controller
         protected FarmerProfileService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $farmers = $this->service->all();
-        $farmers = $farmers->sortBy('user.name')->values();
+        $farmers = $this->service->getPaginated($request->all());
 
         return view('pages.farmers.index', compact('farmers'));
     }

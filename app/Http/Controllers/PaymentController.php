@@ -3,9 +3,10 @@ namespace App\Http\Controllers;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\PaymentService;
+use Illuminate\Http\Request;
 class PaymentController extends Controller {
   public function __construct(protected PaymentService $service) {}
-  public function index() { $payments = $this->service->visible(); return view('pages.payments.index', compact('payments')); }
+  public function index(Request $request) { $payments = $this->service->getPaginated($request->all()); return view('pages.payments.index', compact('payments')); }
   public function create() {
     $users = User::where('id','!=',auth()->id())->orderBy('name')->get();
     $contracts = \App\Models\Contract::orderByDesc('id')->get();

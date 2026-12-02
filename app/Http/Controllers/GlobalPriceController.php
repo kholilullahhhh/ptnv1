@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Models\GlobalPrice;
 use App\Services\GlobalPriceService;
+use Illuminate\Http\Request;
 
 class GlobalPriceController extends Controller
 {
@@ -12,9 +13,9 @@ class GlobalPriceController extends Controller
         protected GlobalPriceService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $prices = GlobalPrice::with(['commodity', 'variety', 'creator'])->latest('effective_date')->get();
+        $prices = $this->service->getPaginated($request->all());
 
         return view('pages.prices.index', compact('prices'));
     }

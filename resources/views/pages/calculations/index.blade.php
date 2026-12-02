@@ -50,14 +50,26 @@
 
   <div class="card">
     <div class="card-header"><h5 class="mb-0">Histori Kalkulasi</h5></div>
-    <div class="table-responsive">
+    <div class="card-body">
+      <form method="GET" action="{{ route('calculations.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
+        <div class="input-group" style="max-width: 420px;">
+          <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
+          <input type="search" name="search" class="form-control" placeholder="Cari formula, sumber harga, mata uang, atau pembuat..."
+            value="{{ request('search') }}" aria-label="Cari kalkulasi">
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
+        @if (request('search'))
+          <a href="{{ route('calculations.index') }}" class="btn btn-outline-secondary"><i class="ri-refresh-line me-1"></i> Reset</a>
+        @endif
+      </form>
+      <div class="table-responsive">
       <table class="table table-hover">
         <thead><tr><th>#</th><th>Tanggal</th><th>Formula</th><th>Harga Acuan</th><th>Kurs</th><th>Qty</th><th>Indikatif/kg</th><th>Total Indikatif</th><th>Oleh</th></tr></thead>
         <tbody>
-          @forelse($calculations as $i=>$c)
+          @forelse($calculations as $c)
             @php $total = $c->inputs['indicative_total'] ?? ((float)$c->indicative_price * (float)$c->quantity_kg); @endphp
             <tr>
-              <td>{{ $i+1 }}</td>
+              <td>{{ $loop->iteration }}</td>
               <td>{{ $c->calculated_at?->format('d M Y H:i') }}</td>
               <td>{{ $c->formula->name ?? '-' }}</td>
               <td>{{ $c->globalPrice->source ?? '-' }} {{ number_format((float)($c->globalPrice->price ?? 0),2) }} {{ $c->globalPrice->currency ?? '' }}/{{ $c->globalPrice->unit ?? '' }}</td>
@@ -72,6 +84,8 @@
           @endforelse
         </tbody>
       </table>
+      </div>
+      {{ $calculations->withQueryString()->links() }}
     </div>
   </div>
 </div>

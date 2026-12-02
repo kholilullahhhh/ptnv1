@@ -45,29 +45,34 @@ window.isDarkStyle = window.Helpers.isDarkStyle();
   }
 
   // Navbar
-  window.addEventListener('scroll', e => {
-    if (window.scrollY > 10) {
-      nav.classList.add('navbar-active');
-    } else {
-      nav.classList.remove('navbar-active');
-    }
-  });
-  window.addEventListener('load', e => {
-    if (window.scrollY > 10) {
-      nav.classList.add('navbar-active');
-    } else {
-      nav.classList.remove('navbar-active');
-    }
-  });
+  if (nav) {
+    window.addEventListener('scroll', e => {
+      if (window.scrollY > 10) {
+        nav.classList.add('navbar-active');
+      } else {
+        nav.classList.remove('navbar-active');
+      }
+    });
+    window.addEventListener('load', e => {
+      if (window.scrollY > 10) {
+        nav.classList.add('navbar-active');
+      } else {
+        nav.classList.remove('navbar-active');
+      }
+    });
+  }
 
   // Function to close the mobile menu
   function closeMenu() {
+    if (!menu) {
+      return;
+    }
     menu.classList.remove('show');
   }
 
   document.addEventListener('click', function (event) {
     // Check if the clicked element is inside mobile menu
-    if (!menu.contains(event.target)) {
+    if (menu && !menu.contains(event.target)) {
       closeMenu();
     }
   });

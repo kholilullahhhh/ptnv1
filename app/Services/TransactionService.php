@@ -12,6 +12,11 @@ class TransactionService extends BaseService
         parent::__construct($repository);
     }
 
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
+
     public function visible()
     {
         $user = auth()->user();

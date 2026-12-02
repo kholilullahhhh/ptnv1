@@ -1,5 +1,9 @@
 ﻿<?php
 
+use App\Models\CoffeeCommodity;
+use App\Models\GlobalPrice;
+use App\Models\User;
+
 test('public landing page is accessible', function () {
     $response = $this->get('/');
     $response->assertOk();
@@ -29,4 +33,86 @@ test('landing page renders workflow and benefits sections', function () {
     $response->assertSee('Nilai nyata bagi setiap pelaku ekosistem.');
     $response->assertSee('<div class="lp-benefit">', false);
     $response->assertSee('Batas peran jelas: verifikasi, bukan transaksi.');
+});
+
+test('public landing pages expose the requested seven routes', function () {
+    $routes = [
+        ['/', 'Beranda', 'From Origin to'],
+        ['/tentang', 'Tentang', 'Kepercayaan'],
+        ['/harga-acuan', 'Harga Acuan', 'Referensi pasar'],
+        ['/ekosistem', 'Ekosistem', 'enam aktor'],
+        ['/alur', 'Alur', 'Proses terstruktur'],
+        ['/traceability', 'Traceability', 'cerita yang dapat ditelusuri'],
+        ['/faq', 'FAQ', 'Pertanyaan yang sering diajukan'],
+    ];
+
+    foreach ($routes as [$uri, $titleKeyword, $headingKeyword]) {
+        $response = $this->get($uri);
+        $response->assertOk();
+        $response->assertSee($titleKeyword);
+        $response->assertSee($headingKeyword);
+    }
+});
+
+test('public navigation uses named routes and marks the active page', function () {
+    $response = $this->get('/tentang');
+    $response->assertOk();
+
+    $response->assertSee(route('public.about'), false);
+    $response->assertSee(route('public.pricing'), false);
+    $response->assertSee(route('public.ecosystem'), false);
+    $response->assertSee(route('public.workflow'), false);
+    $response->assertSee(route('public.traceability'), false);
+    $response->assertSee(route('public.faq'), false);
+    $response->assertSee(route('public.landing'), false);
+    $response->assertSee('aria-current="page"', false);
+
+    foreach (['#about', '#pricing-ref', '#ecosystem', '#workflow', '#traceability', '#faq'] as $anchor) {
+        $response->assertDontSee('href="' . $anchor, false);
+    }
+});
+
+test('pricing page shows empty state when no global price is available', function () {
+    $this->get('/harga-acuan')->assertOk()->assertSee('Data harga acuan global belum tersedia.');
+});
+
+test('pricing page renders global reference prices from database', function () {
+    $commodity = CoffeeCommodity::create(['name' => 'Arabica']);
+    $createdBy = User::factory()->create()->id;
+
+    GlobalPrice::create([
+        'commodity_id' => $commodity->id,
+        'source' => 'INTERMARKET_COFFEE',
+        'price' => 3.25,
+        'currency' => 'USD',
+        'unit' => 'kg',
+        'effective_date' => now()->toDateString(),
+        'fetched_at' => now(),
+        'status' => 'active',
+        'created_by' => $createdBy,
+    ]);
+
+    $this->get('/harga-acuan')
+        ->assertOk()
+        ->assertSee('Arabica')
+        ->assertSee('Indikatif')
+        ->assertSee('bukan harga transaksi');
+});
+
+test('faq page renders search, filters, and accordion', function () {
+    $response = $this->get('/faq');
+    $response->assertOk();
+    $response->assertSee('id="faqSearch"', false);
+    $response->assertSee('lp-faq-filter');
+    $response->assertSee('lp-accordion');
+});
+
+test('traceability page handles missing lot data gracefully', function () {
+    $this->get('/traceability')->assertOk()->assertSee('Belum ada contoh lot');
+});
+
+test('sitemap lists the public landing pages', function () {
+    $response = $this->get('/sitemap.xml');
+    $response->assertOk();
+    $response->assertSee(route('public.about'));
 });

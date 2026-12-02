@@ -18,6 +18,14 @@ class InspectionService extends BaseService
     }
 
     /**
+     * Get inspections with pagination and search
+     */
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
+
+    /**
      * Catat inspeksi. Bila pelaku adalah admin/collector (inspector),
      * status dan grade lot langsung ditentukan; selain itu status pending.
      */

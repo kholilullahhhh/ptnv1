@@ -4,13 +4,11 @@ use App\Models\CoffeeLot;
 use App\Models\Offer;
 use App\Models\User;
 use App\Services\OfferService;
+use Illuminate\Http\Request;
 class OfferController extends Controller {
   public function __construct(protected OfferService $service) {}
-  public function index() {
-    $user = auth()->user(); $slug = $user->role->slug ?? '';
-    $q = Offer::with(['offerer','receiver','lot','commodity'])->latest();
-    if (!in_array($slug,['super-admin','admin'],true)) $q->where(fn($qq)=>$qq->where('offerer_id',$user->id)->orWhere('receiver_id',$user->id));
-    $offers = $q->get();
+  public function index(Request $request) {
+    $offers = $this->service->getPaginated($request->all());
     return view('pages.offers.index', compact('offers'));
   }
   public function create() {

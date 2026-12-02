@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CoffeeHarvest;
 use App\Models\FarmerLand;
 use App\Services\HarvestService;
+use Illuminate\Http\Request;
 
 class HarvestController extends Controller
 {
@@ -15,18 +16,9 @@ class HarvestController extends Controller
     /**
      * Petani melihat panennya sendiri; role lain melihat semua.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $user = auth()->user();
-        $slug = $user->role->slug ?? '';
-
-        $query = CoffeeHarvest::with(['farmer', 'land', 'variety', 'lots'])->latest('harvest_date');
-
-        if ($slug === 'farmer') {
-            $query->where('farmer_id', $user->id);
-        }
-
-        $harvests = $query->get();
+        $harvests = $this->service->getPaginated($request->all());
 
         return view('pages.harvests.index', compact('harvests'));
     }

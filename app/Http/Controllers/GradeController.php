@@ -6,6 +6,7 @@ use App\Helpers\ResponseHelper;
 use App\Http\Requests\GradeRequest;
 use App\Models\CoffeeCommodity;
 use App\Services\CoffeeGradeService;
+use Illuminate\Http\Request;
 
 class GradeController extends Controller
 {
@@ -13,9 +14,9 @@ class GradeController extends Controller
         protected CoffeeGradeService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $grades = \App\Models\CoffeeGrade::with('commodity')->get();
+        $grades = $this->service->getPaginated($request->all());
 
         return view('pages.grades.index', compact('grades'));
     }

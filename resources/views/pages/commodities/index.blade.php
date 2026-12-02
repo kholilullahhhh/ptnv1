@@ -25,7 +25,19 @@
          <div class="card-header border-bottom">
             <h5 class="card-title mb-0">Daftar Komoditas</h5>
          </div>
-         <div class="table-responsive">
+         <div class="card-body">
+            <form method="GET" action="{{ route('commodities.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
+               <div class="input-group" style="max-width: 420px;">
+                  <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
+                  <input type="search" name="search" class="form-control" placeholder="Cari nama atau slug komoditas..."
+                     value="{{ request('search') }}" aria-label="Cari komoditas">
+               </div>
+               <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
+               @if (request('search'))
+                  <a href="{{ route('commodities.index') }}" class="btn btn-outline-secondary"><i class="ri-refresh-line me-1"></i> Reset</a>
+               @endif
+            </form>
+            <div class="table-responsive">
             <table class="table table-hover">
                <thead>
                   <tr>
@@ -39,9 +51,9 @@
                   </tr>
                </thead>
                <tbody>
-                  @forelse($commodities as $index => $commodity)
+                  @forelse($commodities as $commodity)
                      <tr>
-                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $loop->iteration }}</td>
                         <td>
                            <span class="fw-bold">{{ $commodity->name }}</span>
                            @if ($commodity->description)
@@ -90,6 +102,8 @@
                   @endforelse
                </tbody>
             </table>
+            </div>
+            {{ $commodities->links() }}
          </div>
       </div>
    </div>

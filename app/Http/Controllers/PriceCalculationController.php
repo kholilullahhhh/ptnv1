@@ -6,6 +6,7 @@ use App\Models\GlobalPrice;
 use App\Models\PriceCalculation;
 use App\Models\PriceFormula;
 use App\Services\PriceCalculationService;
+use Illuminate\Http\Request;
 
 /**
  * Kalkulasi harga indikatif (W4) — hasilnya histori, bukan harga transaksi.
@@ -16,11 +17,9 @@ class PriceCalculationController extends Controller
         protected PriceCalculationService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $calculations = PriceCalculation::with(['formula', 'globalPrice', 'exchangeRate', 'lot', 'creator'])
-            ->latest('calculated_at')
-            ->get();
+        $calculations = $this->service->getPaginated($request->all());
 
         $formulas = PriceFormula::active()->with('commodity')->orderBy('name')->get();
         $prices = GlobalPrice::active()->with(['commodity', 'variety'])->orderByDesc('effective_date')->get();

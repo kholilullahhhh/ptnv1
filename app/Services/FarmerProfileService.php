@@ -11,6 +11,11 @@ class FarmerProfileService extends BaseService
         parent::__construct($repository);
     }
 
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
+
     /**
      * Profil dianggap lengkap bila NIK, tanggal lahir, alamat, dan telepon terisi.
      */

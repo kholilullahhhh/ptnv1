@@ -6,6 +6,7 @@ use App\Helpers\ResponseHelper;
 use App\Http\Requests\VarietyRequest;
 use App\Models\CoffeeCommodity;
 use App\Services\CoffeeVarietyService;
+use Illuminate\Http\Request;
 
 class VarietyController extends Controller
 {
@@ -13,9 +14,9 @@ class VarietyController extends Controller
         protected CoffeeVarietyService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $varieties = \App\Models\CoffeeVariety::with('commodity')->get();
+        $varieties = $this->service->getPaginated($request->all());
 
         return view('pages.varieties.index', compact('varieties'));
     }

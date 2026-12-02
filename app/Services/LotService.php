@@ -14,6 +14,11 @@ class LotService extends BaseService
         parent::__construct($repository);
     }
 
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
+
     /**
      * Buat lot manual (konsolidasi/pengolahan mengisi asal lewat lot_lineages).
      */

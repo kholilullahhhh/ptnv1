@@ -2,4 +2,9 @@
 
 namespace App\Contracts\Repositories;
 
-interface StockMovementRepository extends Repository {}
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+interface StockMovementRepository extends Repository
+{
+  public function paginated(array $request): LengthAwarePaginator;
+}

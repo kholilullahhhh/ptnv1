@@ -49,15 +49,29 @@
       @endif
 
       {{-- Role Cards --}}
+      @php
+          $roleBadgeColors = ['primary', 'success', 'info', 'warning', 'danger', 'secondary'];
+      @endphp
+      <form method="GET" action="{{ route('role.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
+         <div class="input-group" style="max-width: 420px;">
+            <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
+            <input type="search" name="search" class="form-control" placeholder="Cari nama atau slug role..."
+               value="{{ request('search') }}" aria-label="Cari role">
+         </div>
+         <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
+         @if (request('search'))
+            <a href="{{ route('role.index') }}" class="btn btn-outline-secondary"><i class="ri-refresh-line me-1"></i> Reset</a>
+         @endif
+      </form>
       <div class="row g-6">
-         @foreach ($roles as $index => $role)
+         @foreach ($roles as $role)
             <div class="col-xl-4 col-lg-6 col-md-6">
                <div class="card h-100">
                   <div class="card-body">
                      <div class="d-flex justify-content-between align-items-start mb-4">
                         <div>
                            <span
-                              class="badge bg-label-{{ $index % 6 == 0 ? 'primary' : ($index % 6 == 1 ? 'success' : ($index % 6 == 2 ? 'info' : ($index % 6 == 3 ? 'warning' : ($index % 6 == 4 ? 'danger' : 'secondary')))) }} rounded-pill mb-2">
+                              class="badge bg-label-{{ $roleBadgeColors[($loop->iteration - 1) % 6] }} rounded-pill mb-2">
                               {{ $role->users_count ?? $role->users()->count() }} pengguna
                            </span>
                            <h5 class="card-title mb-0">{{ $role->name }}</h5>
@@ -165,14 +179,14 @@
                   </tr>
                </thead>
                <tbody>
-                  @foreach ($roles as $index => $role)
+                  @foreach ($roles as $role)
                      <tr>
-                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $loop->iteration }}</td>
                         <td>
                            <div class="d-flex align-items-center">
                               <div class="avatar avatar-sm me-3">
                                  <span
-                                    class="avatar-initial rounded-circle bg-label-{{ $index % 6 == 0 ? 'primary' : ($index % 6 == 1 ? 'success' : ($index % 6 == 2 ? 'info' : ($index % 6 == 3 ? 'warning' : ($index % 6 == 4 ? 'danger' : 'secondary')))) }}">
+                                    class="avatar-initial rounded-circle bg-label-{{ $roleBadgeColors[($loop->iteration - 1) % 6] }}">
                                     <i class="ri-shield-user-line ri-16px"></i>
                                  </span>
                               </div>
@@ -213,6 +227,7 @@
                </tbody>
             </table>
          </div>
+         {{ $roles->withQueryString()->links() }}
       </div>
 
    </div>

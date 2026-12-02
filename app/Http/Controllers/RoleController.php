@@ -12,9 +12,10 @@ class RoleController extends Controller
         protected RoleService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $roles = $this->service->all();
+        $roles = $this->service->getPaginated($request->all());
+
         return view('pages.role.index', compact('roles'));
     }
 

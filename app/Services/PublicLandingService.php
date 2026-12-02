@@ -1,0 +1,519 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\CoffeeCommodity;
+use App\Models\CoffeeLot;
+use App\Models\ExchangeRate;
+use App\Models\GlobalPrice;
+use App\Models\Offer;
+use App\Models\PriceCalculation;
+use App\Models\PriceFormula;
+use App\Models\StockMovement;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Route;
+
+class PublicLandingService
+{
+    /**
+     * Data autentikasi yang dipakai navbar/footer di seluruh halaman publik.
+     *
+     * @return array<string, mixed>
+     */
+    public function authContext(): array
+    {
+        return [
+            'check' => auth()->check(),
+            'dashboardUrl' => Route::has('dashboard') ? route('dashboard') : url('/dashboard'),
+            'loginUrl' => Route::has('login') ? route('login') : url('/login'),
+            'registerUrl' => Route::has('register') ? route('register') : null,
+            'registrationEnabled' => get_setting('allow_registration', '1') === '1',
+        ];
+    }
+
+    /**
+     * Ringkasan untuk Beranda.
+     *
+     * @return array<string, mixed>
+     */
+    public function homeData(): array
+    {
+        $pricing = $this->pricingSnapshot();
+
+        return [
+            'latestPrices' => $pricing['latestPrices']->take(3)->values(),
+            'latestPrice' => $pricing['latestPrices']->first(),
+            'commodityCount' => $pricing['commodityCount'],
+            'hasSimulatedData' => $pricing['hasSimulatedData'],
+            'lastUpdated' => $pricing['lastUpdated'],
+        ];
+    }
+
+    /**
+     * Data halaman Harga Acuan.
+     *
+     * @return array<string, mixed>
+     */
+    public function pricingData(): array
+    {
+        return $this->pricingSnapshot();
+    }
+
+    /**
+     * Data halaman Traceability. Memilih satu lot contoh dari database,
+     * lalu menyusun perjalanan lot tanpa menampilkan identitas pribadi.
+     *
+     * @return array<string, mixed>
+     */
+    public function traceabilityData(): array
+    {
+        $relations = [
+            'lot.originLand',
+            'lot.harvest',
+            'lot.variety',
+            'lot.grade',
+            'lot.commodity',
+            'lot.inspections.grade',
+            'transaction.contract.payments',
+            'transaction.payments',
+        ];
+
+        $offer = Offer::with($relations)
+            ->whereNotNull('lot_id')
+            ->whereHas('transaction')
+            ->latest('id')
+            ->first();
+
+        $offer ??= Offer::with($relations)
+            ->whereNotNull('lot_id')
+            ->latest('id')
+            ->first();
+
+        $lot = $offer?->lot;
+
+        if (! $lot) {
+            $lot = CoffeeLot::with([
+                'originLand',
+                'harvest',
+                'variety',
+                'grade',
+                'commodity',
+                'inspections.grade',
+            ])->whereHas('inspections')->latest('id')->first();
+        }
+
+        if (! $lot) {
+            $lot = CoffeeLot::with([
+                'originLand',
+                'harvest',
+                'variety',
+                'grade',
+                'commodity',
+                'inspections.grade',
+            ])->latest('id')->first();
+        }
+
+        $inspection = $lot?->inspections
+            ?->sortByDesc(fn ($row) => $row->inspected_at?->timestamp ?? $row->id)
+            ->first();
+
+        $movement = $lot
+            ? StockMovement::query()->where('lot_id', $lot->id)->latest('id')->first()
+            : null;
+
+        $movementCount = $lot
+            ? StockMovement::query()->where('lot_id', $lot->id)->count()
+            : 0;
+
+        $transaction = $offer?->transaction;
+        $contract = $transaction?->contract;
+        $payment = $contract?->payments
+            ?->sortByDesc(fn ($row) => $row->confirmed_at?->timestamp ?? $row->paid_at?->timestamp ?? $row->id)
+            ->first();
+        $payment ??= $transaction?->payments
+            ?->sortByDesc(fn ($row) => $row->confirmed_at?->timestamp ?? $row->paid_at?->timestamp ?? $row->id)
+            ->first();
+
+        $land = $lot?->originLand;
+        $region = $this->regionFromAddress($land?->address);
+        $isDemo = $this->isDemoTrace($lot, $offer, $inspection);
+
+        return [
+            'hasData' => (bool) $lot,
+            'isDemo' => $isDemo,
+            'summary' => [
+                'lotCode' => $lot?->code,
+                'commodity' => $lot?->commodity?->name,
+                'variety' => $lot?->variety?->name,
+                'grade' => $inspection?->grade?->name ?? $lot?->grade?->name,
+                'quantityKg' => $lot?->quantity_kg,
+                'status' => $lot?->status,
+                'region' => $region,
+                'landStatus' => $land?->status_label,
+            ],
+            'journey' => $this->buildJourney(
+                $lot,
+                $offer,
+                $transaction,
+                $contract,
+                $payment,
+                $inspection,
+                $movement,
+                $movementCount,
+                $region
+            ),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function pricingSnapshot(): array
+    {
+        $prices = GlobalPrice::query()
+            ->with(['commodity:id,name', 'variety:id,name'])
+            ->active()
+            ->orderByDesc('effective_date')
+            ->orderByDesc('fetched_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $grouped = $prices->groupBy('commodity_id');
+
+        $latestPrices = $grouped
+            ->map(fn (Collection $rows) => $rows->first())
+            ->filter()
+            ->sortByDesc(fn (GlobalPrice $price) => sprintf(
+                '%s-%010d',
+                $price->effective_date?->format('Y-m-d') ?? '0000-00-00',
+                $price->id
+            ))
+            ->values();
+
+        $history = $grouped
+            ->map(function (Collection $rows, $commodityId) {
+                $ordered = $rows->sortBy(fn (GlobalPrice $price) => sprintf(
+                    '%s-%010d',
+                    $price->effective_date?->format('Y-m-d') ?? '0000-00-00',
+                    $price->id
+                ))->values();
+
+                $points = $ordered->map(fn (GlobalPrice $price) => [
+                    'date' => $price->effective_date?->format('Y-m-d'),
+                    'label' => $price->effective_date?->translatedFormat('d M') ?? '-',
+                    'price' => (float) $price->price,
+                ])->values()->all();
+
+                $latest = $ordered->last();
+                $previous = $ordered->count() > 1 ? $ordered->get($ordered->count() - 2) : null;
+                $change = $latest && $previous ? (float) $latest->price - (float) $previous->price : null;
+                $changePercent = $change !== null && (float) $previous?->price !== 0.0
+                    ? ($change / (float) $previous->price) * 100
+                    : null;
+
+                return [
+                    'commodityId' => (int) $commodityId,
+                    'commodity' => $latest?->commodity?->name ?? 'Komoditas',
+                    'currency' => $latest?->currency ?? 'USD',
+                    'unit' => $latest?->unit ?? 'kg',
+                    'points' => $points,
+                    'sparkline' => $this->sparkline($points),
+                    'change' => $change,
+                    'changePercent' => $changePercent,
+                ];
+            })
+            ->sortBy('commodity')
+            ->values();
+
+        $latest = $latestPrices->first();
+        $exchangeRate = ExchangeRate::query()
+            ->where('currency', 'USD')
+            ->orderByDesc('rate_date')
+            ->orderByDesc('id')
+            ->first();
+
+        $formula = $latest
+            ? PriceFormula::query()
+                ->with('commodity:id,name')
+                ->where('commodity_id', $latest->commodity_id)
+                ->where('is_active', true)
+                ->orderByDesc('id')
+                ->first()
+            : null;
+
+        $simulation = $this->buildSimulation($latest, $exchangeRate, $formula);
+        $storedCalculation = $latest
+            ? PriceCalculation::query()
+                ->with(['commodity:id,name', 'grade:id,name'])
+                ->where('commodity_id', $latest->commodity_id)
+                ->latest('calculated_at')
+                ->first()
+            : null;
+
+        $sources = $prices
+            ->groupBy('source')
+            ->map(function (Collection $rows, $source) {
+                return [
+                    'source' => $source ?: 'Tidak diketahui',
+                    'count' => $rows->count(),
+                    'lastFetchedAt' => $rows->max('fetched_at'),
+                    'lastEffectiveDate' => $rows->max('effective_date'),
+                    'isSimulated' => $this->isSimulatedSource($source),
+                ];
+            })
+            ->values();
+
+        return [
+            'latestPrices' => $latestPrices,
+            'history' => $history,
+            'exchangeRate' => $exchangeRate,
+            'formula' => $formula,
+            'simulation' => $simulation,
+            'storedCalculation' => $storedCalculation,
+            'sources' => $sources,
+            'commodityCount' => CoffeeCommodity::query()->where('is_active', true)->count(),
+            'lastUpdated' => $prices->max('fetched_at') ?? $prices->max('effective_date'),
+            'hasSimulatedData' => $prices->contains(fn (GlobalPrice $price) => $this->isSimulatedSource($price->source)
+                || str_contains(strtoupper((string) $price->notes), 'SIMULAT')
+                || str_contains(strtoupper((string) $price->notes), 'DEMO')),
+            'totalRows' => $prices->count(),
+        ];
+    }
+
+    /**
+     * Hitung contoh indikatif dari data yang tersedia. Hasil selalu
+     * ditampilkan sebagai simulasi, bukan harga transaksi final.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function buildSimulation(?GlobalPrice $price, ?ExchangeRate $rate, ?PriceFormula $formula): ?array
+    {
+        if (! $price || ! $rate || ! $formula) {
+            return null;
+        }
+
+        if (strtoupper((string) $price->currency) !== 'USD' || strtoupper((string) $rate->currency) !== 'USD') {
+            return null;
+        }
+
+        $baseUsd = (float) $price->price;
+        $rateValue = (float) $rate->rate;
+        $converted = $baseUsd * $rateValue;
+        $processing = (float) $formula->processing_cost_per_kg;
+        $distribution = (float) $formula->distribution_cost_per_kg;
+        $subtotal = $converted + $processing + $distribution;
+        $marginPercent = (float) $formula->margin_percent;
+        $marginValue = $subtotal * ($marginPercent / 100);
+        $indicative = $subtotal + $marginValue;
+
+        return [
+            'commodity' => $price->commodity?->name,
+            'globalPriceUsd' => $baseUsd,
+            'currency' => $price->currency,
+            'unit' => $price->unit,
+            'rate' => $rateValue,
+            'rateDate' => $rate->rate_date,
+            'convertedIdr' => $converted,
+            'processing' => $processing,
+            'distribution' => $distribution,
+            'subtotal' => $subtotal,
+            'marginPercent' => $marginPercent,
+            'marginValue' => $marginValue,
+            'indicative' => $indicative,
+            'formulaName' => $formula->name,
+            'effectiveDate' => $price->effective_date,
+        ];
+    }
+
+    /**
+     * @param  array<int, array{date: ?string, label: string, price: float}>  $points
+     * @return array<string, mixed>|null
+     */
+    private function sparkline(array $points): ?array
+    {
+        $values = array_column($points, 'price');
+
+        if (count($values) < 2) {
+            return null;
+        }
+
+        $min = min($values);
+        $max = max($values);
+        $range = max($max - $min, 0.000001);
+        $count = count($values);
+        $coords = [];
+
+        foreach ($values as $index => $value) {
+            $x = ($index / ($count - 1)) * 100;
+            $y = 28 - (($value - $min) / $range) * 24;
+            $coords[] = round($x, 2) . ',' . round($y, 2);
+        }
+
+        $line = implode(' ', $coords);
+
+        return [
+            'line' => $line,
+            'area' => '0,32 ' . $line . ' 100,32',
+            'min' => $min,
+            'max' => $max,
+        ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function buildJourney(
+        ?CoffeeLot $lot,
+        ?Offer $offer,
+        $transaction,
+        $contract,
+        $payment,
+        $inspection,
+        ?StockMovement $movement,
+        int $movementCount,
+        string $region
+    ): array {
+        $land = $lot?->originLand;
+        $harvest = $lot?->harvest;
+
+        return [
+            [
+                'key' => 'origin',
+                'label' => 'Asal lahan',
+                'icon' => 'ri-map-pin-2-line',
+                'available' => (bool) $land,
+                'items' => [
+                    ['label' => 'Kode lahan', 'value' => $land?->land_code],
+                    ['label' => 'Wilayah', 'value' => $region],
+                    ['label' => 'Luas terhitung', 'value' => $land
+                        ? number_format((float) ($land->calculated_area_hectare ?? $land->area_hectares), 2, ',', '.') . ' ha'
+                        : null],
+                    ['label' => 'Status verifikasi', 'value' => $land?->status_label],
+                ],
+            ],
+            [
+                'key' => 'harvest',
+                'label' => 'Panen',
+                'icon' => 'ri-plant-line',
+                'available' => (bool) $harvest,
+                'items' => [
+                    ['label' => 'Tanggal panen', 'value' => $harvest?->harvest_date?->translatedFormat('d M Y')],
+                    ['label' => 'Musim', 'value' => $harvest?->season],
+                    ['label' => 'Kuantitas', 'value' => $harvest?->quantity_kg !== null
+                        ? number_format((float) $harvest->quantity_kg, 2, ',', '.') . ' kg'
+                        : null],
+                    ['label' => 'Varietas', 'value' => $lot?->variety?->name],
+                ],
+            ],
+            [
+                'key' => 'lot',
+                'label' => 'Coffee lot',
+                'icon' => 'ri-archive-2-line',
+                'available' => (bool) $lot,
+                'items' => [
+                    ['label' => 'Kode lot', 'value' => $lot?->code],
+                    ['label' => 'Metode proses', 'value' => $lot?->processing_method],
+                    ['label' => 'Kuantitas', 'value' => $lot?->quantity_kg !== null
+                        ? number_format((float) $lot->quantity_kg, 2, ',', '.') . ' kg'
+                        : null],
+                    ['label' => 'Status lot', 'value' => $lot?->status],
+                ],
+            ],
+            [
+                'key' => 'quality',
+                'label' => 'Kualitas',
+                'icon' => 'ri-flask-line',
+                'available' => (bool) $inspection,
+                'items' => [
+                    ['label' => 'Skor', 'value' => $inspection?->total_score !== null
+                        ? number_format((float) $inspection->total_score, 2, ',', '.')
+                        : null],
+                    ['label' => 'Grade', 'value' => $inspection?->grade?->name],
+                    ['label' => 'Kadar air', 'value' => $inspection?->moisture_content !== null
+                        ? number_format((float) $inspection->moisture_content, 2, ',', '.') . '%'
+                        : null],
+                    ['label' => 'Defect', 'value' => $inspection?->defect_count !== null
+                        ? number_format((int) $inspection->defect_count, 0, ',', '.')
+                        : null],
+                    ['label' => 'Cup notes', 'value' => $inspection?->cup_notes],
+                    ['label' => 'Tanggal inspeksi', 'value' => $inspection?->inspected_at?->translatedFormat('d M Y')],
+                ],
+            ],
+            [
+                'key' => 'stock',
+                'label' => 'Perpindahan stok',
+                'icon' => 'ri-exchange-box-line',
+                'available' => $movementCount > 0,
+                'items' => [
+                    ['label' => 'Jumlah pergerakan', 'value' => $movementCount > 0 ? (string) $movementCount : null],
+                    ['label' => 'Pergerakan terakhir', 'value' => $movement?->movement_type],
+                    ['label' => 'Kuantitas', 'value' => $movement?->quantity_kg !== null
+                        ? number_format((float) $movement->quantity_kg, 2, ',', '.') . ' kg'
+                        : null],
+                    ['label' => 'Waktu', 'value' => $movement?->created_at?->translatedFormat('d M Y H:i')],
+                ],
+            ],
+            [
+                'key' => 'trade',
+                'label' => 'Perdagangan',
+                'icon' => 'ri-hand-coin-line',
+                'available' => (bool) $offer || (bool) $contract || (bool) $transaction,
+                'items' => [
+                    ['label' => 'Kode penawaran', 'value' => $offer?->code],
+                    ['label' => 'Arah', 'value' => $offer?->direction],
+                    ['label' => 'Status penawaran', 'value' => $offer?->status],
+                    ['label' => 'Kode kontrak', 'value' => $contract?->code],
+                    ['label' => 'Status kontrak', 'value' => $contract?->status],
+                    ['label' => 'Nilai transaksi', 'value' => $transaction?->total_amount !== null
+                        ? trim(($transaction->currency ?? '') . ' ' . number_format((float) $transaction->total_amount, 2, ',', '.'))
+                        : null],
+                ],
+            ],
+            [
+                'key' => 'payment',
+                'label' => 'Pembayaran',
+                'icon' => 'ri-secure-payment-line',
+                'available' => (bool) $payment,
+                'items' => [
+                    ['label' => 'Kode pembayaran', 'value' => $payment?->code],
+                    ['label' => 'Status', 'value' => $payment?->status],
+                    ['label' => 'Jumlah', 'value' => $payment?->amount !== null
+                        ? trim(($payment->currency ?? '') . ' ' . number_format((float) $payment->amount, 2, ',', '.'))
+                        : null],
+                    ['label' => 'Metode', 'value' => $payment?->method],
+                    ['label' => 'Dikonfirmasi', 'value' => $payment?->confirmed_at?->translatedFormat('d M Y H:i')],
+                ],
+            ],
+        ];
+    }
+
+    private function regionFromAddress(?string $address): string
+    {
+        if (! $address) {
+            return 'Lokasi terdaftar';
+        }
+
+        $parts = array_values(array_filter(array_map('trim', explode(',', $address))));
+
+        return $parts === [] ? 'Lokasi terdaftar' : end($parts);
+    }
+
+    private function isDemoTrace(?CoffeeLot $lot, ?Offer $offer, $inspection): bool
+    {
+        $haystack = strtoupper(implode(' ', array_filter([
+            $lot?->code,
+            $lot?->originLand?->name,
+            $offer?->code,
+            $inspection?->notes,
+        ])));
+
+        return str_contains($haystack, 'DEMO') || str_contains($haystack, 'SIMULAT');
+    }
+
+    private function isSimulatedSource(?string $source): bool
+    {
+        $source = strtoupper((string) $source);
+
+        return str_contains($source, 'SIMULAT') || str_contains($source, 'DEMO');
+    }
+}

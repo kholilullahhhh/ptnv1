@@ -18,6 +18,11 @@ class HarvestService extends BaseService
         parent::__construct($repository);
     }
 
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
+
     /**
      * Catat panen + buat lot tersedia, dalam satu transaksi.
      */

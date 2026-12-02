@@ -8,8 +8,17 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductsController;
 
-// Public landing page
-Route::get('/', [PublicLandingController::class, 'index'])->name('public.landing');
+// Public landing pages (multi-page)
+Route::controller(PublicLandingController::class)->group(function () {
+    Route::get('/', 'home')->name('public.landing');
+    Route::get('/tentang', 'about')->name('public.about');
+    Route::get('/harga-acuan', 'pricing')->name('public.pricing');
+    Route::get('/ekosistem', 'ecosystem')->name('public.ecosystem');
+    Route::get('/alur', 'workflow')->name('public.workflow');
+    Route::get('/traceability', 'traceability')->name('public.traceability');
+    Route::get('/faq', 'faq')->name('public.faq');
+    Route::get('/sitemap.xml', 'sitemap')->name('public.sitemap');
+});
 
 // Auth Routes
 Route::get('login', [AuthController::class, 'showLogin'])->name('login');

@@ -17,9 +17,13 @@
   <meta name="keywords" content="perdagangan kopi, harga acuan global, traceability kopi, verifikasi lahan, eksportir kopi, supply chain kopi" />
   <meta property="og:title" content="@yield('og_title', 'COFTRACE — From Origin to Global Trade')" />
   <meta property="og:description" content="@yield('og_description', 'Platform B2B perdagangan kopi terintegrasi untuk transparansi harga, verifikasi asal, kualitas, dan keterlacakan komoditas.')" />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="@yield('og_type', 'website')" />
+  <meta property="og:site_name" content="{{ config('variables.templateName', 'COFTRACE') }}" />
   <meta property="og:url" content="{{ url()->current() }}" />
   <meta property="og:image" content="@yield('og_image', asset('images/landing/hero-coffee-plantation.jpg'))" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="@yield('og_title', 'COFTRACE — From Origin to Global Trade')" />
+  <meta name="twitter:description" content="@yield('og_description', 'Platform B2B perdagangan kopi terintegrasi untuk transparansi harga, verifikasi asal, kualitas, dan keterlacakan komoditas.')" />
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <link rel="canonical" href="{{ url()->current() }}">
   <link rel="icon" type="image/x-icon" href="{{ config('variables.templateFavicon') ? asset('storage/' . config('variables.templateFavicon')) : asset('assets/img/favicon/favicon.ico') }}" />
@@ -31,10 +35,12 @@
   @include('layouts.sections.stylesFront')
   @vite(['resources/assets/css/public-landing.css'])
   @include('layouts.sections.scriptsIncludesFront')
+  @stack('structured-data')
 </head>
-<body class="public-landing">
+<body class="public-landing @yield('body_class')">
+  <a class="lp-skip-link" href="#main-content">Lewati ke konten utama</a>
   @include('components.public.navbar')
-  <main>
+  <main id="main-content">
     @yield('content')
   </main>
   @include('components.public.footer')

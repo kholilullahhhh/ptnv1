@@ -7,12 +7,25 @@
     <h4 class="fw-bold mb-0"><span class="text-muted fw-light">Harga Acuan /</span> Formula Harga</h4>
     @if($canWrite)<a href="{{ route('formulas.create') }}" class="btn btn-primary"><i class="ri-add-line me-1"></i>Tambah Formula</a>@endif
   </div>
-  <div class="card"><div class="table-responsive"><table class="table table-hover">
+  <div class="card">
+    <div class="card-body">
+      <form method="GET" action="{{ route('formulas.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
+        <div class="input-group" style="max-width: 420px;">
+          <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
+          <input type="search" name="search" class="form-control" placeholder="Cari nama, komoditas, varietas, atau grade..."
+            value="{{ request('search') }}" aria-label="Cari formula">
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
+        @if (request('search'))
+          <a href="{{ route('formulas.index') }}" class="btn btn-outline-secondary"><i class="ri-refresh-line me-1"></i> Reset</a>
+        @endif
+      </form>
+      <div class="table-responsive"><table class="table table-hover">
     <thead><tr><th>#</th><th>Nama</th><th>Komoditas</th><th>Biaya Olah/kg</th><th>Distribusi/kg</th><th>Margin %</th><th>Target</th><th>Aktif</th>@if($canWrite)<th class="text-center">Aksi</th>@endif</tr></thead>
     <tbody>
-      @forelse($formulas as $i=>$f)
+      @forelse($formulas as $f)
       <tr>
-        <td>{{ $i+1 }}</td><td>{{ $f->name }}</td><td>{{ $f->commodity->name ?? '-' }}</td>
+        <td>{{ $loop->iteration }}</td><td>{{ $f->name }}</td><td>{{ $f->commodity->name ?? '-' }}</td>
         <td>{{ number_format((float)$f->processing_cost_per_kg,2) }}</td>
         <td>{{ number_format((float)$f->distribution_cost_per_kg,2) }}</td>
         <td>{{ number_format((float)$f->margin_percent,2) }}%</td>
@@ -27,7 +40,10 @@
       </tr>
       @empty<tr><td colspan="{{ $canWrite?9:8 }}" class="text-center py-4 text-muted">Belum ada formula.</td></tr>@endforelse
     </tbody>
-  </table></div></div>
+  </table></div>
+      {{ $formulas->withQueryString()->links() }}
+    </div>
+  </div>
 </div>
 @endsection
 @if($canWrite)

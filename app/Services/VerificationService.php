@@ -18,6 +18,15 @@ class VerificationService
 {
     public const ALLOWED_ACTIONS = ['approve', 'reject', 'request_revision'];
 
+    public function __construct(
+        protected \App\Repositories\LandVerificationRepository $repository
+    ) {}
+
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
+
     /**
      * Collector mengisi hasil survei: laporan + verifikasi + transisi status lahan.
      *

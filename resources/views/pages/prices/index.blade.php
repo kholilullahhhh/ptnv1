@@ -14,13 +14,25 @@
       </div>
       <div class="alert alert-warning"><i class="ri-alert-line me-1"></i><strong>Indikatif.</strong> Harga acuan global bukan harga transaksi. Gunakan kalkulasi untuk referensi negosiasi.</div>
       <div class="card">
-         <div class="table-responsive">
+         <div class="card-body">
+            <form method="GET" action="{{ route('prices.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
+               <div class="input-group" style="max-width: 420px;">
+                  <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
+                  <input type="search" name="search" class="form-control" placeholder="Cari komoditas, sumber, mata uang, atau status..."
+                     value="{{ request('search') }}" aria-label="Cari harga acuan">
+               </div>
+               <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
+               @if (request('search'))
+                  <a href="{{ route('prices.index') }}" class="btn btn-outline-secondary"><i class="ri-refresh-line me-1"></i> Reset</a>
+               @endif
+            </form>
+            <div class="table-responsive">
             <table class="table table-hover">
                <thead><tr><th>#</th><th>Tanggal</th><th>Komoditas</th><th>Sumber</th><th>Harga</th><th>Mata Uang</th><th>Unit</th><th>Status</th>@if($canWrite)<th class="text-center">Aksi</th>@endif</tr></thead>
                <tbody>
-                  @forelse($prices as $i => $p)
+                  @forelse($prices as $p)
                      <tr>
-                        <td>{{ $i+1 }}</td>
+                        <td>{{ $loop->iteration }}</td>
                         <td>{{ $p->effective_date?->format('d M Y') }}</td>
                         <td>{{ $p->commodity->name ?? '-' }} {{ $p->variety ? '· '.$p->variety->name : '' }}</td>
                         <td>{{ $p->source }}</td>
@@ -42,6 +54,8 @@
                   @endforelse
                </tbody>
             </table>
+            </div>
+            {{ $prices->withQueryString()->links() }}
          </div>
       </div>
    </div>

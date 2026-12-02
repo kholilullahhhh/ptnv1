@@ -23,9 +23,9 @@ class ProductsController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $data = $this->service->all();
+        $data = $this->service->getPaginated($request->all());
 
         return view('pages.products.index', compact('data'));
     }

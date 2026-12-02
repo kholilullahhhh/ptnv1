@@ -10,13 +10,25 @@
          @if($canWrite)<a href="{{ route('rates.create') }}" class="btn btn-primary"><i class="ri-add-line me-1"></i>Tambah Kurs</a>@endif
       </div>
       <div class="card">
-         <div class="table-responsive">
+         <div class="card-body">
+            <form method="GET" action="{{ route('rates.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
+               <div class="input-group" style="max-width: 420px;">
+                  <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
+                  <input type="search" name="search" class="form-control" placeholder="Cari mata uang, sumber, atau tanggal..."
+                     value="{{ request('search') }}" aria-label="Cari kurs">
+               </div>
+               <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
+               @if (request('search'))
+                  <a href="{{ route('rates.index') }}" class="btn btn-outline-secondary"><i class="ri-refresh-line me-1"></i> Reset</a>
+               @endif
+            </form>
+            <div class="table-responsive">
             <table class="table table-hover">
                <thead><tr><th>#</th><th>Tanggal</th><th>Mata Uang</th><th>Rate (ke IDR/target)</th><th>Sumber</th>@if($canWrite)<th class="text-center">Aksi</th>@endif</tr></thead>
                <tbody>
-                  @forelse($rates as $i => $r)
+                  @forelse($rates as $r)
                      <tr>
-                        <td>{{ $i+1 }}</td>
+                        <td>{{ $loop->iteration }}</td>
                         <td>{{ $r->rate_date?->format('d M Y') }}</td>
                         <td>{{ $r->currency }}</td>
                         <td>{{ number_format((float)$r->rate, 2) }}</td>
@@ -35,6 +47,8 @@
                   @endforelse
                </tbody>
             </table>
+            </div>
+            {{ $rates->withQueryString()->links() }}
          </div>
       </div>
    </div>

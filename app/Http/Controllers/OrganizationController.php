@@ -8,6 +8,7 @@ use App\Models\Organization;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\OrganizationService;
+use Illuminate\Http\Request;
 
 class OrganizationController extends Controller
 {
@@ -15,10 +16,9 @@ class OrganizationController extends Controller
         protected OrganizationService $service
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $organizations = $this->service->all();
-        $organizations = $organizations->sortBy('name')->values();
+        $organizations = $this->service->getPaginated($request->all());
 
         return view('pages.organizations.index', compact('organizations'));
     }

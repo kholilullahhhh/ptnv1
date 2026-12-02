@@ -38,7 +38,7 @@
                      <div class="me-1">
                         <p class="text-heading mb-1">Total Users</p>
                         <div class="d-flex align-items-center">
-                           <h4 class="mb-0 me-2">{{ count($users) }}</h4>
+                           <h4 class="mb-0 me-2">{{ $users->total() }}</h4>
                         </div>
                      </div>
                      <div class="avatar">
@@ -58,6 +58,17 @@
             <h5 class="card-title mb-0">Daftar User</h5>
          </div>
          <div class="card-body">
+            <form method="GET" action="{{ route('user.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
+               <div class="input-group" style="max-width: 420px;">
+                  <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
+                  <input type="search" name="search" class="form-control" placeholder="Cari nama atau email user..."
+                     value="{{ request('search') }}" aria-label="Cari user">
+               </div>
+               <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
+               @if (request('search'))
+                  <a href="{{ route('user.index') }}" class="btn btn-outline-secondary"><i class="ri-refresh-line me-1"></i> Reset</a>
+               @endif
+            </form>
             <div class="table-responsive">
                <table class="table table-hover">
                   <thead class="table-light">
@@ -71,9 +82,9 @@
                      </tr>
                   </thead>
                   <tbody>
-                     @forelse($users as $index => $user)
+                     @forelse($users as $user)
                         <tr>
-                           <td>{{ $index + 1 }}</td>
+                           <td>{{ $loop->iteration }}</td>
                            <td>
                               <div class="d-flex align-items-center">
                                  <div class="avatar avatar-sm me-2">
@@ -146,6 +157,7 @@
                   </tbody>
                </table>
             </div>
+            {{ $users->links() }}
          </div>
       </div>
    </div>

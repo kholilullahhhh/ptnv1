@@ -47,9 +47,21 @@
       <div class="card">
          <div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
             <h5 class="card-title mb-0">Daftar Lahan</h5>
-            <span class="badge bg-label-primary">{{ $lands->count() }} lahan</span>
+            <span class="badge bg-label-primary">{{ $lands->total() }} lahan</span>
          </div>
-         <div class="table-responsive">
+         <div class="card-body">
+            <form method="GET" action="{{ route('lands.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
+               <div class="input-group" style="max-width: 420px;">
+                  <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
+                  <input type="search" name="search" class="form-control" placeholder="Cari nama lahan, kode, alamat, petani, atau varietas..."
+                     value="{{ request('search') }}" aria-label="Cari lahan">
+               </div>
+               <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
+               @if (request('search'))
+                  <a href="{{ route('lands.index') }}" class="btn btn-outline-secondary"><i class="ri-refresh-line me-1"></i> Reset</a>
+               @endif
+            </form>
+            <div class="table-responsive">
             <table class="table table-hover align-middle">
                <thead>
                   <tr>
@@ -64,9 +76,9 @@
                   </tr>
                </thead>
                <tbody>
-                  @forelse($lands as $i => $land)
+                  @forelse($lands as $land)
                      <tr>
-                        <td>{{ $i + 1 }}</td>
+                        <td>{{ $loop->iteration }}</td>
                         <td>
                            <span class="fw-bold">{{ $land->name }}</span>
                            <div class="small text-muted">{{ $land->land_code ?? '-' }}</div>
@@ -145,6 +157,8 @@
                   @endforelse
                </tbody>
             </table>
+            </div>
+            {{ $lands->withQueryString()->links() }}
          </div>
       </div>
 

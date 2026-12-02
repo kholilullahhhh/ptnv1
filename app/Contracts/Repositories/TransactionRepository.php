@@ -2,4 +2,9 @@
 
 namespace App\Contracts\Repositories;
 
-interface TransactionRepository extends Repository {}
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+interface TransactionRepository extends Repository
+{
+  public function paginated(array $request): LengthAwarePaginator;
+}

@@ -30,6 +30,11 @@ class PriceCalculationService extends BaseService
         parent::__construct($repository);
     }
 
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
+
     public function calculate(array $data): PriceCalculation
     {
         return DB::transaction(function () use ($data) {

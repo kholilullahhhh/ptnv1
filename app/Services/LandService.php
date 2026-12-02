@@ -17,6 +17,11 @@ class LandService extends BaseService
         parent::__construct($repository);
     }
 
+    public function getPaginated(array $request)
+    {
+        return $this->repository->paginated($request);
+    }
+
     /**
      * Buat lahan baru — selalu berstatus draft (pending) sampai diajukan.
      */

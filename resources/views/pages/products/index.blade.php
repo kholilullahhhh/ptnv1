@@ -34,7 +34,19 @@
          <div class="card-header border-bottom">
             <h5 class="card-title mb-0">Daftar Produk</h5>
          </div>
-         <div class="table-responsive">
+         <div class="card-body">
+            <form method="GET" action="{{ route('products.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
+               <div class="input-group" style="max-width: 420px;">
+                  <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
+                  <input type="search" name="search" class="form-control" placeholder="Cari nama atau deskripsi produk..."
+                     value="{{ request('search') }}" aria-label="Cari produk">
+               </div>
+               <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
+               @if (request('search'))
+                  <a href="{{ route('products.index') }}" class="btn btn-outline-secondary"><i class="ri-refresh-line me-1"></i> Reset</a>
+               @endif
+            </form>
+            <div class="table-responsive">
             <table class="table table-hover">
                <thead>
                   <tr>
@@ -48,9 +60,9 @@
                   </tr>
                </thead>
                <tbody>
-                  @forelse($data as $index => $item)
+                  @forelse($data as $item)
                      <tr>
-                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $loop->iteration }}</td>
                         <td>
                            @if ($item->cover)
                               <img src="{{ Storage::url($item->cover) }}" alt="cover" class="rounded"
@@ -107,6 +119,8 @@
                   @endforelse
                </tbody>
             </table>
+            </div>
+            {{ $data->links() }}
          </div>
       </div>
    </div>
