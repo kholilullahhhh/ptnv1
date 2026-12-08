@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.body.classList.add('lp-js');
   initPriceCharts();
+  initLiveRates();
 
   const onScroll = () => {
     if (!nav) {
@@ -204,6 +205,27 @@ const lpFormatPrice = (value, digits = 2) => {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(Number(value));
+};
+
+const lpFormatIdr = (value) => {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) {
+    return '—';
+  }
+  return 'Rp ' + new Intl.NumberFormat('id-ID', {
+    maximumFractionDigits: 0,
+  }).format(Math.round(Number(value)));
+};
+
+const lpConvertIdr = (value, currency, rate) => {
+  const number = Number(value);
+  const rateValue = Number(rate);
+  if (!Number.isFinite(number) || !Number.isFinite(rateValue) || rateValue <= 0) {
+    return null;
+  }
+  if (String(currency || '').toUpperCase() !== 'USD') {
+    return null;
+  }
+  return number * rateValue;
 };
 
 const lpFormatAxis = (value) => {
@@ -434,6 +456,24 @@ function initPriceCharts() {
       const unit = lpEsc(commodity.unit || '');
       const context = latest ? `${lpEsc(commodity.commodity)} · ${lpEsc(latest.fullLabel)}` : lpEsc(commodity.commodity);
 
+      const rate = state.data?.exchangeRate || null;
+      const rateValue = Number(rate?.rate);
+      const latestIdr = latest
+        ? (latest.priceIdr !== null && latest.priceIdr !== undefined
+          ? Number(latest.priceIdr)
+          : lpConvertIdr(latest.price, commodity.currency, rateValue))
+        : null;
+      const idrLine = latestIdr !== null
+        ? `<div class="lp-chart-idr-row">
+             <span class="lp-chart-idr">≈ ${lpFormatIdr(latestIdr)}</span>
+             <span class="lp-chart-idr-unit">/ ${unit} · kurs ${lpFormatIdr(rateValue)}${rate?.isSimulated ? ' (simulasi)' : ''}</span>
+           </div>`
+        : '';
+      const statIdr = (value) => {
+        const converted = lpConvertIdr(value, commodity.currency, rateValue);
+        return converted !== null ? `<small class="lp-chart-stat-idr">≈ ${lpFormatIdr(converted)}</small>` : '';
+      };
+
       els.summary.innerHTML = `
         <div class="lp-chart-hero">
           <div class="lp-chart-leading">
@@ -442,6 +482,7 @@ function initPriceCharts() {
               <span class="lp-chart-price">${latest ? lpFormatPrice(latest.price) : '—'}</span>
               <span class="lp-chart-unit">${currency}<span> / ${unit}</span></span>
             </div>
+            ${idrLine}
             <div class="lp-chart-delta ${tone}">
               <i class="ri-arrow-${arrow}-line" aria-hidden="true"></i>
               <span>${deltaValue}</span>
@@ -451,9 +492,9 @@ function initPriceCharts() {
             <p class="lp-chart-context">${context}</p>
           </div>
           <dl class="lp-chart-stats">
-            <div class="lp-chart-stat"><dt>Tertinggi</dt><dd>${lpFormatPrice(commodity.max)}</dd></div>
-            <div class="lp-chart-stat"><dt>Terendah</dt><dd>${lpFormatPrice(commodity.min)}</dd></div>
-            <div class="lp-chart-stat"><dt>Rata-rata</dt><dd>${lpFormatPrice(commodity.average)}</dd></div>
+            <div class="lp-chart-stat"><dt>Tertinggi</dt><dd>${lpFormatPrice(commodity.max)}${statIdr(commodity.max)}</dd></div>
+            <div class="lp-chart-stat"><dt>Terendah</dt><dd>${lpFormatPrice(commodity.min)}${statIdr(commodity.min)}</dd></div>
+            <div class="lp-chart-stat"><dt>Rata-rata</dt><dd>${lpFormatPrice(commodity.average)}${statIdr(commodity.average)}</dd></div>
             <div class="lp-chart-stat"><dt>Titik data</dt><dd>${commodity.points.length}</dd></div>
           </dl>
         </div>
@@ -472,12 +513,17 @@ function initPriceCharts() {
         sourceLabel = `${sourceNames[0]} +${sourceNames.length - 1}`;
       }
       const count = commodity?.points?.length || 0;
+      const rate = state.data?.exchangeRate;
 
       els.foot.innerHTML = `
         <span class="lp-chart-source-chip ${simulated ? 'is-simulated' : 'is-live'}">
           <i class="ri-${simulated ? 'flask-line' : 'database-2-line'}" aria-hidden="true"></i>
           <span>${simulated ? 'Data simulasi' : 'Data tersimpan'} · ${lpEsc(sourceLabel)}</span>
         </span>
+        ${rate ? `<span class="lp-chart-rate-chip ${rate.isSimulated ? 'is-simulated' : ''}">
+          <i class="ri-exchange-dollar-line" aria-hidden="true"></i>
+          <span>USD/IDR ${lpFormatIdr(rate.rate)}${rate.isSimulated ? ' · simulasi' : ''}</span>
+        </span>` : ''}
         <span class="lp-chart-updated">Diperbarui ${lpRelativeTime(data?.lastUpdated)}</span>
         <span class="lp-chart-range-info">${lpEsc(data?.rangeLabel || '')} · ${count} titik</span>
         <span class="lp-chart-disclaimer">Indikatif, bukan harga transaksi.</span>
@@ -522,6 +568,10 @@ function initPriceCharts() {
         : null;
       const diffTone = diff === null || diff === 0 ? '' : diff > 0 ? 'is-up' : 'is-down';
       const diffSign = diff !== null && diff > 0 ? '+' : '';
+      const rate = state.data?.exchangeRate;
+      const pointIdr = point.priceIdr !== null && point.priceIdr !== undefined
+        ? Number(point.priceIdr)
+        : lpConvertIdr(point.price, point.currency, rate?.rate);
 
       if (els.tooltip) {
         const rect = els.svg.getBoundingClientRect();
@@ -536,6 +586,7 @@ function initPriceCharts() {
         els.tooltip.style.transform = `translate(${alignX}, ${alignY})`;
         els.tooltip.innerHTML = `
           <strong>${lpFormatPrice(point.price)} <span class="lp-chart-tooltip-unit">${lpEsc(point.currency || '')}/${lpEsc(point.unit || '')}</span></strong>
+          ${pointIdr !== null ? `<span class="lp-chart-tooltip-idr">≈ ${lpFormatIdr(pointIdr)} / ${lpEsc(point.unit || '')}</span>` : ''}
           <span class="lp-chart-tooltip-date">${lpEsc(point.fullLabel)}</span>
           ${diff !== null && diffPercent !== null
             ? `<span class="lp-chart-tooltip-delta ${diffTone}">${diffSign}${lpFormatPrice(diff)} (${diffSign}${lpFormatPrice(diffPercent)}%)</span>`
@@ -544,13 +595,14 @@ function initPriceCharts() {
       }
 
       if (els.sr) {
-        els.sr.textContent = `${point.fullLabel}: ${lpFormatPrice(point.price)} ${point.currency || ''} per ${point.unit || ''}`;
+        const idrText = pointIdr !== null ? `, setara ${lpFormatIdr(pointIdr)}` : '';
+        els.sr.textContent = `${point.fullLabel}: ${lpFormatPrice(point.price)} ${point.currency || ''} per ${point.unit || ''}${idrText}`;
       }
     };
 
     const measure = () => {
       const width = Math.max(320, Math.round(els.frame?.clientWidth || 820));
-      const height = width < 560 ? 210 : 258;
+      const height = width < 560 ? 204 : 248;
       return { width, height };
     };
 
@@ -788,6 +840,105 @@ function initPriceCharts() {
         load();
       }
     }, state.refreshSeconds * 1000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        load();
+      }
+    });
+  });
+}
+
+/* ------------------------------------------------------------------
+ * Live USD -> IDR conversion for public pricing content
+ * ------------------------------------------------------------------ */
+
+function initLiveRates() {
+  const roots = document.querySelectorAll('[data-live-rate]');
+  if (!roots.length) {
+    return;
+  }
+
+  const formatDate = (value) => {
+    if (!value) {
+      return '—';
+    }
+    const date = new Date(`${value}T00:00:00`);
+    if (Number.isNaN(date.getTime())) {
+      return value;
+    }
+    return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
+
+  roots.forEach((root) => {
+    const endpoint = root.dataset.rateEndpoint;
+    if (!endpoint) {
+      return;
+    }
+
+    const poll = Math.max(15000, parseInt(root.dataset.ratePoll || '60000', 10) || 60000);
+    let requestId = 0;
+
+    const applyRate = (rate) => {
+      const value = Number(rate?.rate);
+      if (!Number.isFinite(value) || value <= 0) {
+        return;
+      }
+
+      document.querySelectorAll('[data-live-rate] [data-rate-value], .lp-table-note [data-rate-value]').forEach((node) => {
+        node.textContent = lpFormatIdr(value);
+      });
+      root.querySelectorAll('[data-rate-source]').forEach((node) => {
+        node.textContent = rate.source || 'Tidak tercatat';
+      });
+      document.querySelectorAll('[data-rate-date]').forEach((node) => {
+        node.textContent = formatDate(rate.rateDate);
+      });
+      document.querySelectorAll('[data-rate-status]').forEach((node) => {
+        const simulated = rate.isSimulated === true;
+        node.textContent = simulated ? 'Simulasi' : (rate.isLive ? 'Live' : 'Tersimpan');
+        node.classList.toggle('is-simulated', simulated);
+        node.classList.toggle('is-live', !simulated);
+      });
+      document.querySelectorAll('[data-usd-to-idr]').forEach((cell) => {
+        if (String(cell.dataset.currency || 'USD').toUpperCase() !== 'USD') {
+          return;
+        }
+        const converted = lpConvertIdr(Number(cell.dataset.usd), 'USD', value);
+        const target = cell.querySelector('[data-idr-value]');
+        if (target && converted !== null) {
+          target.textContent = lpFormatIdr(converted);
+        }
+      });
+    };
+
+    const load = async () => {
+      const current = (requestId += 1);
+      try {
+        const response = await fetch(endpoint, {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        });
+        if (!response.ok) {
+          return;
+        }
+        const payload = await response.json();
+        if (current !== requestId) {
+          return;
+        }
+        applyRate(payload.data || payload);
+      } catch {
+        // Biarkan kurs terakhir tetap tampil bila permintaan gagal.
+      }
+    };
+
+    load();
+
+    window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        load();
+      }
+    }, poll);
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {

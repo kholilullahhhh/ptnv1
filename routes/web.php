@@ -14,6 +14,7 @@ Route::controller(PublicLandingController::class)->group(function () {
     Route::get('/tentang', 'about')->name('public.about');
     Route::get('/harga-acuan', 'pricing')->name('public.pricing');
     Route::get('/harga-acuan/data', 'priceHistory')->name('public.pricing.data');
+    Route::get('/harga-acuan/kurs', 'exchangeRate')->name('public.pricing.rate');
     Route::get('/ekosistem', 'ecosystem')->name('public.ecosystem');
     Route::get('/alur', 'workflow')->name('public.workflow');
     Route::get('/traceability', 'traceability')->name('public.traceability');

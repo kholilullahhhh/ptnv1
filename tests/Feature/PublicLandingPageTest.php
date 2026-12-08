@@ -1,6 +1,7 @@
 ﻿<?php
 
 use App\Models\CoffeeCommodity;
+use App\Models\ExchangeRate;
 use App\Models\GlobalPrice;
 use App\Models\User;
 
@@ -97,6 +98,38 @@ test('pricing page renders global reference prices from database', function () {
         ->assertSee('Arabica')
         ->assertSee('Indikatif')
         ->assertSee('bukan harga transaksi');
+});
+
+test('pricing page shows USD and realtime rupiah conversion', function () {
+    $commodity = CoffeeCommodity::create(['name' => 'Robusta']);
+
+    ExchangeRate::create([
+        'currency' => 'USD',
+        'rate' => 16000,
+        'rate_date' => now()->toDateString(),
+        'source' => 'BANK_INDONESIA',
+    ]);
+
+    GlobalPrice::create([
+        'commodity_id' => $commodity->id,
+        'source' => 'INTERMARKET_COFFEE',
+        'price' => 2.11,
+        'currency' => 'USD',
+        'unit' => 'kg',
+        'effective_date' => now()->toDateString(),
+        'fetched_at' => now(),
+        'status' => 'active',
+        'created_by' => User::factory()->create()->id,
+    ]);
+
+    $this->get('/harga-acuan')
+        ->assertOk()
+        ->assertSee('Harga (USD)')
+        ->assertSee('Setara Rupiah')
+        ->assertSee('Rp 33.760')
+        ->assertSee('Kurs USD → IDR')
+        ->assertSee('data-live-rate', false)
+        ->assertSee(route('public.pricing.rate'), false);
 });
 
 test('faq page renders search, filters, and accordion', function () {

@@ -53,6 +53,14 @@ class PublicLandingController extends Controller
         );
     }
 
+    /**
+     * Endpoint JSON kurs USD → IDR terkini untuk konversi harga publik.
+     */
+    public function exchangeRate()
+    {
+        return ResponseHelper::success($this->service->usdIdrRate());
+    }
+
     public function ecosystem()
     {
         return view('pages.public.ecosystem', array_merge(

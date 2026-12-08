@@ -10,8 +10,10 @@ use App\Models\Offer;
 use App\Models\PriceCalculation;
 use App\Models\PriceFormula;
 use App\Models\StockMovement;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 class PublicLandingService
@@ -76,6 +78,105 @@ class PublicLandingService
     }
 
     /**
+     * Kurs USD → IDR terkini untuk konversi harga publik.
+     *
+     * Sumber utama adalah API kurs publik (di-cache 10 menit) agar nilai
+     * rupiah mengikuti pasar. Bila API tidak tersedia, dipakai kurs terbaru
+     * yang tersimpan di database.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function usdIdrRate(): ?array
+    {
+        if (app()->environment('testing')) {
+            return $this->storedUsdIdrRate();
+        }
+
+        return Cache::remember('public_usd_idr_rate', now()->addMinutes(10), function () {
+            return $this->fetchLiveUsdIdrRate() ?? $this->storedUsdIdrRate();
+        });
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function fetchLiveUsdIdrRate(): ?array
+    {
+        try {
+            $response = Http::timeout(4)
+                ->acceptJson()
+                ->get('https://open.er-api.com/v6/latest/USD');
+
+            if (! $response->successful()) {
+                return null;
+            }
+
+            $payload = $response->json();
+            $rate = $payload['rates']['IDR'] ?? null;
+
+            if (! is_numeric($rate) || (float) $rate <= 0) {
+                return null;
+            }
+
+            $updatedAt = isset($payload['time_last_update_unix'])
+                ? Carbon::createFromTimestamp((int) $payload['time_last_update_unix'])
+                : now();
+
+            return [
+                'currency' => 'USD',
+                'target' => 'IDR',
+                'rate' => (float) $rate,
+                'source' => 'open.er-api.com',
+                'rateDate' => $updatedAt->toDateString(),
+                'fetchedAt' => now()->toIso8601String(),
+                'isLive' => true,
+                'isSimulated' => false,
+            ];
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function storedUsdIdrRate(): ?array
+    {
+        $rate = ExchangeRate::query()
+            ->where('currency', 'USD')
+            ->orderByDesc('rate_date')
+            ->orderByDesc('id')
+            ->first();
+
+        if (! $rate) {
+            return null;
+        }
+
+        return [
+            'currency' => 'USD',
+            'target' => 'IDR',
+            'rate' => (float) $rate->rate,
+            'source' => $rate->source,
+            'rateDate' => $rate->rate_date?->toDateString(),
+            'fetchedAt' => $rate->rate_date?->toIso8601String(),
+            'isLive' => false,
+            'isSimulated' => $this->isSimulatedSource($rate->source),
+        ];
+    }
+
+    /**
+     * Konversi nominal USD ke rupiah memakai kurs yang diberikan.
+     */
+    private function toIdr(float $price, ?string $currency, ?array $rate): ?float
+    {
+        if (! $rate || strtoupper((string) $currency) !== strtoupper((string) ($rate['currency'] ?? ''))) {
+            return null;
+        }
+
+        return round($price * (float) $rate['rate'], 2);
+    }
+
+    /**
      * Riwayat harga acuan untuk grafik publik dengan agregasi per rentang.
      *
      * @return array<string, mixed>
@@ -102,6 +203,7 @@ class PublicLandingService
     {
         $config = self::PRICE_RANGES[$range];
         $relations = ['commodity:id,name', 'variety:id,name'];
+        $rate = $this->usdIdrRate();
 
         $query = GlobalPrice::query()->with($relations)->active();
 
@@ -143,7 +245,7 @@ class PublicLandingService
 
         $commodities = $rows
             ->groupBy('commodity_id')
-            ->map(function (Collection $items, $commodityId) use ($bucket) {
+            ->map(function (Collection $items, $commodityId) use ($bucket, $rate) {
                 $multiDay = $items
                     ->pluck('effective_date')
                     ->filter()
@@ -166,7 +268,7 @@ class PublicLandingService
                     ->values();
 
                 $points = $buckets
-                    ->map(function (GlobalPrice $row) use ($bucket, $multiDay) {
+                    ->map(function (GlobalPrice $row) use ($bucket, $multiDay, $rate) {
                         $date = $row->effective_date ?? $row->fetched_at ?? now();
                         // Untuk bucket per jam, waktu unggah (fetched_at) lebih informatif
                         // daripada tanggal efektif yang selalu jatuh pada 00:00.
@@ -179,6 +281,7 @@ class PublicLandingService
                                 ? $labelDate->translatedFormat('d F Y H:i')
                                 : $labelDate->translatedFormat('d F Y'),
                             'price' => round((float) $row->price, 6),
+                            'priceIdr' => $this->toIdr((float) $row->price, $row->currency, $rate),
                             'currency' => $row->currency,
                             'unit' => $row->unit,
                             'source' => $row->source,
@@ -205,6 +308,7 @@ class PublicLandingService
                     'unit' => $latest['unit'] ?? 'kg',
                     'points' => $points,
                     'latest' => $latest,
+                    'latestIdr' => $latest['priceIdr'] ?? null,
                     'previous' => $previous,
                     'change' => $change,
                     'changePercent' => $changePercent,
@@ -241,6 +345,7 @@ class PublicLandingService
             'generatedAt' => now()->toIso8601String(),
             'lastUpdated' => $lastUpdated?->toIso8601String(),
             'isSimulated' => $sources->contains(fn (array $source) => $source['isSimulated']),
+            'exchangeRate' => $rate,
             'commodities' => $commodities,
             'sources' => $sources,
             'totalRows' => $rows->count(),
@@ -445,11 +550,7 @@ class PublicLandingService
             ->values();
 
         $latest = $latestPrices->first();
-        $exchangeRate = ExchangeRate::query()
-            ->where('currency', 'USD')
-            ->orderByDesc('rate_date')
-            ->orderByDesc('id')
-            ->first();
+        $exchangeRate = $this->usdIdrRate();
 
         $formula = $latest
             ? PriceFormula::query()
@@ -505,18 +606,19 @@ class PublicLandingService
      *
      * @return array<string, mixed>|null
      */
-    private function buildSimulation(?GlobalPrice $price, ?ExchangeRate $rate, ?PriceFormula $formula): ?array
+    private function buildSimulation(?GlobalPrice $price, ?array $rate, ?PriceFormula $formula): ?array
     {
         if (! $price || ! $rate || ! $formula) {
             return null;
         }
 
-        if (strtoupper((string) $price->currency) !== 'USD' || strtoupper((string) $rate->currency) !== 'USD') {
+        if (strtoupper((string) $price->currency) !== 'USD'
+            || strtoupper((string) ($rate['currency'] ?? '')) !== 'USD') {
             return null;
         }
 
         $baseUsd = (float) $price->price;
-        $rateValue = (float) $rate->rate;
+        $rateValue = (float) $rate['rate'];
         $converted = $baseUsd * $rateValue;
         $processing = (float) $formula->processing_cost_per_kg;
         $distribution = (float) $formula->distribution_cost_per_kg;
@@ -531,7 +633,8 @@ class PublicLandingService
             'currency' => $price->currency,
             'unit' => $price->unit,
             'rate' => $rateValue,
-            'rateDate' => $rate->rate_date,
+            'rateDate' => $rate['rateDate'] ?? null,
+            'rateIsLive' => (bool) ($rate['isLive'] ?? false),
             'convertedIdr' => $converted,
             'processing' => $processing,
             'distribution' => $distribution,

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\CoffeeCommodity;
+use App\Models\ExchangeRate;
 use App\Models\GlobalPrice;
 use App\Models\User;
 
@@ -129,6 +130,62 @@ test('public price chart returns empty lists when no prices exist', function () 
         ->assertJsonPath('data.commodities', [])
         ->assertJsonPath('data.sources', [])
         ->assertJsonPath('data.totalRows', 0);
+});
+
+test('public price chart converts USD prices to rupiah using the latest stored rate', function () {
+    $commodity = CoffeeCommodity::create(['name' => 'Arabica']);
+
+    ExchangeRate::create([
+        'currency' => 'USD',
+        'rate' => 16000,
+        'rate_date' => now()->toDateString(),
+        'source' => 'BANK_INDONESIA',
+    ]);
+
+    createPublicPrice($commodity, ['price' => 3.25]);
+
+    $this->getJson('/harga-acuan/data')
+        ->assertOk()
+        ->assertJsonPath('data.exchangeRate.currency', 'USD')
+        ->assertJsonPath('data.exchangeRate.rate', 16000)
+        ->assertJsonPath('data.exchangeRate.source', 'BANK_INDONESIA')
+        ->assertJsonPath('data.exchangeRate.isLive', false)
+        ->assertJsonPath('data.exchangeRate.isSimulated', false)
+        ->assertJsonPath('data.commodities.0.latest.priceIdr', 52000)
+        ->assertJsonPath('data.commodities.0.points.0.priceIdr', 52000);
+});
+
+test('public exchange rate endpoint returns the latest stored USD rate', function () {
+    ExchangeRate::create([
+        'currency' => 'USD',
+        'rate' => 15500,
+        'rate_date' => now()->subDay()->toDateString(),
+        'source' => 'OLD_RATE',
+    ]);
+    ExchangeRate::create([
+        'currency' => 'USD',
+        'rate' => 16250,
+        'rate_date' => now()->toDateString(),
+        'source' => 'SIMULATED_RATE',
+    ]);
+
+    $this->getJson('/harga-acuan/kurs')
+        ->assertOk()
+        ->assertJsonPath('success', true)
+        ->assertJsonPath('data.rate', 16250)
+        ->assertJsonPath('data.source', 'SIMULATED_RATE')
+        ->assertJsonPath('data.isSimulated', true);
+});
+
+test('public price chart skips rupiah conversion when no rate is stored', function () {
+    $commodity = CoffeeCommodity::create(['name' => 'Robusta']);
+
+    createPublicPrice($commodity, ['price' => 2.1]);
+
+    $this->getJson('/harga-acuan/data')
+        ->assertOk()
+        ->assertJsonPath('data.exchangeRate', null)
+        ->assertJsonPath('data.commodities.0.latest.priceIdr', null);
 });
 
 test('landing page renders the live price chart with all ranges', function () {
