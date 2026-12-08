@@ -39,6 +39,9 @@
 </head>
 <body class="public-landing @yield('body_class')">
   <a class="lp-skip-link" href="#main-content">Lewati ke konten utama</a>
+  <div class="lp-scroll-progress" data-scroll-progress aria-hidden="true">
+    <span class="lp-scroll-progress-bar"></span>
+  </div>
   @include('components.public.navbar')
   <main id="main-content">
     @yield('content')

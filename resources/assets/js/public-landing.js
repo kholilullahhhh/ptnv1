@@ -18,6 +18,35 @@ document.addEventListener('DOMContentLoaded', function () {
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
+  const scrollProgress = document.querySelector('[data-scroll-progress]');
+  const scrollProgressBar = scrollProgress ? scrollProgress.querySelector('.lp-scroll-progress-bar') : null;
+  let progressQueued = false;
+
+  const updateScrollProgress = () => {
+    progressQueued = false;
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = scrollable > 0 ? Math.min(Math.max(window.scrollY / scrollable, 0), 1) : 0;
+    if (scrollProgressBar) {
+      scrollProgressBar.style.transform = `scaleX(${ratio})`;
+    }
+    if (scrollProgress) {
+      scrollProgress.classList.toggle('is-active', window.scrollY > 4);
+    }
+  };
+
+  const queueScrollProgress = () => {
+    if (progressQueued) {
+      return;
+    }
+    progressQueued = true;
+    window.requestAnimationFrame(updateScrollProgress);
+  };
+
+  updateScrollProgress();
+  window.addEventListener('scroll', queueScrollProgress, { passive: true });
+  window.addEventListener('resize', queueScrollProgress, { passive: true });
+  window.addEventListener('load', queueScrollProgress, { once: true });
+
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener('click', function (event) {
       const href = this.getAttribute('href');
@@ -521,7 +550,7 @@ function initPriceCharts() {
 
     const measure = () => {
       const width = Math.max(320, Math.round(els.frame?.clientWidth || 820));
-      const height = width < 560 ? 250 : 340;
+      const height = width < 560 ? 210 : 258;
       return { width, height };
     };
 
@@ -551,7 +580,7 @@ function initPriceCharts() {
       els.svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
       const narrow = W < 560;
-      const pad = { top: 20, right: narrow ? 12 : 18, bottom: 38, left: narrow ? 44 : 58 };
+      const pad = { top: 16, right: narrow ? 12 : 18, bottom: 34, left: narrow ? 44 : 58 };
       const innerW = W - pad.left - pad.right;
       const innerH = H - pad.top - pad.bottom;
       const bottomY = pad.top + innerH;

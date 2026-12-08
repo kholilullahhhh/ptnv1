@@ -74,7 +74,7 @@
 
         <div class="lp-chart-canvas" data-chart-frame>
             <div class="lp-chart-skeleton" aria-hidden="true"></div>
-            <svg class="lp-chart-svg" data-chart-svg viewBox="0 0 820 320" preserveAspectRatio="xMidYMid meet"
+            <svg class="lp-chart-svg" data-chart-svg viewBox="0 0 820 260" preserveAspectRatio="xMidYMid meet"
                 role="img" tabindex="0"
                 aria-label="Grafik riwayat harga acuan global. Gunakan tombol panah untuk menelusuri titik data."></svg>
             <div class="lp-chart-tooltip" data-chart-tooltip hidden></div>

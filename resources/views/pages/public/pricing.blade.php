@@ -136,7 +136,7 @@
     </div>
 </section>
 
-<section class="lp-section">
+<section class="lp-section lp-section-chart">
     <div class="container">
         <div class="lp-section-head center">
             <span class="lp-eyebrow">Riwayat Harga</span>

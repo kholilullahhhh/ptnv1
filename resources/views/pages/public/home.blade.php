@@ -132,7 +132,7 @@
 </section>
 
 {{-- LIVE PRICE CHART --}}
-<section class="lp-section" id="lpHomeChart" aria-labelledby="lpHomeChartTitle">
+<section class="lp-section lp-section-chart" id="lpHomeChart" aria-labelledby="lpHomeChartTitle">
   <div class="container">
     <div class="lp-section-head center">
       <span class="lp-eyebrow">Pergerakan Harga</span>
