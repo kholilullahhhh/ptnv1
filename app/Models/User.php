@@ -8,8 +8,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 use App\Traits\LogsActivity;
 use Illuminate\Notifications\Notifiable;
+use Tymon\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable
+class User extends Authenticatable implements JWTSubject
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, LogsActivity;
@@ -26,11 +27,6 @@ class User extends Authenticatable
         'role_id',
         'avatar',
     ];
-
-    public function role()
-    {
-        return $this->belongsTo(Role::class);
-    }
 
     /**
      * The attributes that should be hidden for serialization.
@@ -55,16 +51,84 @@ class User extends Authenticatable
         ];
     }
 
+    // ─────────────────────────────────────────────
+    // Relasi
+    // ─────────────────────────────────────────────
+
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    /**
+     * Lahan milik petani (user dengan role farmer).
+     */
+    public function lands()
+    {
+        return $this->hasMany(FarmerLand::class, 'farmer_id');
+    }
+
+    // ─────────────────────────────────────────────
+    // Scope
+    // ─────────────────────────────────────────────
+
+    /**
+     * Scope: hanya user dengan role farmer.
+     *
+     * Pemakaian: User::farmers()->get()
+     */
+    public function scopeFarmers($query)
+    {
+        return $query->whereHas('role', fn ($q) => $q->where('slug', 'farmer'));
+    }
+
+    // ─────────────────────────────────────────────
+    // Helper
+    // ─────────────────────────────────────────────
+
+    /**
+     * Cek apakah user memiliki role tertentu.
+     */
+    public function hasRole(string $slug): bool
+    {
+        return $this->role && $this->role->slug === $slug;
+    }
+
+    // ─────────────────────────────────────────────
+    // Permission
+    // ─────────────────────────────────────────────
+
     public function hasPermission($menuSlug, $action)
     {
-        if (!$this->role) return false;
+        if (! $this->role) return false;
 
         // Super Admin bypass
         if ($this->role->slug === 'super-admin') return true;
 
         $menu = $this->role->menus()->where('menus.slug', $menuSlug)->first();
-        if (!$menu) return false;
+        if (! $menu) return false;
 
         return (bool) $menu->pivot->{"can_{$action}"};
+    }
+
+    // ─────────────────────────────────────────────
+    // JWT
+    // ─────────────────────────────────────────────
+
+    /**
+     * Identifier yang disimpan di token JWT (claim "sub").
+     */
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
+    }
+
+    /**
+     * Claim tambahan di token. Dikosongkan karena claim "client"
+     * sudah ditambahkan dari controller login.
+     */
+    public function getJWTCustomClaims()
+    {
+        return [];
     }
 }

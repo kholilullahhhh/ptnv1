@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'check.permission' => \App\Http\Middleware\CheckPermission::class,
             'maintenance' => \App\Http\Middleware\CheckMaintenanceMode::class,
+            'client' => \App\Http\Middleware\EnsureClientType::class,
         ]);
 
         $middleware->appendToGroup('web', [
@@ -32,9 +33,9 @@ return Application::configure(basePath: dirname(__DIR__))
             // Jika request meminta JSON (API), berikan response JSON
             if ($request->is('api/*') || $request->expectsJson()) {
                 Log::error($e);
-                
+
                 $code = $e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface ? $e->getStatusCode() : 500;
-                
+
                 return \App\Helpers\ResponseHelper::error(
                     $e->getMessage() ?: 'Internal Server Error',
                     code: $code
@@ -46,4 +47,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null; // Biarkan default handling (redirect ke /login)
             }
         });
+
+
     })->create();

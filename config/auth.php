@@ -35,10 +35,13 @@ return [
     |
     */
 
+
     'guards' => [
-        'web' => [
-            'driver' => 'session',
-            'provider' => 'users',
+        'web' => ['driver' => 'session', 'provider' => 'users'],
+        'api' => ['driver' => 'jwt', 'provider' => 'users'],
+        'collector' => [
+            'driver'   => 'jwt',
+            'provider' => 'collectors',
         ],
     ],
 
@@ -63,6 +66,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', App\Models\User::class),
+        ],
+
+        'collectors' => [
+            'driver' => 'eloquent',
+            'model'  => App\Models\Collector::class,
         ],
 
         // 'users' => [
