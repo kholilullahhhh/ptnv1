@@ -77,7 +77,7 @@ test('admin can view reports summary', function () {
 test('report summary is scoped for non-admin user', function () {
     $farmerA = p6User('farmer');
     $farmerB = p6User('farmer');
-    $buyer = p6User('pengepul');
+    $buyer = p6User('kelompok');
     grantP6('farmer', 'reports.index', [false, true, false, false]);
 
     p6Lot($farmerA, 50);
@@ -114,17 +114,17 @@ test('mark all notifications as read works', function () {
 
 test('accept offer sends db notification to offerer', function () {
     $farmer = p6User('farmer');
-    $pengepul = p6User('pengepul');
+    $kelompok = p6User('kelompok');
     grantP6('farmer', 'offers.index', [false, true, true, false]);
     $lot = p6Lot($farmer, 30);
 
     $offer = Offer::create([
-        'code' => 'OFR-P6-1', 'direction' => 'purchase', 'offerer_id' => $pengepul->id, 'receiver_id' => $farmer->id,
+        'code' => 'OFR-P6-1', 'direction' => 'purchase', 'offerer_id' => $kelompok->id, 'receiver_id' => $farmer->id,
         'lot_id' => $lot->id, 'commodity_id' => $lot->commodity_id, 'variety_id' => $lot->variety_id,
         'quantity_kg' => 30, 'unit_price' => 1000, 'currency' => 'IDR', 'total_amount' => 30000, 'status' => 'pending',
     ]);
 
     $this->actingAs($farmer)->post(route('offers.accept', $offer->id))->assertRedirect();
-    expect($pengepul->fresh()->notifications()->count())->toBeGreaterThan(0);
-    expect($pengepul->fresh()->notifications()->first()->data['title'] ?? '')->toBe('Penawaran diterima');
+    expect($kelompok->fresh()->notifications()->count())->toBeGreaterThan(0);
+    expect($kelompok->fresh()->notifications()->first()->data['title'] ?? '')->toBe('Penawaran diterima');
 });

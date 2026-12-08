@@ -78,13 +78,13 @@ class OrganizationController extends Controller
     }
 
     /**
-     * User dengan role pengepul/cooperative/exporter yang belum terhubung ke organisasi manapun.
+     * User dengan role kelompok/cooperative/exporter yang belum terhubung ke organisasi manapun.
      */
     private function availableUsers()
     {
         $linkedUserIds = Organization::withTrashed()->pluck('user_id');
 
-        return User::whereIn('role_id', Role::whereIn('slug', ['pengepul', 'cooperative', 'exporter'])->pluck('id'))
+        return User::whereIn('role_id', Role::whereIn('slug', ['kelompok', 'cooperative', 'exporter'])->pluck('id'))
             ->whereNotIn('id', $linkedUserIds)
             ->with('role')
             ->get();

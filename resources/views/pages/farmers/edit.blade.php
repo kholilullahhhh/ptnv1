@@ -31,6 +31,36 @@
                            value="{{ $farmer->user->name ?? '-' }} ({{ $farmer->user->email ?? '-' }})" disabled>
                      </div>
 
+                     <div class="mb-3">
+                        <label class="form-label" for="farmer_group_id">Kelompok Petani
+                           <span class="text-danger">*</span></label>
+                        <select class="form-select @error('farmer_group_id') is-invalid @enderror"
+                           id="farmer_group_id" name="farmer_group_id" required>
+                           <option value="">Pilih Kelompok Petani</option>
+                           @foreach ($groups as $group)
+                              <option value="{{ $group->id }}"
+                                 {{ old('farmer_group_id', $farmer->farmer_group_id) == $group->id ? 'selected' : '' }}>
+                                 {{ $group->name }}{{ $group->locationLabel() !== '-' ? ' — ' . $group->locationLabel() : '' }}
+                                 @if ($group->leader)
+                                    (Ketua: {{ $group->leader->name }})
+                                 @endif
+                                 @if ($group->status !== 'active')
+                                    — Nonaktif
+                                 @endif
+                              </option>
+                           @endforeach
+                        </select>
+                        @error('farmer_group_id')
+                           <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="form-text">
+                           Pindahkan petani ke kelompok lain di sini bila diperlukan.
+                           @if ($farmer->group?->leader_user_id === $farmer->user_id)
+                              <span class="badge bg-label-primary ms-1">Ketua Kelompok</span>
+                           @endif
+                        </div>
+                     </div>
+
                      <div class="row">
                         <div class="col-md-6 mb-3">
                            <label class="form-label" for="nik">NIK <span class="text-danger">*</span></label>

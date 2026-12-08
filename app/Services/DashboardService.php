@@ -26,7 +26,7 @@ class DashboardService
     {
         return [
             'farmers' => FarmerProfile::count(),
-            'pengepul' => Organization::where('type', 'pengepul')->count(),
+            'kelompok' => Organization::where('type', 'kelompok')->count(),
             'cooperatives' => Organization::where('type', 'cooperative')->count(),
             'exporters' => Organization::where('type', 'exporter')->count(),
             'lands_total' => FarmerLand::count(),
@@ -226,6 +226,9 @@ class DashboardService
 
     public function farmerProfileForUser(int $userId): ?FarmerProfile
     {
-        return FarmerProfile::where('user_id', $userId)->first();
+        return FarmerProfile::with([
+            'group' => fn ($query) => $query->withCount('profiles'),
+            'group.leader',
+        ])->where('user_id', $userId)->first();
     }
 }

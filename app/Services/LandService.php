@@ -128,7 +128,7 @@ class LandService extends BaseService
 
     /**
      * Collector hanya boleh melihat lahan yang ditugaskan kepadanya.
-     * Pengepul/koperasi hanya boleh melihat lahan terverifikasi.
+     * Kelompok/koperasi hanya boleh melihat lahan terverifikasi.
      */
     public function authorizeView(FarmerLand $land): void
     {
@@ -158,7 +158,7 @@ class LandService extends BaseService
             return;
         }
 
-        if (in_array($slug, ['pengepul', 'cooperative', 'exporter'], true)) {
+        if (in_array($slug, ['kelompok', 'cooperative', 'exporter'], true)) {
             abort_unless($land->status === 'verified', 403, 'Lahan belum terverifikasi.');
             return;
         }

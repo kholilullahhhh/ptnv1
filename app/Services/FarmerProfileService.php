@@ -17,7 +17,7 @@ class FarmerProfileService extends BaseService
     }
 
     /**
-     * Profil dianggap lengkap bila NIK, tanggal lahir, alamat, dan telepon terisi.
+     * Profil dianggap lengkap bila kelompok, NIK, tanggal lahir, alamat, dan telepon terisi.
      */
     public function create(array $data)
     {
@@ -29,7 +29,7 @@ class FarmerProfileService extends BaseService
     public function update(int $id, array $data)
     {
         $existing = $this->find($id);
-        $merged = array_merge($existing->only(['nik', 'birth_date', 'address', 'phone']), $data);
+        $merged = array_merge($existing->only(['farmer_group_id', 'nik', 'birth_date', 'address', 'phone']), $data);
         $data['is_complete'] = $this->isComplete($merged);
 
         return parent::update($id, $data);
@@ -37,7 +37,7 @@ class FarmerProfileService extends BaseService
 
     private function isComplete(array $data): bool
     {
-        foreach (['nik', 'birth_date', 'address', 'phone'] as $field) {
+        foreach (['farmer_group_id', 'nik', 'birth_date', 'address', 'phone'] as $field) {
             if (empty($data[$field])) {
                 return false;
             }

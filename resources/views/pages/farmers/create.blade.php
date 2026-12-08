@@ -51,6 +51,34 @@
                            @enderror
                         </div>
 
+                        <div class="col-md-12 mb-3">
+                           <label class="form-label" for="farmer_group_id">Kelompok Petani <span class="text-danger">*</span></label>
+                           <select class="form-select @error('farmer_group_id') is-invalid @enderror"
+                              id="farmer_group_id" name="farmer_group_id" required>
+                              <option value="">Pilih Kelompok Petani</option>
+                              @foreach ($groups as $group)
+                                 <option value="{{ $group->id }}"
+                                    {{ old('farmer_group_id') == $group->id ? 'selected' : '' }}>
+                                    {{ $group->name }}{{ $group->locationLabel() !== '-' ? ' — ' . $group->locationLabel() : '' }}
+                                    @if ($group->leader)
+                                       (Ketua: {{ $group->leader->name }})
+                                    @endif
+                                 </option>
+                              @endforeach
+                           </select>
+                           @error('farmer_group_id')
+                              <div class="invalid-feedback">{{ $message }}</div>
+                           @enderror
+                           @if ($groups->isEmpty())
+                              <div class="form-text text-danger">
+                                 Belum ada kelompok. Buat kelompok terlebih dahulu di menu
+                                 <a href="{{ route('farmer-groups.create') }}">Kelompok Petani</a>.
+                              </div>
+                           @else
+                              <div class="form-text">Setiap petani wajib tergabung dalam satu kelompok.</div>
+                           @endif
+                        </div>
+
                         <div class="col-md-6 mb-3">
                            <label class="form-label" for="nik">NIK <span class="text-danger">*</span></label>
                            <input type="text" class="form-control @error('nik') is-invalid @enderror" id="nik"
@@ -96,8 +124,8 @@
                            @error('address')
                               <div class="invalid-feedback">{{ $message }}</div>
                            @enderror
-                           <div class="form-text">Profil dianggap lengkap bila NIK, tanggal lahir, alamat, dan telepon
-                              terisi.</div>
+                           <div class="form-text">Profil dianggap lengkap bila kelompok, NIK, tanggal lahir, alamat, dan
+                              telepon terisi.</div>
                         </div>
                      </div>
 

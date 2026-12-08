@@ -62,11 +62,11 @@ function makeLot(User $owner, float $qty = 100): CoffeeLot
 
 test('offer create does not change stock', function () {
     $farmer = p5User('farmer');
-    $pengepul = p5User('pengepul');
-    grantP5('pengepul', 'offers.index', [true, true, true, true]);
+    $kelompok = p5User('kelompok');
+    grantP5('kelompok', 'offers.index', [true, true, true, true]);
     $lot = makeLot($farmer, 50);
 
-    $this->actingAs($pengepul)->post(route('offers.store'), [
+    $this->actingAs($kelompok)->post(route('offers.store'), [
         'direction' => 'purchase',
         'receiver_id' => $farmer->id,
         'lot_id' => $lot->id,
@@ -84,13 +84,13 @@ test('offer create does not change stock', function () {
 
 test('accepting offer transfers lot ownership and records stock movements', function () {
     $farmer = p5User('farmer');
-    $pengepul = p5User('pengepul');
+    $kelompok = p5User('kelompok');
     grantP5('farmer', 'offers.index', [false, true, true, false]);
-    grantP5('pengepul', 'offers.index', [true, true, true, true]);
+    grantP5('kelompok', 'offers.index', [true, true, true, true]);
     $lot = makeLot($farmer, 40);
 
     $offer = Offer::create([
-        'code' => 'OFR-T-1', 'direction' => 'purchase', 'offerer_id' => $pengepul->id, 'receiver_id' => $farmer->id,
+        'code' => 'OFR-T-1', 'direction' => 'purchase', 'offerer_id' => $kelompok->id, 'receiver_id' => $farmer->id,
         'lot_id' => $lot->id, 'commodity_id' => $lot->commodity_id, 'variety_id' => $lot->variety_id,
         'quantity_kg' => 40, 'unit_price' => 1000, 'currency' => 'IDR', 'total_amount' => 40000, 'status' => 'pending',
     ]);
@@ -100,19 +100,19 @@ test('accepting offer transfers lot ownership and records stock movements', func
     $offer->refresh(); $lot->refresh();
     expect($offer->status)->toBe('accepted')
         ->and($offer->transaction_id)->not->toBeNull()
-        ->and($lot->owner_id)->toBe($pengepul->id)
+        ->and($lot->owner_id)->toBe($kelompok->id)
         ->and((float) $lot->remaining_kg)->toBe(0.0)
         ->and($lot->status)->toBe('sold');
 
     $tx = Transaction::find($offer->transaction_id);
-    expect($tx)->not->toBeNull()->and($tx->seller_id)->toBe($farmer->id)->and($tx->buyer_id)->toBe($pengepul->id);
+    expect($tx)->not->toBeNull()->and($tx->seller_id)->toBe($farmer->id)->and($tx->buyer_id)->toBe($kelompok->id);
     expect(StockMovement::where('lot_id', $lot->id)->count())->toBeGreaterThanOrEqual(2);
 });
 
 test('farmer cannot view other party transaction', function () {
     $farmerA = p5User('farmer');
     $farmerB = p5User('farmer');
-    $buyer = p5User('pengepul');
+    $buyer = p5User('kelompok');
     $tx = Transaction::create([
         'code' => 'TRX-T-1', 'type' => 'sale', 'seller_id' => $farmerA->id, 'buyer_id' => $buyer->id,
         'transacted_at' => now(), 'currency' => 'IDR', 'total_amount' => 1000, 'status' => 'confirmed',

@@ -26,7 +26,7 @@ class CoffeePhase6MenuSeeder extends Seeder
             ]);
         };
 
-        foreach (['super-admin','admin','farmer','pengepul','collector','cooperative','exporter'] as $r) {
+        foreach (['super-admin','admin','farmer','kelompok','collector','cooperative','exporter'] as $r) {
             $grant($r, [false, true, false, false]);
         }
     }

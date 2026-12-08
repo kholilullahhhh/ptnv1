@@ -42,6 +42,20 @@ function makeUserWithRole(string $roleSlug): User
     return User::factory()->create(['role_id' => $role->id]);
 }
 
+/**
+ * Buat kelompok petani dengan ketua ber-role farmer.
+ */
+function makeFarmerGroup(?User $leader = null, array $attributes = []): \App\Models\FarmerGroup
+{
+    $leader ??= makeUserWithRole('farmer');
+
+    return \App\Models\FarmerGroup::create(array_merge([
+        'name' => 'Kelompok Uji ' . \Illuminate\Support\Str::random(6),
+        'leader_user_id' => $leader->id,
+        'status' => 'active',
+    ], $attributes));
+}
+
 // ---------------------------------------------------------------------------
 // Akses & RBAC
 // ---------------------------------------------------------------------------
@@ -197,33 +211,56 @@ test('grade max score cannot be lower than min score', function () {
 test('farmer profile can only be created for farmer role users', function () {
     $admin = makeUserWithRole('super-admin');
     $farmerRole = Role::firstOrCreate(['slug' => 'farmer'], ['name' => 'Farmer']);
-    $pengepulRole = Role::firstOrCreate(['slug' => 'pengepul'], ['name' => 'Pengepul']);
-    $wrongUser = User::factory()->create(['role_id' => $pengepulRole->id]);
+    $kelompokRole = Role::firstOrCreate(['slug' => 'kelompok'], ['name' => 'Kelompok']);
+    $wrongUser = User::factory()->create(['role_id' => $kelompokRole->id]);
     $rightUser = User::factory()->create(['role_id' => $farmerRole->id]);
+    $group = makeFarmerGroup($rightUser);
 
     $this->actingAs($admin)
-        ->post('/farmers', ['user_id' => $wrongUser->id, 'nik' => '3273010101900001'])
+        ->post('/farmers', [
+            'user_id' => $wrongUser->id,
+            'farmer_group_id' => $group->id,
+            'nik' => '3273010101900001',
+        ])
         ->assertSessionHasErrors('user_id');
 
     $this->actingAs($admin)
-        ->post('/farmers', ['user_id' => $rightUser->id, 'nik' => '3273010101900001'])
+        ->post('/farmers', [
+            'user_id' => $rightUser->id,
+            'farmer_group_id' => $group->id,
+            'nik' => '3273010101900001',
+        ])
         ->assertRedirect(route('farmers.index'));
 
     $this->assertDatabaseHas('farmer_profiles', [
         'user_id' => $rightUser->id,
+        'farmer_group_id' => $group->id,
         'nik' => '3273010101900001',
         'is_complete' => 0,
     ]);
+});
+
+test('farmer profile requires an existing group', function () {
+    $admin = makeUserWithRole('super-admin');
+    $user = makeUserWithRole('farmer');
+
+    $this->actingAs($admin)
+        ->post('/farmers', ['user_id' => $user->id, 'nik' => '3273010101900010'])
+        ->assertSessionHasErrors('farmer_group_id');
+
+    $this->assertDatabaseMissing('farmer_profiles', ['user_id' => $user->id]);
 });
 
 test('farmer profile completeness is computed from required fields', function () {
     $admin = makeUserWithRole('super-admin');
     $farmerRole = Role::firstOrCreate(['slug' => 'farmer'], ['name' => 'Farmer']);
     $user = User::factory()->create(['role_id' => $farmerRole->id]);
+    $group = makeFarmerGroup($user);
 
     $this->actingAs($admin)
         ->post('/farmers', [
             'user_id' => $user->id,
+            'farmer_group_id' => $group->id,
             'nik' => '3273010101900002',
             'birth_date' => '1990-01-01',
             'address' => 'Jl. Kopi No. 1',
@@ -242,13 +279,22 @@ test('nik must be unique', function () {
     $farmerRole = Role::firstOrCreate(['slug' => 'farmer'], ['name' => 'Farmer']);
     $u1 = User::factory()->create(['role_id' => $farmerRole->id]);
     $u2 = User::factory()->create(['role_id' => $farmerRole->id]);
+    $group = makeFarmerGroup($u1);
 
     $this->actingAs($admin)
-        ->post('/farmers', ['user_id' => $u1->id, 'nik' => '3273010101900003'])
+        ->post('/farmers', [
+            'user_id' => $u1->id,
+            'farmer_group_id' => $group->id,
+            'nik' => '3273010101900003',
+        ])
         ->assertRedirect(route('farmers.index'));
 
     $this->actingAs($admin)
-        ->post('/farmers', ['user_id' => $u2->id, 'nik' => '3273010101900003'])
+        ->post('/farmers', [
+            'user_id' => $u2->id,
+            'farmer_group_id' => $group->id,
+            'nik' => '3273010101900003',
+        ])
         ->assertSessionHasErrors('nik');
 });
 
@@ -259,14 +305,14 @@ test('nik must be unique', function () {
 test('organization requires user with matching role', function () {
     $admin = makeUserWithRole('super-admin');
     $farmerRole = Role::firstOrCreate(['slug' => 'farmer'], ['name' => 'Farmer']);
-    $pengepulRole = Role::firstOrCreate(['slug' => 'pengepul'], ['name' => 'Pengepul']);
+    $kelompokRole = Role::firstOrCreate(['slug' => 'kelompok'], ['name' => 'Kelompok']);
     $farmerUser = User::factory()->create(['role_id' => $farmerRole->id]);
-    $pengepulUser = User::factory()->create(['role_id' => $pengepulRole->id]);
+    $kelompokUser = User::factory()->create(['role_id' => $kelompokRole->id]);
 
     // Role user tidak cocok dengan jenis organisasi → ditolak
     $this->actingAs($admin)
         ->post('/organizations', [
-            'user_id' => $pengepulUser->id,
+            'user_id' => $kelompokUser->id,
             'type' => 'cooperative',
             'name' => 'Koperasi Uji',
             'status' => 'active',
@@ -277,8 +323,8 @@ test('organization requires user with matching role', function () {
     $this->actingAs($admin)
         ->post('/organizations', [
             'user_id' => $farmerUser->id,
-            'type' => 'pengepul',
-            'name' => 'Pengepul Uji',
+            'type' => 'kelompok',
+            'name' => 'Kelompok Uji',
             'status' => 'active',
         ])
         ->assertSessionHasErrors('user_id');
@@ -286,29 +332,29 @@ test('organization requires user with matching role', function () {
     // Cocok → dibuat
     $this->actingAs($admin)
         ->post('/organizations', [
-            'user_id' => $pengepulUser->id,
-            'type' => 'pengepul',
-            'name' => 'Pengepul Uji',
+            'user_id' => $kelompokUser->id,
+            'type' => 'kelompok',
+            'name' => 'Kelompok Uji',
             'status' => 'active',
         ])
         ->assertRedirect(route('organizations.index'));
 
     $this->assertDatabaseHas('organizations', [
-        'user_id' => $pengepulUser->id,
-        'type' => 'pengepul',
-        'name' => 'Pengepul Uji',
+        'user_id' => $kelompokUser->id,
+        'type' => 'kelompok',
+        'name' => 'Kelompok Uji',
     ]);
 });
 
 test('a user can only be linked to one organization', function () {
     $admin = makeUserWithRole('super-admin');
-    $pengepulRole = Role::firstOrCreate(['slug' => 'pengepul'], ['name' => 'Pengepul']);
-    $user = User::factory()->create(['role_id' => $pengepulRole->id]);
+    $kelompokRole = Role::firstOrCreate(['slug' => 'kelompok'], ['name' => 'Kelompok']);
+    $user = User::factory()->create(['role_id' => $kelompokRole->id]);
 
     $this->actingAs($admin)
         ->post('/organizations', [
             'user_id' => $user->id,
-            'type' => 'pengepul',
+            'type' => 'kelompok',
             'name' => 'Pertama',
             'status' => 'active',
         ])
@@ -317,7 +363,7 @@ test('a user can only be linked to one organization', function () {
     $this->actingAs($admin)
         ->post('/organizations', [
             'user_id' => $user->id,
-            'type' => 'pengepul',
+            'type' => 'kelompok',
             'name' => 'Kedua',
             'status' => 'active',
         ])
@@ -331,7 +377,7 @@ test('a user can only be linked to one organization', function () {
 test('each role sees its own dashboard', function () {
     $admin = makeUserWithRole('super-admin');
     $farmerRole = Role::firstOrCreate(['slug' => 'farmer'], ['name' => 'Farmer']);
-    $pengepulRole = Role::firstOrCreate(['slug' => 'pengepul'], ['name' => 'Pengepul']);
+    $kelompokRole = Role::firstOrCreate(['slug' => 'kelompok'], ['name' => 'Kelompok']);
     $collectorRole = Role::firstOrCreate(['slug' => 'collector'], ['name' => 'Collector']);
     $cooperativeRole = Role::firstOrCreate(['slug' => 'cooperative'], ['name' => 'Cooperative']);
     $exporterRole = Role::firstOrCreate(['slug' => 'exporter'], ['name' => 'Exporter']);
@@ -342,8 +388,8 @@ test('each role sees its own dashboard', function () {
     \App\Models\FarmerProfile::create(['user_id' => $farmer->id, 'nik' => '3273010101900009']);
     $this->actingAs($farmer)->get(route('dashboard'))->assertOk()->assertSee('Profil Saya');
 
-    $pengepul = User::factory()->create(['role_id' => $pengepulRole->id]);
-    $this->actingAs($pengepul)->get(route('dashboard'))->assertOk()->assertSee('Profil Organisasi');
+    $kelompok = User::factory()->create(['role_id' => $kelompokRole->id]);
+    $this->actingAs($kelompok)->get(route('dashboard'))->assertOk()->assertSee('Profil Organisasi');
 
     $collector = User::factory()->create(['role_id' => $collectorRole->id]);
     $this->actingAs($collector)->get(route('dashboard'))->assertOk()->assertSee('Informasi Tugas');
@@ -375,7 +421,7 @@ test('coffee seeders are idempotent', function () {
     $this->seed(\Database\Seeders\CoffeeMasterSeeder::class);
     $this->seed(\Database\Seeders\CoffeeMasterSeeder::class);
 
-    $this->assertSame(5, Role::whereIn('slug', ['farmer', 'pengepul', 'collector', 'cooperative', 'exporter'])->count());
+    $this->assertSame(5, Role::whereIn('slug', ['farmer', 'kelompok', 'collector', 'cooperative', 'exporter'])->count());
     $this->assertSame(2, \App\Models\CoffeeCommodity::count());
     $this->assertSame(6, \App\Models\CoffeeVariety::count());
     $this->assertSame(5, \App\Models\CoffeeGrade::count());

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 class CoffeeRolesSeeder extends Seeder
 {
     /**
-     * Enam role utama sistem perdagangan kopi.
+     * Role utama sistem perdagangan kopi.
      * Role 'admin' & 'super-admin' sudah dibuat RoleAndMenuSeeder.
      * Idempoten — aman dijalankan berulang.
      */
@@ -16,10 +16,11 @@ class CoffeeRolesSeeder extends Seeder
     {
         $roles = [
             ['name' => 'Farmer', 'slug' => 'farmer'],
-            ['name' => 'Pengepul', 'slug' => 'pengepul'],
+            ['name' => 'Kelompok', 'slug' => 'kelompok'],
             ['name' => 'Collector', 'slug' => 'collector'],
             ['name' => 'Cooperative', 'slug' => 'cooperative'],
             ['name' => 'Exporter', 'slug' => 'exporter'],
+            ['name' => 'Pembeli', 'slug' => 'buyer'],
         ];
 
         foreach ($roles as $role) {

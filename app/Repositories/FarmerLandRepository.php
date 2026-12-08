@@ -47,7 +47,7 @@ class FarmerLandRepository extends BaseRepository implements FarmerLandRepositor
         } elseif ($slug === 'collector') {
             $landIds = CollectorAssignment::where('collector_id', $user->id)->pluck('land_id');
             $query->whereIn('id', $landIds);
-        } elseif (in_array($slug, ['pengepul', 'cooperative'], true)) {
+        } elseif (in_array($slug, ['kelompok', 'cooperative'], true)) {
             $query->where('status', 'verified');
         }
 

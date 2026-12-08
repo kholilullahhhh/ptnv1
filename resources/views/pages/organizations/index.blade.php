@@ -15,7 +15,7 @@
 
       <div class="card">
          <div class="card-header border-bottom">
-            <h5 class="card-title mb-0">Daftar Organisasi (Pengepul, Koperasi, Eksportir)</h5>
+            <h5 class="card-title mb-0">Daftar Organisasi (Kelompok, Koperasi, Eksportir)</h5>
          </div>
          <div class="card-body">
             <form method="GET" action="{{ route('organizations.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
@@ -53,8 +53,8 @@
                            @endif
                         </td>
                         <td>
-                           @if ($organization->type === 'pengepul')
-                              <span class="badge bg-label-warning">Pengepul</span>
+                           @if ($organization->type === 'kelompok')
+                              <span class="badge bg-label-warning">Kelompok</span>
                            @elseif ($organization->type === 'cooperative')
                               <span class="badge bg-label-success">Koperasi</span>
                            @else

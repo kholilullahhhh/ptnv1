@@ -25,7 +25,7 @@
                      <div class="alert alert-warning d-flex align-items-start" role="alert">
                         <i class="ri-alert-line me-2 ri-22px"></i>
                         <div>
-                           Belum ada user dengan role <strong>pengepul</strong>, <strong>cooperative</strong>, atau
+                           Belum ada user dengan role <strong>kelompok</strong>, <strong>cooperative</strong>, atau
                            <strong>exporter</strong> yang belum terhubung ke organisasi lain.
                            Buat user tersebut terlebih dahulu melalui
                            <a href="{{ route('user.create') }}">Manajemen User</a>.
@@ -60,7 +60,7 @@
                            <select class="form-select @error('type') is-invalid @enderror" id="type" name="type"
                               required>
                               <option value="">Pilih Jenis</option>
-                              <option value="pengepul" {{ old('type') == 'pengepul' ? 'selected' : '' }}>Pengepul
+                              <option value="kelompok" {{ old('type') == 'kelompok' ? 'selected' : '' }}>Kelompok
                               </option>
                               <option value="cooperative" {{ old('type') == 'cooperative' ? 'selected' : '' }}>Koperasi
                               </option>

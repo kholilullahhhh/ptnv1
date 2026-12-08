@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Services\PublicLandingService;
+use App\Helpers\ResponseHelper;
+use Illuminate\Http\Request;
 
 class PublicLandingController extends Controller
 {
@@ -39,6 +41,16 @@ class PublicLandingController extends Controller
                 'factors' => config('public-content.pricing.factors', []),
             ]
         ));
+    }
+
+    /**
+     * Endpoint JSON riwayat harga acuan untuk grafik publik.
+     */
+    public function priceHistory(Request $request)
+    {
+        return ResponseHelper::success(
+            $this->service->priceHistoryData((string) $request->query('range', '1m'))
+        );
     }
 
     public function ecosystem()

@@ -145,37 +145,7 @@
         </div>
 
         @if($history->isNotEmpty())
-            <div class="row g-4">
-                @foreach($history as $entry)
-                    <div class="col-md-6 col-xl-4">
-                        <div class="lp-card lp-spark-card">
-                            <div class="lp-spark-head">
-                                <h3 class="lp-card-title">{{ $entry['commodity'] }}</h3>
-                                <span class="lp-badge">{{ $entry['currency'] }} / {{ $entry['unit'] }}</span>
-                            </div>
-                            @if($entry['sparkline'])
-                                <svg class="lp-spark" viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label="Grafik harga acuan {{ $entry['commodity'] }}">
-                                    <polygon points="{{ $entry['sparkline']['area'] }}" class="lp-spark-area"></polygon>
-                                    <polyline points="{{ $entry['sparkline']['line'] }}" class="lp-spark-line"></polyline>
-                                </svg>
-                            @else
-                                <div class="lp-spark-empty">Data historis terlalu pendek untuk grafik.</div>
-                            @endif
-                            <div class="lp-spark-foot">
-                                @if($entry['sparkline'])
-                                    <span>Lama: {{ number_format($entry['sparkline']['min'], 2, ',', '.') }}</span>
-                                    <span>Baru: {{ number_format($entry['sparkline']['max'], 2, ',', '.') }}</span>
-                                @else
-                                    <span>Titik data terlalu sedikit untuk grafik.</span>
-                                @endif
-                                @if($entry['change'] !== null)
-                                    <span class="{{ $entry['change'] >= 0 ? 'text-success' : 'text-danger' }}">{{ $entry['change'] >= 0 ? '+' : '' }}{{ number_format($entry['change'], 2, ',', '.') }}</span>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+            <x-public.price-chart id="lpPricingPriceChart" default-range="1m" />
         @else
             <div class="lp-empty lp-empty-state">
                 <i class="ri-database-2-line"></i>

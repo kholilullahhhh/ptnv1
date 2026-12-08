@@ -215,7 +215,7 @@
         'eyebrow' => 'Ekosistem COFTRACE',
         'title' => 'Mulai dari kepercayaan pertama sebelum masuk ke perdagangan.',
         'lead' =>
-            'Pelajari alur perdagangan, peran aktor, dan cara platform mendokumentasikan asal kopi sebelum Anda bergabung sebagai petani, pengepul, koperasi, eksportir, atau admin.',
+            'Pelajari alur perdagangan, peran aktor, dan cara platform mendokumentasikan asal kopi sebelum Anda bergabung sebagai petani, kelompok, koperasi, eksportir, atau admin.',
         'image' => asset('images/landing/supply-chain-warehouse.jpg'),
         'auth' => $auth,
         'dashboardUrl' => $dashboardUrl,

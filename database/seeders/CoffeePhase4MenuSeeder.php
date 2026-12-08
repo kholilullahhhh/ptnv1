@@ -105,19 +105,19 @@ class CoffeePhase4MenuSeeder extends Seeder
             $grant($r, 'land-production', ...$full);
             $grant($r, 'pricing', ...$full);
         }
-        foreach (['farmer', 'pengepul', 'collector', 'cooperative'] as $r) {
+        foreach (['farmer', 'kelompok', 'collector', 'cooperative'] as $r) {
             $grant($r, 'land-production', ...$read);
         }
-        foreach (['farmer', 'pengepul', 'cooperative', 'exporter'] as $r) {
+        foreach (['farmer', 'kelompok', 'cooperative', 'exporter', 'buyer'] as $r) {
             $grant($r, 'pricing', ...$read);
         }
 
-        // lands.index — admin CRUD, farmer CRUD own, pengepul R, collector R assigned+verify, cooperative R verified
+        // lands.index — admin CRUD, farmer CRUD own, kelompok R, collector R assigned+verify, cooperative R verified
         foreach ($adminRoles as $r) {
             $grant($r, 'lands.index', ...$full);
         }
         $grant('farmer', 'lands.index', ...$full); // own-scoped in controller
-        $grant('pengepul', 'lands.index', ...$read);
+        $grant('kelompok', 'lands.index', ...$read);
         $grant('collector', 'lands.index', false, true, true, false); // read + verify (update)
         $grant('cooperative', 'lands.index', ...$read);
 
@@ -134,28 +134,28 @@ class CoffeePhase4MenuSeeder extends Seeder
         $grant('farmer', 'verifications.index', ...$read);
         $grant('collector', 'verifications.index', true, true, true, true); // assigned-scoped
 
-        // harvests.index — admin R, farmer CRUD own, pengepul R, cooperative R
+        // harvests.index — admin R, farmer CRUD own, kelompok R, cooperative R
         foreach ($adminRoles as $r) {
             $grant($r, 'harvests.index', ...$read);
         }
         $grant('farmer', 'harvests.index', ...$full); // own-scoped
-        $grant('pengepul', 'harvests.index', ...$read);
+        $grant('kelompok', 'harvests.index', ...$read);
         $grant('cooperative', 'harvests.index', ...$read);
 
-        // lots.index — admin R, farmer R own, pengepul CRUD, cooperative CRUD
+        // lots.index — admin R, farmer R own, kelompok CRUD, cooperative CRUD
         foreach ($adminRoles as $r) {
             $grant($r, 'lots.index', ...$read);
         }
         $grant('farmer', 'lots.index', ...$read);
-        $grant('pengepul', 'lots.index', ...$full);
+        $grant('kelompok', 'lots.index', ...$full);
         $grant('cooperative', 'lots.index', ...$full);
 
-        // inspections.index — admin R, farmer R own lot, pengepul CR, cooperative CR
+        // inspections.index — admin R, farmer R own lot, kelompok CR, cooperative CR
         foreach ($adminRoles as $r) {
             $grant($r, 'inspections.index', ...$read);
         }
         $grant('farmer', 'inspections.index', ...$read); // own lot
-        $grant('pengepul', 'inspections.index', ...$cr);
+        $grant('kelompok', 'inspections.index', ...$cr);
         $grant('cooperative', 'inspections.index', ...$cr);
 
         // prices.index / rates.index / formulas.index — admin CRUD, others R (exporter R on prices)
@@ -164,10 +164,10 @@ class CoffeePhase4MenuSeeder extends Seeder
                 $grant($r, $menuSlug, ...$full);
             }
         }
-        foreach (['farmer', 'pengepul', 'cooperative', 'exporter'] as $r) {
+        foreach (['farmer', 'kelompok', 'cooperative', 'exporter', 'buyer'] as $r) {
             $grant($r, 'prices.index', ...$read);
         }
-        foreach (['farmer', 'pengepul', 'cooperative'] as $r) {
+        foreach (['farmer', 'kelompok', 'cooperative'] as $r) {
             $grant($r, 'rates.index', ...$read);
             $grant($r, 'formulas.index', ...$read);
         }

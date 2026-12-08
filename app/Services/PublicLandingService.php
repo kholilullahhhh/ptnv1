@@ -11,10 +11,26 @@ use App\Models\PriceCalculation;
 use App\Models\PriceFormula;
 use App\Models\StockMovement;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 class PublicLandingService
 {
+    /**
+     * Rentang riwayat harga yang tersedia pada grafik publik.
+     *
+     * @var array<string, array{days: int|null, label: string, bucket: string}>
+     */
+    public const PRICE_RANGES = [
+        '1d' => ['days' => 1, 'label' => '1 Hari', 'bucket' => 'hour'],
+        '5d' => ['days' => 5, 'label' => '5 Hari', 'bucket' => 'day'],
+        '1m' => ['days' => 30, 'label' => '1 Bulan', 'bucket' => 'day'],
+        '3m' => ['days' => 90, 'label' => '3 Bulan', 'bucket' => 'day'],
+        '6m' => ['days' => 180, 'label' => '6 Bulan', 'bucket' => 'day'],
+        '1y' => ['days' => 365, 'label' => '1 Tahun', 'bucket' => 'day'],
+        'all' => ['days' => null, 'label' => 'Semua', 'bucket' => 'day'],
+    ];
+
     /**
      * Data autentikasi yang dipakai navbar/footer di seluruh halaman publik.
      *
@@ -57,6 +73,209 @@ class PublicLandingService
     public function pricingData(): array
     {
         return $this->pricingSnapshot();
+    }
+
+    /**
+     * Riwayat harga acuan untuk grafik publik dengan agregasi per rentang.
+     *
+     * @return array<string, mixed>
+     */
+    public function priceHistoryData(string $range = '1m'): array
+    {
+        $range = array_key_exists($range, self::PRICE_RANGES) ? $range : '1m';
+
+        if (app()->environment('testing')) {
+            return $this->buildPriceHistory($range);
+        }
+
+        return Cache::remember(
+            'public_price_history_' . $range,
+            now()->addSeconds(10),
+            fn () => $this->buildPriceHistory($range)
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildPriceHistory(string $range): array
+    {
+        $config = self::PRICE_RANGES[$range];
+        $relations = ['commodity:id,name', 'variety:id,name'];
+
+        $query = GlobalPrice::query()->with($relations)->active();
+
+        if ($range === '1d') {
+            $query->where('fetched_at', '>=', now()->subDay());
+        } elseif ($config['days'] !== null) {
+            $query->whereDate('effective_date', '>=', now()->subDays($config['days'] - 1)->toDateString());
+        }
+
+        $rows = $query
+            ->orderBy('effective_date')
+            ->orderBy('fetched_at')
+            ->orderBy('id')
+            ->get();
+
+        // Bila belum ada pembaruan dalam 24 jam terakhir, tampilkan data terakhir
+        // yang tersimpan agar grafik "1 Hari" tidak kosong tanpa alasan.
+        if ($range === '1d' && $rows->isEmpty()) {
+            $latestDate = GlobalPrice::query()->active()->max('effective_date');
+
+            if ($latestDate) {
+                $rows = GlobalPrice::query()
+                    ->with($relations)
+                    ->active()
+                    ->whereDate('effective_date', $latestDate)
+                    ->orderBy('fetched_at')
+                    ->orderBy('id')
+                    ->get();
+            }
+        }
+
+        $bucket = $config['bucket'];
+
+        if ($range === 'all' && $rows->isNotEmpty()) {
+            $span = abs($rows->first()->effective_date->diffInDays($rows->last()->effective_date));
+
+            $bucket = $span > 730 ? 'month' : ($span > 180 ? 'week' : 'day');
+        }
+
+        $commodities = $rows
+            ->groupBy('commodity_id')
+            ->map(function (Collection $items, $commodityId) use ($bucket) {
+                $multiDay = $items
+                    ->pluck('effective_date')
+                    ->filter()
+                    ->map(fn ($date) => $date->format('Y-m-d'))
+                    ->unique()
+                    ->count() > 1;
+
+                $buckets = $items
+                    ->groupBy(fn (GlobalPrice $price) => $this->priceBucketKey($price, $bucket))
+                    ->map(function (Collection $bucketRows) {
+                        return $bucketRows
+                            ->sortByDesc(fn (GlobalPrice $price) => sprintf(
+                                '%011d-%010d',
+                                $price->fetched_at?->timestamp ?? 0,
+                                $price->id
+                            ))
+                            ->first();
+                    })
+                    ->sortKeys()
+                    ->values();
+
+                $points = $buckets
+                    ->map(function (GlobalPrice $row) use ($bucket, $multiDay) {
+                        $date = $row->effective_date ?? $row->fetched_at ?? now();
+                        // Untuk bucket per jam, waktu unggah (fetched_at) lebih informatif
+                        // daripada tanggal efektif yang selalu jatuh pada 00:00.
+                        $labelDate = $bucket === 'hour' ? ($row->fetched_at ?? $date) : $date;
+
+                        return [
+                            'date' => $date->format('Y-m-d'),
+                            'label' => $this->pricePointLabel($labelDate, $bucket, $multiDay),
+                            'fullLabel' => $bucket === 'hour'
+                                ? $labelDate->translatedFormat('d F Y H:i')
+                                : $labelDate->translatedFormat('d F Y'),
+                            'price' => round((float) $row->price, 6),
+                            'currency' => $row->currency,
+                            'unit' => $row->unit,
+                            'source' => $row->source,
+                            'isSimulated' => $this->priceRowIsSimulated($row),
+                            'fetchedAt' => $row->fetched_at?->toIso8601String(),
+                        ];
+                    })
+                    ->values();
+
+                $first = $buckets->first();
+                $latest = $points->last();
+                $previous = $points->count() > 1 ? $points->get($points->count() - 2) : null;
+                $change = $latest && $previous ? $latest['price'] - $previous['price'] : null;
+                $changePercent = $change !== null && (float) $previous['price'] !== 0.0
+                    ? ($change / (float) $previous['price']) * 100
+                    : null;
+                $prices = $points->pluck('price');
+
+                return [
+                    'id' => (int) $commodityId,
+                    'commodity' => $first?->commodity?->name ?? 'Komoditas',
+                    'variety' => $first?->variety?->name,
+                    'currency' => $latest['currency'] ?? 'USD',
+                    'unit' => $latest['unit'] ?? 'kg',
+                    'points' => $points,
+                    'latest' => $latest,
+                    'previous' => $previous,
+                    'change' => $change,
+                    'changePercent' => $changePercent,
+                    'min' => $prices->min(),
+                    'max' => $prices->max(),
+                    'average' => round((float) $prices->avg(), 6),
+                    'isSimulated' => $points->contains(fn (array $point) => $point['isSimulated']),
+                ];
+            })
+            ->sortBy('commodity')
+            ->values();
+
+        $sources = $rows
+            ->groupBy(fn (GlobalPrice $price) => $price->source ?: 'Tidak diketahui')
+            ->map(function (Collection $items, string $source) {
+                return [
+                    'source' => $source,
+                    'count' => $items->count(),
+                    'lastFetchedAt' => $items->pluck('fetched_at')->filter()->max()?->toIso8601String(),
+                    'isSimulated' => $this->isSimulatedSource($source)
+                        || $items->contains(fn (GlobalPrice $price) => $this->priceRowIsSimulated($price)),
+                ];
+            })
+            ->values();
+
+        $lastFetchedAt = $rows->pluck('fetched_at')->filter()->max();
+        $lastEffectiveDate = $rows->pluck('effective_date')->filter()->max();
+        $lastUpdated = $lastFetchedAt ?? $lastEffectiveDate?->endOfDay();
+
+        return [
+            'range' => $range,
+            'rangeLabel' => $config['label'],
+            'bucket' => $bucket,
+            'generatedAt' => now()->toIso8601String(),
+            'lastUpdated' => $lastUpdated?->toIso8601String(),
+            'isSimulated' => $sources->contains(fn (array $source) => $source['isSimulated']),
+            'commodities' => $commodities,
+            'sources' => $sources,
+            'totalRows' => $rows->count(),
+        ];
+    }
+
+    private function priceBucketKey(GlobalPrice $price, string $bucket): string
+    {
+        $date = $price->effective_date ?? $price->fetched_at ?? now();
+
+        return match ($bucket) {
+            'hour' => ($price->fetched_at ?? $date)->format('Y-m-d H:00'),
+            'week' => $date->format('o-W'),
+            'month' => $date->format('Y-m'),
+            default => $date->format('Y-m-d'),
+        };
+    }
+
+    private function pricePointLabel($date, string $bucket, bool $multiDay = false): string
+    {
+        return match ($bucket) {
+            'hour' => $multiDay ? $date->translatedFormat('d M H:i') : $date->format('H:i'),
+            'week' => 'Mgg ' . $date->isoWeek() . ' · ' . $date->translatedFormat('M'),
+            'month' => $date->translatedFormat('M Y'),
+            default => $date->translatedFormat('d M'),
+        };
+    }
+
+    private function priceRowIsSimulated(GlobalPrice $price): bool
+    {
+        $notes = strtoupper((string) $price->notes);
+
+        return $this->isSimulatedSource($price->source)
+            || str_contains($notes, 'SIMULAT')
+            || str_contains($notes, 'DEMO');
     }
 
     /**

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CommodityController;
+use App\Http\Controllers\FarmerGroupController;
 use App\Http\Controllers\FarmerProfileController;
 use App\Http\Controllers\GradeController;
 use App\Http\Controllers\OrganizationController;
@@ -23,6 +24,10 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('farmers', FarmerProfileController::class)
         ->except(['show'])
         ->middleware('check.permission:farmers.index');
+
+    Route::resource('farmer-groups', FarmerGroupController::class)
+        ->except(['show'])
+        ->middleware('check.permission:farmer-groups.index');
 
     Route::resource('commodities', CommodityController::class)
         ->except(['show'])

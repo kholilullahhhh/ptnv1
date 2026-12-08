@@ -89,7 +89,7 @@
                @if ($profile)
                   <div class="d-flex justify-content-between mb-4">
                      <span class="text-muted">NIK</span>
-                     <span class="fw-medium"><code>{{ $profile->nik }}</code></span>
+                     <span class="fw-medium"><code>{{ $profile->nik ?? 'Belum diisi' }}</code></span>
                   </div>
                   <div class="d-flex justify-content-between mb-4">
                      <span class="text-muted">Telepon</span>
@@ -119,8 +119,71 @@
          </div>
       </div>
 
-      <!-- Aktivitas Saya -->
+      <!-- Kelompok Saya -->
       <div class="col-md-6">
+         <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+               <h5 class="mb-0">Kelompok Saya</h5>
+               @if (auth()->user()->hasPermission('farmer-groups.index', 'read'))
+                  <a href="{{ route('farmer-groups.index') }}" class="btn btn-sm btn-outline-primary">
+                     <i class="ri-group-line me-1"></i> Lihat Semua
+                  </a>
+               @endif
+            </div>
+            <div class="card-body">
+               @if ($profile && $profile->group)
+                  <div class="d-flex align-items-center gap-3 mb-4">
+                     <div class="avatar avatar-lg">
+                        <span class="avatar-initial rounded bg-label-success">
+                           <i class="ri-group-line ri-24px"></i>
+                        </span>
+                     </div>
+                     <div>
+                        <h5 class="mb-0">{{ $profile->group->name }}</h5>
+                        <small class="text-muted">{{ $profile->group->locationLabel() }}</small>
+                     </div>
+                  </div>
+                  <div class="d-flex justify-content-between mb-3">
+                     <span class="text-muted">Ketua Kelompok</span>
+                     <span class="fw-medium text-end">
+                        {{ $profile->group->leader->name ?? 'Belum ditetapkan' }}
+                        @if ($profile->isLeader())
+                           <span class="badge bg-label-primary ms-1">Anda</span>
+                        @endif
+                     </span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-3">
+                     <span class="text-muted">Jumlah Anggota</span>
+                     <span class="fw-medium">{{ $profile->group->profiles_count ?? $profile->group->profiles()->count() }}
+                        petani</span>
+                  </div>
+                  <div class="d-flex justify-content-between mb-3">
+                     <span class="text-muted">Bergabung Sejak</span>
+                     <span class="fw-medium">{{ $profile->joined_at?->format('d M Y') ?? '-' }}</span>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                     <span class="text-muted">Status</span>
+                     <span>
+                        @if ($profile->group->status === 'active')
+                           <span class="badge bg-label-success">Aktif</span>
+                        @else
+                           <span class="badge bg-label-secondary">Nonaktif</span>
+                        @endif
+                     </span>
+                  </div>
+               @else
+                  <div class="text-center py-4 text-muted">
+                     <i class="ri-group-line ri-3x mb-2 d-block"></i>
+                     <p>Anda belum terhubung ke kelompok petani.</p>
+                     <small>Hubungi admin atau ketua kelompok agar akun Anda ditautkan ke kelompok.</small>
+                  </div>
+               @endif
+            </div>
+         </div>
+      </div>
+
+      <!-- Aktivitas Saya -->
+      <div class="col-12">
          <div class="card h-100">
             <div class="card-header">
                <h5 class="mb-1">Aktivitas Terakhir</h5>
