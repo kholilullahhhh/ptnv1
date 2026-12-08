@@ -249,7 +249,21 @@ Route::prefix('v1')->group(function () {
             Route::post('/auth/logout', [App\Http\Controllers\Api\V1\Auth\LoginMobileController::class, 'logout']);
 
             // Route Farmer
+            Route::get('/farmers/by-group/{groupId}', [App\Http\Controllers\Api\V1\Mobile\FarmerController::class, 'byGroup']);
             Route::get('/farmers/all', [App\Http\Controllers\Api\V1\Mobile\FarmerController::class, 'all']);
+            Route::get('/farmers/{id}', [App\Http\Controllers\Api\V1\Mobile\FarmerController::class, 'show']);
+
+            // Route Farmer Group
+            Route::get('/farmer-groups', [App\Http\Controllers\Api\V1\Mobile\FarmerGroupController::class, 'index']);
+            Route::get('/farmer-groups/{id}', [App\Http\Controllers\Api\V1\Mobile\FarmerGroupController::class, 'show']);
+
+            // Route Farmer Land
+            Route::get('/farmer-lands/by-farmer/{farmerId}', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'byFarmer']);
+            Route::get('/farmer-lands/{id}', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'show']);
+            Route::get('/farmer-lands', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'index']);
+            Route::post('/farmer-lands/{id}/confirm', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'confirm']);
+            Route::patch('/farmer-lands/{id}/status', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'updateStatus']);
+            Route::put('/farmer-lands/{id}', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'update']);
         });
     });
 });

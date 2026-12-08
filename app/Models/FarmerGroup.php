@@ -36,6 +36,15 @@ class FarmerGroup extends Model
         return $this->hasMany(FarmerProfile::class, 'farmer_group_id');
     }
 
+    /**
+     * Alias dari profiles() — dipakai controller/resource mobile
+     * (withCount('members')).
+     */
+    public function members()
+    {
+        return $this->hasMany(FarmerProfile::class, 'farmer_group_id');
+    }
+
     public function scopeActive($query)
     {
         return $query->where('status', 'active');
