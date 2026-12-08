@@ -39,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\FarmerProfileRepository::class
         );
         $this->app->bind(
+            \App\Contracts\Repositories\FarmerGroupRepository::class,
+            \App\Repositories\FarmerGroupRepository::class
+        );
+        $this->app->bind(
             \App\Contracts\Repositories\CoffeeCommodityRepository::class,
             \App\Repositories\CoffeeCommodityRepository::class
         );

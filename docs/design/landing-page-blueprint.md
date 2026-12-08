@@ -5,7 +5,7 @@
 - **Concept**: "From Origin to Global Trade".
 - **Positioning**: Premium B2B coffee trading & supply chain platform.
 - **Tone**: Trustworthy, natural, international, data-driven, editorial.
-- **Audience**: Farmer, collector, pengepul, cooperative, exporter, admin/decision makers.
+- **Audience**: Farmer, collector, kelompok, cooperative, exporter, admin/decision makers.
 
 ## 2. Target audience
 
@@ -13,7 +13,7 @@
 |---|---|---|
 | Farmer | Harga transparan, data lahan, riwayat penjualan | Platform mendokumentasikan asal dan memberi visibilitas perdagangan. |
 | Collector | Tugas verifikasi, dokumentasi survei | Verifikasi lapangan terstruktur, bukan transaksi. |
-| Pengepul | Pembelian, stok, penjualan | Pengelolaan pemasok dan alur perdagangan. |
+| Kelompok | Pembelian, stok, penjualan | Pengelolaan pemasok dan alur perdagangan. |
 | Cooperative | Konsolidasi, kualitas, stok, penawaran | Standardisasi dan konsolidasi pasokan. |
 | Exporter | RFQ, kontrak, pengiriman, traceability | Akses pasokan terverifikasi dan dapat ditelusuri. |
 | Admin | Monitoring, konfigurasi, audit | Kontrol operasional dan visibilitas sistem. |
@@ -127,4 +127,4 @@
 - No fake stats/testimonials/partners/certifications.
 - Global price presented as indicative reference.
 - Collector explicitly field verification, not trading actor.
-- Pengepul distinct from collector.
+- Kelompok distinct from collector.

@@ -38,8 +38,8 @@
                            <label class="form-label" for="type">Jenis Organisasi <span class="text-danger">*</span></label>
                            <select class="form-select @error('type') is-invalid @enderror" id="type" name="type"
                               required>
-                              <option value="pengepul" {{ old('type', $organization->type) == 'pengepul' ? 'selected' : '' }}>
-                                 Pengepul</option>
+                              <option value="kelompok" {{ old('type', $organization->type) == 'kelompok' ? 'selected' : '' }}>
+                                 Kelompok</option>
                               <option value="cooperative"
                                  {{ old('type', $organization->type) == 'cooperative' ? 'selected' : '' }}>Koperasi</option>
                               <option value="exporter" {{ old('type', $organization->type) == 'exporter' ? 'selected' : '' }}>

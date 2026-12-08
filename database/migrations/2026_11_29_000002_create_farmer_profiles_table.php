@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('farmer_profiles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->string('nik', 20);
+            $table->string('nik', 20)->nullable();
             $table->date('birth_date')->nullable();
             $table->text('address')->nullable();
             $table->string('phone')->nullable();

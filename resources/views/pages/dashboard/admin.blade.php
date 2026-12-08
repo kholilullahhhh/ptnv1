@@ -81,7 +81,7 @@
       ['label'=>'Transaksi Perdagangan','value'=>$stats['transactions_total'],'icon'=>'ri-exchange-dollar-line','route'=>route('transactions.index')],
       ['label'=>'Stok Tersedia (kg)','value'=>number_format((float)$stats['stock_available_kg'],2,',','.'),'icon'=>'ri-stack-line','route'=>route('stock.index')],
       ['label'=>'Kontrak Aktif','value'=>$stats['contracts_active'],'icon'=>'ri-file-text-line','route'=>route('contracts.index')],
-      ['label'=>'Pengguna/Organisasi','value'=>$stats['pengepul']+$stats['cooperatives']+$stats['exporters'],'icon'=>'ri-building-line','route'=>route('organizations.index')],
+      ['label'=>'Pengguna/Organisasi','value'=>$stats['kelompok']+$stats['cooperatives']+$stats['exporters'],'icon'=>'ri-building-line','route'=>route('organizations.index')],
     ];
   @endphp
   <div class="row g-4 mb-4">

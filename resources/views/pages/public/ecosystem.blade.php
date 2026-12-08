@@ -16,9 +16,9 @@
 @endphp
 
 @section('title', 'Ekosistem Perdagangan Kopi — COFTRACE')
-@section('meta_description', 'Ekosistem COFTRACE: enam aktor B2B perdagangan kopi antara petani, collector, pengepul, koperasi, eksportir, dan admin, dengan peran, hak, tanggung jawab, dan alur hubungan yang jelas.')
+@section('meta_description', 'Ekosistem COFTRACE: enam aktor B2B perdagangan kopi antara petani, collector, kelompok, koperasi, eksportir, dan admin, dengan peran, hak, tanggung jawab, dan alur hubungan yang jelas.')
 @section('og_title', 'Ekosistem Perdagangan Kopi — COFTRACE')
-@section('og_description', 'Enam aktor dalam ekosistem perdagangan kopi: petani, collector, pengepul, koperasi, eksportir, dan admin, dengan alur dan hak akses yang jelas.')
+@section('og_description', 'Enam aktor dalam ekosistem perdagangan kopi: petani, collector, kelompok, koperasi, eksportir, dan admin, dengan alur dan hak akses yang jelas.')
 @section('og_image', asset('images/landing/traceability-coffee-cherries.jpg'))
 @section('og_type', 'website')
 
@@ -91,7 +91,7 @@
 @include('pages.public.partials.final-cta', [
     'eyebrow' => 'Ekosistem COFTRACE',
     'title' => 'Pilih peran Anda dalam rantai perdagangan kopi.',
-    'lead' => 'Jika Anda petani, pengepul, collector, koperasi, eksportir, atau admin, jelajahi alur kerja dan fitur yang mencerminkan peran tersebut.',
+    'lead' => 'Jika Anda petani, kelompok, collector, koperasi, eksportir, atau admin, jelajahi alur kerja dan fitur yang mencerminkan peran tersebut.',
     'image' => asset('images/landing/traceability-coffee-cherries.jpg'),
     'auth' => $auth,
     'dashboardUrl' => $dashboardUrl,

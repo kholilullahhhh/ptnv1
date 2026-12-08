@@ -13,7 +13,7 @@ class DemoNotificationSeeder extends Seeder
 {
     public function run(): void
     {
-        $roles = ['admin','farmer','pengepul','collector','cooperative','exporter'];
+        $roles = ['admin','farmer','kelompok','collector','cooperative','exporter'];
         foreach ($roles as $role) {
             $users = DemoUserSeeder::usersByRole($role);
             foreach ($users->take(2) as $u) {

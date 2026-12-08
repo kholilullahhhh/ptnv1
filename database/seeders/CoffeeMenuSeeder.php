@@ -38,8 +38,9 @@ class CoffeeMenuSeeder extends Seeder
         // 2. Menu anak
         $children = [
             ['slug' => 'organizations.index', 'name' => 'Organisasi', 'path' => 'organizations', 'icon' => 'ri-building-line', 'order_no' => 1],
-            ['slug' => 'farmers.index', 'name' => 'Data Petani', 'path' => 'farmers', 'icon' => 'ri-plant-line', 'order_no' => 2],
-            ['slug' => 'commodities.index', 'name' => 'Komoditas & Grade', 'path' => 'commodities', 'icon' => 'ri-seedling-line', 'order_no' => 3],
+            ['slug' => 'farmer-groups.index', 'name' => 'Kelompok Petani', 'path' => 'farmer-groups', 'icon' => 'ri-group-line', 'order_no' => 2],
+            ['slug' => 'farmers.index', 'name' => 'Data Petani', 'path' => 'farmers', 'icon' => 'ri-plant-line', 'order_no' => 3],
+            ['slug' => 'commodities.index', 'name' => 'Komoditas & Grade', 'path' => 'commodities', 'icon' => 'ri-seedling-line', 'order_no' => 4],
         ];
 
         foreach ($children as $child) {
@@ -83,9 +84,9 @@ class CoffeeMenuSeeder extends Seeder
         $full = [true, true, true, true];
         $read = [false, true, false, false];
 
-        $allRoles = ['admin', 'farmer', 'pengepul', 'collector', 'cooperative', 'exporter'];
+        $allRoles = ['admin', 'farmer', 'kelompok', 'collector', 'cooperative', 'exporter', 'buyer'];
         $adminRoles = ['super-admin', 'admin'];
-        $readerRoles = ['farmer', 'pengepul', 'cooperative', 'exporter'];
+        $readerRoles = ['farmer', 'kelompok', 'cooperative', 'exporter'];
 
         // Dashboard (read) & Profil (full, self-service) untuk 6 role utama
         foreach ($allRoles as $roleSlug) {
@@ -106,15 +107,23 @@ class CoffeeMenuSeeder extends Seeder
             $grant($roleSlug, 'organizations.index', ...$full);
         }
 
-        // Data Petani: admin CRUD; pengepul & koperasi baca (daftar pemasok)
+        // Data Petani: admin CRUD; kelompok & koperasi baca (daftar pemasok)
         foreach ($adminRoles as $roleSlug) {
             $grant($roleSlug, 'farmers.index', ...$full);
         }
-        foreach (['pengepul', 'cooperative'] as $roleSlug) {
+        foreach (['kelompok', 'cooperative'] as $roleSlug) {
             $grant($roleSlug, 'farmers.index', ...$read);
         }
 
-        // Komoditas & Grade: admin CRUD; petani, pengepul, koperasi, eksportir baca
+        // Kelompok Petani: admin CRUD; petani & mitra baca daftar kelompok
+        foreach ($adminRoles as $roleSlug) {
+            $grant($roleSlug, 'farmer-groups.index', ...$full);
+        }
+        foreach ($readerRoles as $roleSlug) {
+            $grant($roleSlug, 'farmer-groups.index', ...$read);
+        }
+
+        // Komoditas & Grade: admin CRUD; petani, kelompok, koperasi, eksportir baca
         foreach ($adminRoles as $roleSlug) {
             $grant($roleSlug, 'commodities.index', ...$full);
         }

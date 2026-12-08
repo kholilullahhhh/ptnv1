@@ -85,7 +85,7 @@ return [
                 'name' => 'Farmer / Petani',
                 'icon' => 'ri-plant-line',
                 'summary' => 'Pemasok awal komoditas dan pemilik data lahan.',
-                'role' => 'Mendaftarkan lahan, mencatat panen, membentuk lot, dan mengajukan data untuk diverifikasi.',
+                'role' => 'Tergabung dalam kelompok yang dipimpin seorang ketua, mendaftarkan lahan, mencatat panen, membentuk lot, dan mengajukan data untuk diverifikasi.',
                 'responsibilities' => [
                     'Menjaga akurasi data lahan dan batas polygon.',
                     'Mencatat panen sesuai kondisi dan musim.',
@@ -98,7 +98,8 @@ return [
                 ],
                 'benefits' => [
                     'Data asal dan batas lahan terdokumentasi.',
-                    'Akses pasar melalui pengepul dan koperasi.',
+                    'Terhubung ke kelompok dengan ketua yang jelas.',
+                    'Akses pasar melalui kelompok dan koperasi.',
                     'Riwayat panen serta penjualan lebih rapi.',
                 ],
             ],
@@ -126,8 +127,8 @@ return [
                 'note' => 'Collector tidak menetapkan harga dan tidak melakukan transaksi perdagangan.',
             ],
             [
-                'key' => 'pengepul',
-                'name' => 'Pengepul',
+                'key' => 'kelompok',
+                'name' => 'Kelompok',
                 'icon' => 'ri-truck-line',
                 'summary' => 'Pengumpul dan pedagang kopi dari petani.',
                 'role' => 'Membeli atau mengumpulkan kopi, mengelola stok, dan memasok koperasi melalui alur penawaran.',
@@ -282,8 +283,8 @@ return [
                 'number' => '07',
                 'phase' => 'trade',
                 'icon' => 'ri-hand-coin-line',
-                'title' => 'Penawaran pembelian oleh pengepul',
-                'description' => 'Pengepul membuat penawaran atas lot yang tersedia dengan harga, kuantitas, dan masa berlaku.',
+                'title' => 'Penawaran pembelian oleh kelompok',
+                'description' => 'Kelompok membuat penawaran atas lot yang tersedia dengan harga, kuantitas, dan masa berlaku.',
                 'detail' => 'Penawaran memiliki arah purchase atau sale. Stok belum berubah sampai penawaran diterima.',
                 'module' => 'Penawaran',
             ],
@@ -291,7 +292,7 @@ return [
                 'number' => '08',
                 'phase' => 'trade',
                 'icon' => 'ri-exchange-dollar-line',
-                'title' => 'Transaksi pengepul dengan koperasi',
+                'title' => 'Transaksi kelompok dengan koperasi',
                 'description' => 'Penawaran yang diterima menghasilkan transaksi dan memperbarui perpindahan stok.',
                 'detail' => 'Transaksi mencatat pihak penjual, pembeli, nilai, status, dan keterkaitan dengan penawaran atau kontrak.',
                 'module' => 'Transaksi',
@@ -376,7 +377,7 @@ return [
         'categories' => [
             ['key' => 'umum', 'label' => 'Umum'],
             ['key' => 'petani', 'label' => 'Petani'],
-            ['key' => 'pengepul', 'label' => 'Pengepul'],
+            ['key' => 'kelompok', 'label' => 'Kelompok'],
             ['key' => 'collector', 'label' => 'Collector'],
             ['key' => 'koperasi', 'label' => 'Koperasi'],
             ['key' => 'eksportir', 'label' => 'Eksportir'],
@@ -386,9 +387,9 @@ return [
             ['key' => 'keamanan', 'label' => 'Keamanan Data'],
         ],
         'items' => [
-            ['category' => 'umum', 'question' => 'Apa itu COFTRACE?', 'answer' => 'COFTRACE adalah platform B2B perdagangan dan manajemen rantai pasok kopi. Platform menghubungkan petani, collector, pengepul, koperasi, eksportir, dan admin melalui data lahan, verifikasi, harga acuan, kualitas, stok, transaksi, dan traceability.'],
+            ['category' => 'umum', 'question' => 'Apa itu COFTRACE?', 'answer' => 'COFTRACE adalah platform B2B perdagangan dan manajemen rantai pasok kopi. Platform menghubungkan petani, collector, kelompok, koperasi, eksportir, dan admin melalui data lahan, verifikasi, harga acuan, kualitas, stok, transaksi, dan traceability.'],
             ['category' => 'umum', 'question' => 'Apakah COFTRACE merupakan toko kopi retail?', 'answer' => 'Bukan. COFTRACE berfokus pada perdagangan B2B dan pengelolaan rantai pasok, bukan penjualan eceran kepada konsumen akhir.'],
-            ['category' => 'umum', 'question' => 'Siapa saja yang dapat menggunakan platform?', 'answer' => 'Enam peran utama: petani, collector, pengepul, koperasi, eksportir, dan admin. Setiap peran memiliki hak akses yang diatur melalui konfigurasi peran dan menu.'],
+            ['category' => 'umum', 'question' => 'Siapa saja yang dapat menggunakan platform?', 'answer' => 'Enam peran utama: petani, collector, kelompok, koperasi, eksportir, dan admin. Setiap peran memiliki hak akses yang diatur melalui konfigurasi peran dan menu.'],
             ['category' => 'umum', 'question' => 'Apakah data demo ditampilkan sebagai data nyata?', 'answer' => 'Tidak. Data yang berasal dari lingkungan demo atau simulasi diberi label DEMO atau SIMULASI. Halaman publik juga tidak menampilkan data pribadi dan hanya menampilkan informasi yang relevan untuk pemahaman alur.'],
 
             ['category' => 'petani', 'question' => 'Bagaimana cara mendaftar sebagai petani?', 'answer' => 'Gunakan halaman registrasi apabila pendaftaran publik diaktifkan. Setelah akun dibuat, lengkapi profil petani sebelum mencatat lahan dan panen.'],
@@ -397,10 +398,10 @@ return [
             ['category' => 'petani', 'question' => 'Apa arti status lahan?', 'answer' => 'Status draft dan submitted berwarna kuning, verified hijau, rejected merah, dan revision oranye. Status menunjukkan posisi lahan dalam proses verifikasi.'],
             ['category' => 'petani', 'question' => 'Apakah data lahan dapat diperbarui?', 'answer' => 'Ya, selama pengguna memiliki hak akses dan kepemilikan yang sesuai. Perubahan boundary akan menghitung ulang luas dan mencatat riwayat perubahan.'],
 
-            ['category' => 'pengepul', 'question' => 'Apa peran pengepul?', 'answer' => 'Pengepul mengumpulkan atau membeli kopi dari petani, mengelola stok, dan memasok koperasi melalui alur penawaran dan transaksi.'],
-            ['category' => 'pengepul', 'question' => 'Bagaimana membuat penawaran?', 'answer' => 'Gunakan modul Penawaran, pilih lot yang tersedia, tentukan arah purchase atau sale, kuantitas, harga, dan masa berlaku.'],
-            ['category' => 'pengepul', 'question' => 'Apakah penawaran langsung mengubah stok?', 'answer' => 'Tidak. Stok berubah ketika penawaran diterima dan transaksi terbentuk sesuai proses yang tersedia.'],
-            ['category' => 'pengepul', 'question' => 'Bagaimana stok dipantau?', 'answer' => 'Stok dan perpindahannya dicatat melalui inventory dan stock movement. Setiap pergerakan menyimpan jumlah sebelum dan sesudah perubahan.'],
+            ['category' => 'kelompok', 'question' => 'Apa peran kelompok?', 'answer' => 'Kelompok mengumpulkan atau membeli kopi dari petani, mengelola stok, dan memasok koperasi melalui alur penawaran dan transaksi.'],
+            ['category' => 'kelompok', 'question' => 'Bagaimana membuat penawaran?', 'answer' => 'Gunakan modul Penawaran, pilih lot yang tersedia, tentukan arah purchase atau sale, kuantitas, harga, dan masa berlaku.'],
+            ['category' => 'kelompok', 'question' => 'Apakah penawaran langsung mengubah stok?', 'answer' => 'Tidak. Stok berubah ketika penawaran diterima dan transaksi terbentuk sesuai proses yang tersedia.'],
+            ['category' => 'kelompok', 'question' => 'Bagaimana stok dipantau?', 'answer' => 'Stok dan perpindahannya dicatat melalui inventory dan stock movement. Setiap pergerakan menyimpan jumlah sebelum dan sesudah perubahan.'],
 
             ['category' => 'collector', 'question' => 'Apa tugas collector?', 'answer' => 'Collector melakukan verifikasi lapangan atas data lahan yang ditugaskan. Collector bukan pelaku transaksi dan tidak menetapkan harga.'],
             ['category' => 'collector', 'question' => 'Bagaimana collector mendapatkan tugas?', 'answer' => 'Admin membuat penugasan collector untuk lahan tertentu. Collector hanya dapat mengakses lahan yang ditugaskan sesuai hak akses.'],
@@ -408,7 +409,7 @@ return [
             ['category' => 'collector', 'question' => 'Apakah collector dapat mengubah harga?', 'answer' => 'Tidak. Peran collector dibatasi pada verifikasi data dan kondisi lahan.'],
 
             ['category' => 'koperasi', 'question' => 'Apa peran koperasi?', 'answer' => 'Koperasi mengonsolidasikan pasokan, menjaga standar kualitas, mengelola stok, dan melayani kebutuhan pembeli seperti eksportir.'],
-            ['category' => 'koperasi', 'question' => 'Apakah koperasi dapat membeli dari pengepul?', 'answer' => 'Ya, melalui alur penawaran dan transaksi yang tersedia. Setiap transaksi mencatat pihak, nilai, status, dan perpindahan stok.'],
+            ['category' => 'koperasi', 'question' => 'Apakah koperasi dapat membeli dari kelompok?', 'answer' => 'Ya, melalui alur penawaran dan transaksi yang tersedia. Setiap transaksi mencatat pihak, nilai, status, dan perpindahan stok.'],
             ['category' => 'koperasi', 'question' => 'Bagaimana koperasi mengelola stok?', 'answer' => 'Stok dikelola melalui inventory dan stock movement. Perubahan jumlah, lot, dan pemilik dapat ditelusuri.'],
             ['category' => 'koperasi', 'question' => 'Bagaimana koperasi menangani kontrak?', 'answer' => 'Kontrak mencatat kuantitas, harga, jangka waktu, dan ketentuan pembayaran. Status kontrak menunjukkan progres pemenuhan.'],
 

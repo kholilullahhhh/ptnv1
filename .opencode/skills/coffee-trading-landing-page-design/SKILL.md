@@ -7,7 +7,7 @@ description: Design and implement premium public landing pages for COFTRACE (Sis
 
 ## 1. Identitas & tujuan aplikasi
 - **Nama**: COFTRACE — Sistem Perdagangan Kopi Berbasis Harga Acuan Global.
-- **Tujuan**: platform B2B perdagangan dan manajemen rantai pasok kopi, menghubungkan farmer, collector, pengepul, cooperative, exporter, admin.
+- **Tujuan**: platform B2B perdagangan dan manajemen rantai pasok kopi, menghubungkan farmer, collector, kelompok, cooperative, exporter, admin.
 - **Bukan** toko kopi retail/e-commerce B2C.
 
 ## 2. Brand positioning
@@ -15,7 +15,7 @@ description: Design and implement premium public landing pages for COFTRACE (Sis
 - **Karakter**: premium, natural, trustworthy, international, professional, modern, editorial, data-driven, agriculture-inspired, B2B-oriented.
 
 ## 3. Target audience
-- Petani/pemasok, collector verifikasi lapangan, pengepul, koperasi, eksportir, admin/decision maker.
+- Petani/pemasok, collector verifikasi lapangan, kelompok, koperasi, eksportir, admin/decision maker.
 
 ## 4. Design principles
 - Visual storytelling nyata: origin, quality, traceability, trade.

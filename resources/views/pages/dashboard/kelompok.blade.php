@@ -4,7 +4,7 @@
 
 @extends('layouts/layoutMaster')
 
-@section('title', 'Dashboard Pengepul')
+@section('title', 'Dashboard Kelompok')
 
 @section('page-style')
    @vite(['resources/assets/vendor/scss/pages/cards-statistics.scss'])
@@ -64,7 +64,7 @@
                   </div>
                   <div class="col-md-4 text-center">
                      <img src="{{ asset('assets/img/illustrations/illustration-john-' . $configData['style'] . '.png') }}"
-                        height="160" alt="Ilustrasi Pengepul" class="scaleX-n1-rtl">
+                        height="160" alt="Ilustrasi Kelompok" class="scaleX-n1-rtl">
                   </div>
                </div>
             </div>
@@ -100,7 +100,7 @@
                <div class="card-info mt-5">
                   <h5 class="mb-1">{{ $stats['organizations'] }}</h5>
                   <p>Organisasi</p>
-                  <div class="badge bg-label-secondary rounded-pill">Pengepul / Koperasi / Eksportir</div>
+                  <div class="badge bg-label-secondary rounded-pill">Kelompok / Koperasi / Eksportir</div>
                </div>
             </div>
          </div>

@@ -19,7 +19,7 @@ class LandController extends Controller
 
     /**
      * Farmer melihat lahan sendiri; admin semua; collector yang ditugaskan;
-     * pengepul/koperasi hanya lahan terverifikasi.
+     * kelompok/koperasi hanya lahan terverifikasi.
      */
     public function index(Request $request)
     {

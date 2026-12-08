@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\ResponseHelper;
 use App\Http\Requests\FarmerProfileRequest;
+use App\Models\FarmerGroup;
 use App\Models\FarmerProfile;
 use App\Models\Role;
 use App\Models\User;
@@ -19,15 +20,17 @@ class FarmerProfileController extends Controller
     public function index(Request $request)
     {
         $farmers = $this->service->getPaginated($request->all());
+        $groups = FarmerGroup::active()->orderBy('name')->get(['id', 'name']);
 
-        return view('pages.farmers.index', compact('farmers'));
+        return view('pages.farmers.index', compact('farmers', 'groups'));
     }
 
     public function create()
     {
         $users = $this->availableUsers();
+        $groups = FarmerGroup::active()->with('leader:id,name')->orderBy('name')->get();
 
-        return view('pages.farmers.create', compact('users'));
+        return view('pages.farmers.create', compact('users', 'groups'));
     }
 
     public function store(FarmerProfileRequest $request)
@@ -40,8 +43,9 @@ class FarmerProfileController extends Controller
     public function edit(int $id)
     {
         $farmer = $this->service->find($id);
+        $groups = FarmerGroup::with('leader:id,name')->orderBy('name')->get();
 
-        return view('pages.farmers.edit', compact('farmer'));
+        return view('pages.farmers.edit', compact('farmer', 'groups'));
     }
 
     public function update(FarmerProfileRequest $request, int $id)

@@ -4,7 +4,7 @@
 
 - **Framework**: Laravel 12, PHP 8.2+, SQLite `:memory:` untuk test, Pest 3.
 - **RBAC**: `roles`, `menus`, `role_menu` (can_create/read/update/delete). `CheckPermission` fail-closed; `super-admin` bypass di `User::hasPermission`.
-- **Role utama bisnis**: `admin/super-admin`, `farmer`, `pengepul`, `collector`, `cooperative`, `exporter`. Legacy `user`, `visitor` ada di RoleAndMenuSeeder.
+- **Role utama bisnis**: `admin/super-admin`, `farmer`, `kelompok`, `collector`, `cooperative`, `exporter`, `buyer`. Legacy `user`, `visitor` ada di RoleAndMenuSeeder.
 - **User model**: `name,email,password,role_id,avatar`; password hashed cast. Tidak ada kolom status aktif/nonaktif.
 
 ## Tabel/Model Relevan
@@ -12,8 +12,9 @@
 | Domain | Tabel | Model | Catatan |
 |---|---|---|---|
 | Auth/RBAC | users, roles, menus, role_menu | User, Role, Menu | User punya 1 role_id |
-| Organisasi | organizations | Organization | type: pengepul/cooperative/exporter, status active/inactive, unique user_id |
-| Petani | farmer_profiles | FarmerProfile | unique user_id, unique nik, softDeletes |
+| Organisasi | organizations | Organization | type: kelompok/cooperative/exporter, status active/inactive, unique user_id |
+| Petani | farmer_profiles | FarmerProfile | unique user_id, nik nullable/unique, farmer_group_id wajib, softDeletes |
+| Kelompok petani | farmer_groups | FarmerGroup | unique leader_user_id (ketua role farmer), status active/inactive, softDeletes |
 | Lahan | farmer_lands | FarmerLand | status draft/submitted/verified/rejected/revision, softDeletes |
 | Penugasan | collector_assignments | CollectorAssignment | status assigned/in_progress/completed/cancelled |
 | Verifikasi | land_verifications | LandVerification | append-only; action approve/reject/request_revision |
@@ -55,9 +56,10 @@
 
 | Entitas | Target |
 |---|---:|
-| Users total | 34 (1 admin + 15 farmer + 5 pengepul + 5 collector + 3 cooperative + 5 exporter) |
+| Users total | 38 (1 super-admin + 1 admin + 15 farmer + 5 kelompok + 5 collector + 3 cooperative + 5 exporter + 3 buyer) |
 | Farmer profiles | 15 |
-| Organizations | 13 (5 pengepul + 3 cooperative + 5 exporter) |
+| Kelompok petani | 3 (masing-masing 5 petani + 1 ketua) |
+| Organizations | 13 (5 kelompok + 3 cooperative + 5 exporter) |
 | Farmer lands | 25 |
 | Collector assignments | 25 (satu per lahan, bervariasi status) |
 | Land verifications | >=20 (histori append-only) |
@@ -86,10 +88,11 @@ Password semua akun demo: `Demo@12345`
 | super-admin | superadmin@coftrace.test | Super Admin COFTRACE |
 | admin | admin@coftrace.test | Admin COFTRACE |
 | farmer | farmer01@coftrace.test .. farmer15@coftrace.test | Petani Demo 01..15 |
-| pengepul | pengepul01@coftrace.test .. pengepul05@coftrace.test | Pengepul Demo 01..05 |
+| kelompok | kelompok01@coftrace.test .. kelompok05@coftrace.test | Kelompok Demo 01..05 |
 | collector | collector01@coftrace.test .. collector05@coftrace.test | Collector Demo 01..05 |
 | cooperative | cooperative01@coftrace.test .. cooperative03@coftrace.test | Koperasi Demo 01..03 |
 | exporter | exporter01@coftrace.test .. exporter05@coftrace.test | Eksportir Demo 01..05 |
+| buyer | buyer01@coftrace.test .. buyer03@coftrace.test | Pembeli Demo 01..03 |
 
 Akun lama dari `UserSeeder` juga ikut di-seed oleh `coftrace:seed-demo` agar tidak hilang:
 
@@ -103,7 +106,7 @@ Akun lama dari `UserSeeder` juga ikut di-seed oleh `coftrace:seed-demo` agar tid
 
 1. Roles/Menus/Master coffee/settings existing seeders (dipanggil bila belum ada).
 2. Demo users + role assignment.
-3. Farmer profiles & organizations.
+3. Farmer profiles, kelompok petani (3 kelompok × 5 petani, ketua = farmer01/06/11), & organizations.
 4. Farmer lands.
 5. Collector assignments, reports, verifications; update land status.
 6. Harvests.

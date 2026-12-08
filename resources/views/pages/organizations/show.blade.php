@@ -37,8 +37,8 @@
                   <div class="row mb-4">
                      <div class="col-sm-4 text-muted">Jenis</div>
                      <div class="col-sm-8">
-                        @if ($organization->type === 'pengepul')
-                           <span class="badge bg-label-warning">Pengepul</span>
+                        @if ($organization->type === 'kelompok')
+                           <span class="badge bg-label-warning">Kelompok</span>
                         @elseif ($organization->type === 'cooperative')
                            <span class="badge bg-label-success">Koperasi</span>
                         @else

@@ -50,11 +50,15 @@ index pada kolom status/tanggal/owner, unique pada kode dokumen. 35 tabel baru (
 
 ### 3.1 Fondasi & Organisasi
 
-**`organizations`** — entitas pengepul/koperasi/eksportir.
-`user_id` (unique FK users) · `type` enum(pengepul, cooperative, exporter) · `name` · `legal_name` · `address` · `phone` · `email` · `npwp` nullable · `status` enum(active, inactive) · softDeletes.
+**`organizations`** — entitas kelompok/koperasi/eksportir.
+`user_id` (unique FK users) · `type` enum(kelompok, cooperative, exporter) · `name` · `legal_name` · `address` · `phone` · `email` · `npwp` nullable · `status` enum(active, inactive) · softDeletes.
 > Petani perorangan memakai `farmer_profiles`, bukan organizations.
 
-**`farmer_profiles`** — `user_id` (unique FK users) · `nik` · `birth_date` · `address` · `phone` · `bank_account` nullable · `is_complete` bool · softDeletes.
+**`farmer_groups`** — kelompok petani beserta ketuanya.
+`name` · `leader_user_id` (unique FK users, role farmer / label "Ketua Petani") · `address` · `village` · `district` · `phone` · `founded_at` nullable · `status` enum(active, inactive) · `notes` nullable · softDeletes.
+> Satu user hanya boleh menjadi ketua satu kelompok. Ketua otomatis tercatat sebagai anggota kelompoknya.
+
+**`farmer_profiles`** — `user_id` (unique FK users) · `farmer_group_id` (FK farmer_groups, wajib untuk petani baru) · `joined_at` nullable · `nik` unique nullable (registrasi mandiri belum mengumpulkan NIK) · `birth_date` · `address` · `phone` · `bank_account` nullable · `is_complete` bool · softDeletes.
 
 ### 3.2 Lahan & Verifikasi
 
@@ -124,7 +128,7 @@ Unique: (`commodity_id`, `source`, `effective_date`, `currency`, `unit`). **Data
 
 **`rfq_offers`** — `rfq_id` FK · `cooperative_id` FK users · `offered_price` · `currency` · `quantity_kg` · `delivery_terms` nullable · `notes` nullable · `status` enum(submitted, shortlisted, accepted, rejected, withdrawn) · `contract_id` FK nullable. Unique (`rfq_id`, `cooperative_id`).
 
-**`contracts`** — `code` unique · `rfq_id` FK nullable · `rfq_offer_id` FK nullable · `buyer_id` FK users (eksportir) · `seller_id` FK users (koperasi/pengepul) · `commodity_id` FK · `grade_id` FK nullable · `quantity_kg` · `unit_price` · `currency` · `total_value` · `start_date`/`end_date` · `fulfilled_quantity_kg` default 0 · `payment_terms` json · `status` enum(draft, active, partially_fulfilled, fulfilled, cancelled, expired) · softDeletes.
+**`contracts`** — `code` unique · `rfq_id` FK nullable · `rfq_offer_id` FK nullable · `buyer_id` FK users (eksportir) · `seller_id` FK users (koperasi/kelompok) · `commodity_id` FK · `grade_id` FK nullable · `quantity_kg` · `unit_price` · `currency` · `total_value` · `start_date`/`end_date` · `fulfilled_quantity_kg` default 0 · `payment_terms` json · `status` enum(draft, active, partially_fulfilled, fulfilled, cancelled, expired) · softDeletes.
 > Histori pemenuhan: turunan dari `shipments` + `payments` yang ber-`contract_id`, plus audit `LogsActivity` pada setiap transisi status.
 
 **`shipments`** — `code` unique · `contract_id` FK nullable · `transaction_id` FK nullable · `seller_id` FK users · `buyer_id` FK users · `origin` · `destination` · `shipped_at` nullable · `eta` nullable · `received_at` nullable · `status` enum(preparing, in_transit, delivered, received, cancelled) · `notes` · softDeletes.
@@ -144,6 +148,7 @@ Unique: (`commodity_id`, `source`, `effective_date`, `currency`, `unit`). **Data
 
 ```
 users ─1:1─ farmer_profiles          users ─1:1─ organizations(type)
+users ─1:1─ farmer_groups(leader_user_id)  farmer_groups ─1:N─ farmer_profiles
 users ─1:N─ farmer_lands(farmer_id)  farmer_lands ─1:N─ collector_assignments ─1:N─ collector_reports
 farmer_lands ─1:N─ land_verifications(collector_id → users)
 coffee_commodities ─1:N─ coffee_varieties / coffee_grades
@@ -161,14 +166,15 @@ global_prices ─N:1─ coffee_commodities · price_calculations ─N:1─ globa
 
 ## 5. Role & Permission Matrix
 
-Role: `super-admin` (bypass), `admin`, `farmer`, `pengepul`, `collector`, `cooperative`, `exporter`.
+Role: `super-admin` (bypass), `admin`, `farmer`, `kelompok`, `collector`, `cooperative`, `exporter`.
 Kunci: **C**reate **R**ead **U**pdate **D**elete · `—` = tanpa akses · `own` = hanya data sendiri (dicek di backend/service, bukan hanya menu).
 
-| Menu slug | admin | farmer | pengepul | collector | cooperative | exporter |
+| Menu slug | admin | farmer | kelompok | collector | cooperative | exporter |
 |---|---|---|---|---|---|---|
 | `dashboard` | R | R | R | R | R | R |
 | `user.index` `role.index` `menu.index` `permission.index` `organizations.index` | CRUD | — | — | — | — | — |
 | `farmers.index` | CRUD | — | R (pemasok) | R (tugasan) | R | — |
+| `farmer-groups.index` | CRUD | R | R | — | R | R |
 | `lands.index` | CRUD | CRUD **own** | R | R **assigned** + proses verifikasi | R (verified only) | — |
 | `verifications.index` | R | R **own** | — | CRUD **assigned** | — | — |
 | `assignments.index` | CRUD | — | — | R **own** | — | — |
@@ -202,7 +208,7 @@ Aturan teknis:
 Semua transisi: DB transaction + `logCustomActivity()`.
 
 **W2 — Panen → Lot → Jual**
-Petani catat `coffee_harvests` → lot dibuat (`code` unik, `available`) → pengepul buat `offers` (purchase) → petani accept/reject → **accept** membuat `transactions` + `transaction_items` + `stock_movements(out dari petani, in ke pengepul)` + perbarui `inventory_stocks` (DB transaction) → status lot `sold`/pindah `owner_id`.
+Petani catat `coffee_harvests` → lot dibuat (`code` unik, `available`) → kelompok buat `offers` (purchase) → petani accept/reject → **accept** membuat `transactions` + `transaction_items` + `stock_movements(out dari petani, in ke kelompok)` + perbarui `inventory_stocks` (DB transaction) → status lot `sold`/pindah `owner_id`.
 
 **W3 — Inspeksi Kualitas**
 Pemilik lot ajukan inspeksi → inspector isi skor/kelembaban/defek → baris `coffee_quality_inspections` baru (histori) → `grade_id` lot diperbarui bila passed.
@@ -246,7 +252,7 @@ Naming: `Route::resource('{plural}')` → nama route `{plural}.index|create|stor
 ## 8. Module Dependency & Implementation Priority
 
 **Fase 3 — Fondasi** (tanpa dependensi lintas modul)
-1. Role: tambah `farmer, pengepul, collector, cooperative, exporter` (seeder idempoten, rapikan grant)
+1. Role: tambah `farmer, kelompok, collector, cooperative, exporter` (seeder idempoten, rapikan grant)
 2. `organizations` + `farmer_profiles` + manajemen user per-role (form penugasan role)
 3. Master data: `coffee_commodities`, `coffee_varieties`, `coffee_grades`
 4. **Dashboard 6 role** (query DB nyata, kartu + ApexCharts existing)

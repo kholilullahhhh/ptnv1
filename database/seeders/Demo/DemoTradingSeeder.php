@@ -18,14 +18,14 @@ class DemoTradingSeeder extends Seeder
     {
         $admin = DemoUserSeeder::usersByRole('admin')->first();
         $farmers = DemoUserSeeder::usersByRole('farmer');
-        $pengepuls = DemoUserSeeder::usersByRole('pengepul');
+        $kelompoks = DemoUserSeeder::usersByRole('kelompok');
         $coops = DemoUserSeeder::usersByRole('cooperative');
         $exporters = DemoUserSeeder::usersByRole('exporter');
-        if (! $admin || $farmers->isEmpty() || $pengepuls->isEmpty()) {
+        if (! $admin || $farmers->isEmpty() || $kelompoks->isEmpty()) {
             return;
         }
 
-        $buyers = $pengepuls->values();
+        $buyers = $kelompoks->values();
         $sellers = $farmers->values();
         $lots = CoffeeLot::where('code', 'like', 'DEMO-LOT-%')->orderBy('id')->get()->values();
         if ($lots->count() < 20) {
@@ -86,8 +86,8 @@ class DemoTradingSeeder extends Seeder
             }
         }
 
-        // A few additional downstream offers from pengepul to cooperative/exporter for richer flow
-        $this->seedDownstreamOffers($admin->id, $pengepuls, $coops, $exporters);
+        // A few additional downstream offers from kelompok to cooperative/exporter for richer flow
+        $this->seedDownstreamOffers($admin->id, $kelompoks, $coops, $exporters);
     }
 
     private function ensureAcceptedOfferTransaction(Offer $offer, int $adminId, int $n): void
@@ -181,7 +181,7 @@ class DemoTradingSeeder extends Seeder
         $lot->update(['owner_id' => $toOwnerId, 'remaining_kg' => $lot->quantity_kg, 'status' => 'sold']);
     }
 
-    private function seedDownstreamOffers(int $adminId, $pengepuls, $coops, $exporters): void
+    private function seedDownstreamOffers(int $adminId, $kelompoks, $coops, $exporters): void
     {
         $movableLots = CoffeeLot::where('code', 'like', 'DEMO-LOT-%')->whereIn('status', ['sold', 'available'])->orderBy('id')->take(6)->get();
         foreach ($movableLots as $i => $lot) {
@@ -189,7 +189,7 @@ class DemoTradingSeeder extends Seeder
             $seller = User::find($lot->owner_id);
             if (! $seller) continue;
             $sellerRole = $seller->role->slug ?? '';
-            if (! in_array($sellerRole, ['pengepul', 'cooperative', 'exporter', 'farmer'], true)) continue;
+            if (! in_array($sellerRole, ['kelompok', 'cooperative', 'exporter', 'farmer'], true)) continue;
             $buyer = ($i % 2 === 0 && $coops->count()) ? $coops[$i % $coops->count()] : ($exporters[$i % max(1, $exporters->count())] ?? null);
             if (! $buyer) continue;
 

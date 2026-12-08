@@ -20,7 +20,7 @@ class DashboardController extends Controller
         $view = match ($roleSlug) {
             'super-admin', 'admin' => 'pages.dashboard.admin',
             'farmer' => 'pages.dashboard.farmer',
-            'pengepul' => 'pages.dashboard.pengepul',
+            'kelompok' => 'pages.dashboard.kelompok',
             'collector' => 'pages.dashboard.collector',
             'cooperative' => 'pages.dashboard.cooperative',
             'exporter' => 'pages.dashboard.exporter',
@@ -50,7 +50,7 @@ class DashboardController extends Controller
                 'menuCount' => $user->role->menus()->count(),
                 'activities' => $this->service->activitiesForUser($userId),
             ],
-            'pengepul', 'cooperative' => [
+            'kelompok', 'cooperative' => [
                 'organization' => $this->service->organizationForUser($userId),
                 'stats' => $this->service->foundationStats(),
                 'menuCount' => $user->role->menus()->count(),

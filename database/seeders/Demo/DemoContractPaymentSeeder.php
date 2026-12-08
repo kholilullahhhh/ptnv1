@@ -14,7 +14,7 @@ class DemoContractPaymentSeeder extends Seeder
         $admin = DemoUserSeeder::usersByRole('admin')->first();
         $coops = DemoUserSeeder::usersByRole('cooperative');
         $exporters = DemoUserSeeder::usersByRole('exporter');
-        $pengepuls = DemoUserSeeder::usersByRole('pengepul');
+        $kelompoks = DemoUserSeeder::usersByRole('kelompok');
         $txs = Transaction::where('code', 'like', 'DEMO-TX-%')->orderBy('id')->get();
         if (! $admin || $txs->isEmpty() || $exporters->isEmpty()) {
             return;
@@ -24,8 +24,8 @@ class DemoContractPaymentSeeder extends Seeder
             ['status' => 'draft', 'buyer' => 'exporter', 'seller' => 'cooperative'],
             ['status' => 'active', 'buyer' => 'exporter', 'seller' => 'cooperative'],
             ['status' => 'partially_fulfilled', 'buyer' => 'exporter', 'seller' => 'cooperative'],
-            ['status' => 'fulfilled', 'buyer' => 'exporter', 'seller' => 'pengepul'],
-            ['status' => 'cancelled', 'buyer' => 'exporter', 'seller' => 'pengepul'],
+            ['status' => 'fulfilled', 'buyer' => 'exporter', 'seller' => 'kelompok'],
+            ['status' => 'cancelled', 'buyer' => 'exporter', 'seller' => 'kelompok'],
             ['status' => 'expired', 'buyer' => 'exporter', 'seller' => 'cooperative'],
         ];
 
@@ -34,7 +34,7 @@ class DemoContractPaymentSeeder extends Seeder
             $n = $i + 1;
             $code = 'DEMO-CTR-' . str_pad((string) $n, 4, '0', STR_PAD_LEFT);
             $buyer = $exporters[$i % $exporters->count()];
-            $sellerPool = $def['seller'] === 'cooperative' ? $coops : $pengepuls;
+            $sellerPool = $def['seller'] === 'cooperative' ? $coops : $kelompoks;
             $seller = $sellerPool[$i % max(1, $sellerPool->count())];
             $tx = $txs[$i % $txs->count()];
             $qty = 500 + ($i * 100);

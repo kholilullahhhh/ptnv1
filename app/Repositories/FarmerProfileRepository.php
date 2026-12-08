@@ -20,15 +20,20 @@ class FarmerProfileRepository extends BaseRepository implements FarmerProfileRep
         $field = $request['sort_field'] ?? 'id';
         $sortOrder = $request['sort_order'] ?? 'desc';
         $search = $request['search'] ?? null;
+        $groupId = $request['farmer_group_id'] ?? null;
 
         return $this->model
-            ->with('user')
+            ->with(['user', 'group.leader'])
+            ->when($groupId, fn ($query) => $query->where('farmer_group_id', $groupId))
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->whereHas('user', function ($query) use ($search) {
                         $query->where('name', 'like', '%' . $search . '%')
                             ->orWhere('email', 'like', '%' . $search . '%');
-                    })->orWhere('nik', 'like', '%' . $search . '%');
+                    })->orWhere('nik', 'like', '%' . $search . '%')
+                        ->orWhereHas('group', function ($query) use ($search) {
+                            $query->where('name', 'like', '%' . $search . '%');
+                        });
                 });
             })
             ->orderBy($field, $sortOrder)

@@ -2,15 +2,23 @@
 
 namespace Database\Seeders\Demo;
 
+use App\Models\FarmerGroup;
 use App\Models\FarmerProfile;
 use App\Models\Organization;
 use Illuminate\Database\Seeder;
 
 class DemoOrganizationProfileSeeder extends Seeder
 {
+    /**
+     * Satu kelompok demo berisi 5 petani dan dipimpin petani pertama di rombongan.
+     */
+    private const GROUP_SIZE = 5;
+
     public function run(): void
     {
         $farmers = DemoUserSeeder::usersByRole('farmer');
+
+        // 1. Profil petani
         foreach ($farmers as $i => $user) {
             $n = $i + 1;
             FarmerProfile::updateOrCreate(
@@ -26,8 +34,56 @@ class DemoOrganizationProfileSeeder extends Seeder
             );
         }
 
+        // 2. Kelompok petani + ketua, lalu tautkan seluruh petani demo
+        $groupConfigs = [
+            ['name' => 'Kelompok Tani Gayo Lestari', 'village' => 'Desa Kopi Demo 1', 'district' => 'Kabupaten Gayo, Aceh'],
+            ['name' => 'Kelompok Tani Pegunungan Aceh', 'village' => 'Desa Kopi Demo 6', 'district' => 'Kabupaten Gayo, Aceh'],
+            ['name' => 'Kelompok Tani Dataran Tinggi Gayo', 'village' => 'Desa Kopi Demo 11', 'district' => 'Kabupaten Gayo, Aceh'],
+        ];
+
+        foreach ($groupConfigs as $groupIndex => $config) {
+            $leader = $farmers[$groupIndex * self::GROUP_SIZE] ?? null;
+
+            if (! $leader) {
+                continue;
+            }
+
+            // Hindari bentrok unique leader_user_id bila seeder dijalankan ulang.
+            FarmerGroup::where('leader_user_id', $leader->id)
+                ->where('name', '!=', $config['name'])
+                ->update(['leader_user_id' => null]);
+
+            $group = FarmerGroup::updateOrCreate(
+                ['name' => $config['name']],
+                [
+                    'leader_user_id' => $leader->id,
+                    'village' => $config['village'],
+                    'district' => $config['district'],
+                    'address' => $config['village'] . ', ' . $config['district'],
+                    'phone' => '0813000' . str_pad((string) ($groupIndex + 1), 4, '0', STR_PAD_LEFT),
+                    'founded_at' => now()->subYears(3 + $groupIndex)->toDateString(),
+                    'status' => 'active',
+                ]
+            );
+
+            $members = $farmers->slice($groupIndex * self::GROUP_SIZE, self::GROUP_SIZE);
+
+            foreach ($members as $member) {
+                FarmerProfile::where('user_id', $member->id)->update([
+                    'farmer_group_id' => $group->id,
+                    'joined_at' => $member->created_at?->toDateString() ?? now()->toDateString(),
+                ]);
+            }
+        }
+
+        // Bersihkan kelompok penampung yang dibuat migration bila sudah kosong.
+        FarmerGroup::where('notes', 'like', 'Dibuat otomatis%')
+            ->whereDoesntHave('profiles')
+            ->forceDelete();
+
+        // 3. Organisasi dagang (kelompok/koperasi/eksportir)
         $orgConfigs = [
-            ['role' => 'pengepul', 'type' => 'pengepul', 'prefix' => 'Pengepul'],
+            ['role' => 'kelompok', 'type' => 'kelompok', 'prefix' => 'Kelompok'],
             ['role' => 'cooperative', 'type' => 'cooperative', 'prefix' => 'Koperasi'],
             ['role' => 'exporter', 'type' => 'exporter', 'prefix' => 'Eksportir'],
         ];

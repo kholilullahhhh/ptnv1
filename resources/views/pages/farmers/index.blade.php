@@ -25,7 +25,16 @@
                      value="{{ request('search') }}" aria-label="Cari petani">
                </div>
                <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
-               @if (request('search'))
+               <select name="farmer_group_id" class="form-select" style="max-width: 240px;"
+                  aria-label="Filter kelompok">
+                  <option value="">Semua kelompok</option>
+                  @foreach (($groups ?? collect()) as $group)
+                     <option value="{{ $group->id }}" {{ (int) request('farmer_group_id') === (int) $group->id ? 'selected' : '' }}>
+                        {{ $group->name }}
+                     </option>
+                  @endforeach
+               </select>
+               @if (request('search') || request('farmer_group_id'))
                   <a href="{{ route('farmers.index') }}" class="btn btn-outline-secondary"><i class="ri-refresh-line me-1"></i> Reset</a>
                @endif
             </form>
@@ -35,6 +44,7 @@
                   <tr>
                      <th style="width: 50px">#</th>
                      <th>Petani</th>
+                     <th>Kelompok</th>
                      <th>NIK</th>
                      <th>Telepon</th>
                      <th>Kelengkapan</th>
@@ -48,6 +58,20 @@
                         <td>
                            <span class="fw-bold">{{ $farmer->user->name ?? '-' }}</span>
                            <br><small class="text-muted">{{ $farmer->user->email ?? '-' }}</small>
+                        </td>
+                        <td>
+                           @if ($farmer->group)
+                              <span class="fw-medium">{{ $farmer->group->name }}</span>
+                              @if ((int) $farmer->group->leader_user_id === (int) $farmer->user_id)
+                                 <span class="badge bg-label-primary ms-1">Ketua</span>
+                              @endif
+                              @if ($farmer->group->status !== 'active')
+                                 <span class="badge bg-label-secondary ms-1">Nonaktif</span>
+                              @endif
+                              <br><small class="text-muted">Ketua: {{ $farmer->group->leader->name ?? '-' }}</small>
+                           @else
+                              <span class="badge bg-label-danger">Tanpa kelompok</span>
+                           @endif
                         </td>
                         <td><code>{{ $farmer->nik }}</code></td>
                         <td>{{ $farmer->phone ?? '-' }}</td>
@@ -73,7 +97,7 @@
                      </tr>
                   @empty
                      <tr>
-                        <td colspan="6" class="text-center py-5">
+                        <td colspan="7" class="text-center py-5">
                            <div class="text-muted">
                               <i class="ri-plant-line ri-3x mb-2"></i>
                               <p>Belum ada profil petani terdaftar.</p>

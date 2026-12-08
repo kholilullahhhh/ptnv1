@@ -7,7 +7,7 @@
    <div class="container-xxl flex-grow-1 container-p-y">
       <div class="d-flex justify-content-between align-items-center mb-4">
          <h4 class="fw-bold mb-0"><span class="text-muted fw-light">Lahan & Produksi /</span> Stok Lot</h4>
-         @if (in_array($role, ['super-admin','admin','pengepul','cooperative']))
+         @if (in_array($role, ['super-admin','admin','kelompok','cooperative']))
             <a href="{{ route('lots.create') }}" class="btn btn-primary"><i class="ri-add-line me-1"></i> Tambah Lot</a>
          @endif
       </div>
@@ -45,7 +45,7 @@
                         <td class="text-center">
                            <div class="d-flex justify-content-center gap-1">
                               <a href="{{ route('lots.show', $lot->id) }}" class="btn btn-sm btn-outline-info"><i class="ri-eye-line"></i></a>
-                              @if (in_array($role, ['super-admin','admin','pengepul','cooperative']) && (in_array($role,['super-admin','admin']) || $lot->owner_id === auth()->id()))
+                              @if (in_array($role, ['super-admin','admin','kelompok','cooperative']) && (in_array($role,['super-admin','admin']) || $lot->owner_id === auth()->id()))
                                  <a href="{{ route('lots.edit', $lot->id) }}" class="btn btn-sm btn-outline-primary"><i class="ri-pencil-line"></i></a>
                                  <button type="button" class="btn btn-sm btn-outline-danger delete-record" data-id="{{ $lot->id }}" data-name="{{ $lot->code }}"><i class="ri-delete-bin-line"></i></button>
                               @endif

@@ -9,7 +9,7 @@
 @endphp
 
 @section('title', 'COFTRACE — From Origin to Global Trade')
-@section('meta_description', 'COFTRACE adalah platform B2B perdagangan kopi terintegrasi yang menghubungkan petani, collector, pengepul, koperasi, dan eksportir melalui harga acuan global, verifikasi asal, standar kualitas, dan keterlacakan komoditas kopi.')
+@section('meta_description', 'COFTRACE adalah platform B2B perdagangan kopi terintegrasi yang menghubungkan petani, collector, kelompok, koperasi, dan eksportir melalui harga acuan global, verifikasi asal, standar kualitas, dan keterlacakan komoditas kopi.')
 @section('og_title', 'COFTRACE — From Origin to Global Trade')
 @section('og_description', 'Platform B2B perdagangan kopi terintegrasi untuk transparansi harga, verifikasi asal, kualitas, dan keterlacakan dari origin hingga global trade.')
 @section('og_image', asset('images/landing/hero-coffee-plantation.jpg'))
@@ -23,7 +23,7 @@
     <div class="lp-hero-content">
       <span class="lp-eyebrow">Premium Coffee Trading Platform</span>
       <h1 class="lp-hero-title">From Origin to <em>Global Trade</em>.</h1>
-      <p class="lp-hero-desc">COFTRACE menghubungkan petani, collector, pengepul, koperasi, dan eksportir dalam satu ekosistem B2B yang menghadirkan transparansi harga acuan, verifikasi asal, standar kualitas, dan keterlacakan komoditas kopi.</p>
+      <p class="lp-hero-desc">COFTRACE menghubungkan petani, collector, kelompok, koperasi, dan eksportir dalam satu ekosistem B2B yang menghadirkan transparansi harga acuan, verifikasi asal, standar kualitas, dan keterlacakan komoditas kopi.</p>
       <div class="lp-hero-actions">
         @if($isAuth)
           <a href="{{ $dashboardUrl }}" class="lp-btn lp-btn-light">Masuk ke Dashboard <i class="ri-arrow-right-line"></i></a>
@@ -131,6 +131,18 @@
   </div>
 </section>
 
+{{-- LIVE PRICE CHART --}}
+<section class="lp-section lp-section-chart" id="lpHomeChart" aria-labelledby="lpHomeChartTitle">
+  <div class="container">
+    <div class="lp-section-head center">
+      <span class="lp-eyebrow">Pergerakan Harga</span>
+      <h2 class="lp-title" id="lpHomeChartTitle">Pantau pergerakan harga acuan.</h2>
+      <p class="lp-lead">Pilih rentang harian, 5 hari, bulanan, triwulan, 6 bulan, tahunan, atau seluruh riwayat. Grafik memuat ulang data terbaru secara otomatis.</p>
+    </div>
+    <x-public.price-chart id="lpHomePriceChart" default-range="1m" />
+  </div>
+</section>
+
 {{-- ECOSYSTEM TEASER --}}
 <section class="lp-section" aria-labelledby="lpHomeEcosystemTitle">
   <div class="container">
@@ -144,7 +156,7 @@
         $previewRoles = [
           ['icon'=>'ri-plant-line','title'=>'Farmer','desc'=>'Pemasok awal komoditas dan pemilik data lahan/perkebunan.'],
           ['icon'=>'ri-user-search-line','title'=>'Collector','desc'=>'Petugas verifikasi lapangan yang memeriksa data dan kondisi lahan.'],
-          ['icon'=>'ri-truck-line','title'=>'Pengepul','desc'=>'Pelaku pengumpulan dan perdagangan kopi dari petani.'],
+          ['icon'=>'ri-truck-line','title'=>'Kelompok','desc'=>'Pelaku pengumpulan dan perdagangan kopi dari petani.'],
           ['icon'=>'ri-community-line','title'=>'Cooperative','desc'=>'Mengelola konsolidasi pasokan, standardisasi kualitas, stok, dan perdagangan.'],
           ['icon'=>'ri-ship-2-line','title'=>'Exporter','desc'=>'Pembeli B2B yang mengajukan kebutuhan, RFQ, kontrak, dan proses ekspor.'],
           ['icon'=>'ri-shield-user-line','title'=>'Admin','desc'=>'Mengelola konfigurasi, pengguna, monitoring operasional, dan tata kelola sistem.'],
@@ -160,7 +172,7 @@
       </div>
       @endforeach
     </div>
-    <div class="lp-note mt-4"><strong>Catatan penting:</strong> Collector berperan sebagai petugas verifikasi lapangan, bukan pelaku transaksi perdagangan. Pengepul adalah pihak berbeda dengan collector.</div>
+    <div class="lp-note mt-4"><strong>Catatan penting:</strong> Collector berperan sebagai petugas verifikasi lapangan, bukan pelaku transaksi perdagangan. Kelompok adalah pihak berbeda dengan collector.</div>
   </div>
 </section>
 
@@ -182,7 +194,7 @@
               ['02','Verifikasi lahan','Collector melakukan pemeriksaan lapangan dan validasi data lahan.'],
               ['03','Panen & pembentukan lot','Hasil panen dicatat dan dibentuk menjadi lot/batch kopi.'],
               ['04','Inspeksi kualitas','Kualitas dan grade dicatat berdasarkan pemeriksaan yang tersedia.'],
-              ['05','Penawaran & transaksi','Pengepul/koperasi melakukan penawaran, negosiasi, dan transaksi.'],
+              ['05','Penawaran & transaksi','Kelompok/koperasi melakukan penawaran, negosiasi, dan transaksi.'],
               ['06','Kontrak, pembayaran, pengiriman','Kontrak disepakati, pembayaran dipantau, dan pengiriman/ekspor dikelola.'],
             ];
           @endphp
@@ -233,7 +245,7 @@
         $previewBenefits = [
           ['Farmer','ri-plant-line',['Informasi harga acuan lebih transparan.','Data perkebunan dan lahan terdokumentasi.','Riwayat panen dan penjualan tercatat.']],
           ['Collector','ri-user-search-line',['Tugas verifikasi lahan lebih terstruktur.','Dokumentasi survei dan riwayat pemeriksaan.','Batas peran jelas: verifikasi, bukan transaksi.']],
-          ['Pengepul','ri-truck-line',['Pengelolaan pemasok dan pembelian.','Manajemen stok dan penjualan.','Data transaksi lebih rapi.']],
+          ['Kelompok','ri-truck-line',['Pengelolaan pemasok dan pembelian.','Manajemen stok dan penjualan.','Data transaksi lebih rapi.']],
           ['Cooperative','ri-community-line',['Konsolidasi pasokan dan stok.','Standardisasi kualitas dan grade.','Pengelolaan penawaran ke pembeli.']],
           ['Exporter','ri-ship-2-line',['Informasi pasokan dan kualitas lebih jelas.','Pengelolaan RFQ dan kontrak.','Monitoring pengiriman dan pembayaran.']],
           ['Admin','ri-shield-user-line',['Monitoring operasional sistem.','Pengelolaan pengguna dan peran.','Audit log dan laporan aktivitas.']],

@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('organizations', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->enum('type', ['pengepul', 'cooperative', 'exporter']);
+            $table->enum('type', ['kelompok', 'cooperative', 'exporter']);
             $table->string('name');
             $table->string('legal_name')->nullable();
             $table->string('email')->nullable();

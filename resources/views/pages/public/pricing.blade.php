@@ -13,6 +13,14 @@
     'registerUrl' => $registerUrl,
     'registrationEnabled' => $registrationEnabled,
   ];
+
+  $usdIdrRate = isset($exchangeRate['rate']) ? (float) $exchangeRate['rate'] : null;
+  $usdIdrDate = !empty($exchangeRate['rateDate'])
+    ? \Illuminate\Support\Carbon::parse($exchangeRate['rateDate'])->translatedFormat('d M Y')
+    : '—';
+  $usdIdrStatus = ($exchangeRate['isSimulated'] ?? false)
+    ? 'Simulasi'
+    : (($exchangeRate['isLive'] ?? false) ? 'Live' : 'Tersimpan');
 @endphp
 
 @section('title', 'Harga Acuan Global Kopi — COFTRACE')
@@ -78,12 +86,20 @@
                         </div>
                         <div class="table-responsive">
                             <table class="table lp-table">
-                                <thead><tr><th>Komoditas</th><th>Harga</th><th>Mata Uang</th><th>Unit</th><th>Tanggal</th><th>Sumber</th></tr></thead>
+                                <thead><tr><th>Komoditas</th><th>Harga (USD)</th><th>Setara Rupiah</th><th>Mata Uang</th><th>Unit</th><th>Tanggal</th><th>Sumber</th></tr></thead>
                                 <tbody>
                                     @foreach($latestPrices as $price)
                                         <tr>
                                             <td><div class="fw-semibold">{{ $price->commodity?->name ?? '-' }}</div><small class="text-muted">{{ $price->variety?->name ?? 'Semua varietas' }}</small></td>
                                             <td class="lp-price">{{ number_format((float) $price->price, 2) }}</td>
+                                            <td class="lp-price-idr" data-usd-to-idr data-usd="{{ (float) $price->price }}" data-currency="{{ $price->currency }}" data-unit="{{ $price->unit }}">
+                                                @if($usdIdrRate && strtoupper((string) $price->currency) === 'USD')
+                                                    <span data-idr-value>Rp {{ number_format((float) $price->price * $usdIdrRate, 0, ',', '.') }}</span>
+                                                    <small class="d-block">per {{ $price->unit }}</small>
+                                                @else
+                                                    <span class="text-muted">—</span>
+                                                @endif
+                                            </td>
                                             <td>{{ $price->currency }}</td>
                                             <td>{{ $price->unit }}</td>
                                             <td>{{ $price->effective_date?->format('d M Y') }}</td>
@@ -93,6 +109,9 @@
                                 </tbody>
                             </table>
                         </div>
+                        @if($usdIdrRate)
+                            <p class="lp-table-note">Setara Rupiah memakai kurs USD/IDR <span data-rate-value>Rp {{ number_format($usdIdrRate, 0, ',', '.') }}</span> (<span data-rate-status>{{ $usdIdrStatus }}</span> · <span data-rate-date>{{ $usdIdrDate }}</span>) dan diperbarui otomatis. Nilai bersifat indikatif, bukan harga transaksi.</p>
+                        @endif
                     </div>
                 @else
                     <div class="lp-empty lp-empty-state">
@@ -122,13 +141,15 @@
                 @endif
 
                 @if($exchangeRate)
-                    <div class="lp-card">
-                        <h3 class="lp-card-title"><i class="ri-exchange-dollar-line me-1"></i> Kurs Terbaru</h3>
+                    <div class="lp-card" data-live-rate data-rate-endpoint="{{ route('public.pricing.rate') }}" data-rate-poll="60000">
+                        <h3 class="lp-card-title"><i class="ri-exchange-dollar-line me-1"></i> Kurs USD → IDR</h3>
                         <div class="lp-meta-list">
-                            <div class="lp-meta"><span>Kurs</span><span>{{ $exchangeRate->rate }}</span></div>
-                            <div class="lp-meta"><span>Sumber</span><span>{{ $exchangeRate->source }}</span></div>
-                            <div class="lp-meta"><span>Tanggal</span><span>{{ $exchangeRate->rate_date?->format('d M Y') }}</span></div>
+                            <div class="lp-meta"><span>1 USD</span><span data-rate-value>Rp {{ number_format((float) ($exchangeRate['rate'] ?? 0), 0, ',', '.') }}</span></div>
+                            <div class="lp-meta"><span>Sumber</span><span data-rate-source>{{ $exchangeRate['source'] ?? 'Tidak tercatat' }}</span></div>
+                            <div class="lp-meta"><span>Diperbarui</span><span data-rate-date>{{ $usdIdrDate }}</span></div>
+                            <div class="lp-meta"><span>Status</span><span class="lp-rate-status {{ ($exchangeRate['isSimulated'] ?? false) ? 'is-simulated' : 'is-live' }}" data-rate-status>{{ $usdIdrStatus }}</span></div>
                         </div>
+                        <p class="lp-card-note">Nilai rupiah pada halaman ini dihitung dari kurs ini dan diperbarui otomatis. Kurs adalah indikasi pasar, bukan jaminan harga transaksi.</p>
                     </div>
                 @endif
             </div>
@@ -136,7 +157,7 @@
     </div>
 </section>
 
-<section class="lp-section">
+<section class="lp-section lp-section-chart">
     <div class="container">
         <div class="lp-section-head center">
             <span class="lp-eyebrow">Riwayat Harga</span>
@@ -145,37 +166,7 @@
         </div>
 
         @if($history->isNotEmpty())
-            <div class="row g-4">
-                @foreach($history as $entry)
-                    <div class="col-md-6 col-xl-4">
-                        <div class="lp-card lp-spark-card">
-                            <div class="lp-spark-head">
-                                <h3 class="lp-card-title">{{ $entry['commodity'] }}</h3>
-                                <span class="lp-badge">{{ $entry['currency'] }} / {{ $entry['unit'] }}</span>
-                            </div>
-                            @if($entry['sparkline'])
-                                <svg class="lp-spark" viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label="Grafik harga acuan {{ $entry['commodity'] }}">
-                                    <polygon points="{{ $entry['sparkline']['area'] }}" class="lp-spark-area"></polygon>
-                                    <polyline points="{{ $entry['sparkline']['line'] }}" class="lp-spark-line"></polyline>
-                                </svg>
-                            @else
-                                <div class="lp-spark-empty">Data historis terlalu pendek untuk grafik.</div>
-                            @endif
-                            <div class="lp-spark-foot">
-                                @if($entry['sparkline'])
-                                    <span>Lama: {{ number_format($entry['sparkline']['min'], 2, ',', '.') }}</span>
-                                    <span>Baru: {{ number_format($entry['sparkline']['max'], 2, ',', '.') }}</span>
-                                @else
-                                    <span>Titik data terlalu sedikit untuk grafik.</span>
-                                @endif
-                                @if($entry['change'] !== null)
-                                    <span class="{{ $entry['change'] >= 0 ? 'text-success' : 'text-danger' }}">{{ $entry['change'] >= 0 ? '+' : '' }}{{ number_format($entry['change'], 2, ',', '.') }}</span>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+            <x-public.price-chart id="lpPricingPriceChart" default-range="1m" />
         @else
             <div class="lp-empty lp-empty-state">
                 <i class="ri-database-2-line"></i>

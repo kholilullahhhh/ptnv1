@@ -6,7 +6,7 @@
 
 @extends('layouts/layoutMaster')
 
-@section('title', 'Register Basic - Pages')
+@section('title', 'Daftar Akun - ' . get_setting('app_name', config('variables.templateName')))
 
 @section('vendor-style')
    @vite(['resources/assets/vendor/libs/@form-validation/form-validation.scss'])
@@ -22,6 +22,37 @@
 
 @section('page-script')
    @vite(['resources/assets/js/pages-auth.js'])
+   <script>
+      document.addEventListener('DOMContentLoaded', function() {
+         const roleSelect = document.getElementById('role');
+         const panels = document.querySelectorAll('[data-group-panel]');
+
+         if (!roleSelect) {
+            return;
+         }
+
+         const toggleGroups = function() {
+            const activeValue = roleSelect.value;
+            const isFarmerType = activeValue === 'ketua_petani' || activeValue === 'petani';
+
+            document.querySelectorAll('[data-group-heading]').forEach(function(element) {
+               element.classList.toggle('d-none', !isFarmerType);
+            });
+
+            panels.forEach(function(panel) {
+               const isActive = panel.dataset.groupPanel === activeValue;
+               panel.classList.toggle('d-none', !isActive);
+
+               panel.querySelectorAll('[data-required="1"]').forEach(function(field) {
+                  field.required = isActive;
+               });
+            });
+         };
+
+         roleSelect.addEventListener('change', toggleGroups);
+         toggleGroups();
+      });
+   </script>
 @endsection
 
 @section('content')
@@ -47,11 +78,25 @@
                </div>
                <!-- /Logo -->
                <div class="card-body mt-1">
-                  <h4 class="mb-1">Adventure starts here 🚀</h4>
-                  <p class="mb-5">Daftar sekarang untuk melihat demo fitur secara langsung!</p>
+                  <h4 class="mb-1">Buat akun COFTRACE</h4>
+                  <p class="mb-5">Daftar sebagai ketua petani, petani, atau pembeli untuk mulai menggunakan platform.</p>
 
                   <form id="formAuthentication" class="mb-5" action="{{ route('register') }}" method="POST">
                      @csrf
+                     <div class="mb-5">
+                        <label for="role" class="form-label">Daftar Sebagai <span class="text-danger">*</span></label>
+                        <select class="form-select @error('role') is-invalid @enderror" id="role" name="role" required>
+                           <option value="" disabled {{ old('role') ? '' : 'selected' }}>Pilih tipe akun</option>
+                           <option value="ketua_petani" {{ old('role') === 'ketua_petani' ? 'selected' : '' }}>Ketua Petani</option>
+                           <option value="petani" {{ old('role') === 'petani' ? 'selected' : '' }}>Petani</option>
+                           <option value="pembeli" {{ old('role') === 'pembeli' ? 'selected' : '' }}>Pembeli (Member)</option>
+                        </select>
+                        <div class="form-text">Ketua Petani dan Petani menggunakan akses petani yang sama.</div>
+                        @error('role')
+                           <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                     </div>
+
                      <div class="form-floating form-floating-outline mb-5">
                         <input type="text" class="form-control" id="name" name="name"
                            value="{{ old('name') }}" placeholder="Masukkan nama lengkap" autofocus>
@@ -95,9 +140,81 @@
                         </div>
                      </div>
 
+                     <hr class="my-5" data-group-heading>
+                     <h6 class="mb-3 text-muted" data-group-heading>Informasi Kelompok</h6>
+
+                     {{-- Ketua Petani: membuat kelompok baru --}}
+                     <div class="d-none" data-group-panel="ketua_petani">
+                        <div class="alert alert-info d-flex align-items-start py-2" role="alert">
+                           <i class="ri-information-line me-2 ri-20px"></i>
+                           <div class="small">Anda akan membuat kelompok petani baru dan tercatat sebagai ketua kelompok.
+                           </div>
+                        </div>
+                        <div class="form-floating form-floating-outline mb-5">
+                           <input type="text" class="form-control @error('group_name') is-invalid @enderror"
+                              id="group_name" name="group_name" value="{{ old('group_name') }}" data-required="1"
+                              placeholder="Contoh: Kelompok Tani Gayo Lestari">
+                           <label for="group_name">Nama Kelompok <span class="text-danger">*</span></label>
+                           @error('group_name')
+                              <div class="invalid-feedback">{{ $message }}</div>
+                           @enderror
+                        </div>
+                        <div class="form-floating form-floating-outline mb-3">
+                           <input type="text" class="form-control @error('group_address') is-invalid @enderror"
+                              id="group_address" name="group_address" value="{{ old('group_address') }}"
+                              placeholder="Desa, kecamatan, kabupaten">
+                           <label for="group_address">Alamat Kelompok</label>
+                           @error('group_address')
+                              <div class="invalid-feedback">{{ $message }}</div>
+                           @enderror
+                        </div>
+                        <div class="form-floating form-floating-outline mb-5">
+                           <input type="text" class="form-control @error('group_phone') is-invalid @enderror"
+                              id="group_phone" name="group_phone" value="{{ old('group_phone') }}"
+                              placeholder="08xxxxxxxxxx">
+                           <label for="group_phone">Telepon Kelompok</label>
+                           @error('group_phone')
+                              <div class="invalid-feedback">{{ $message }}</div>
+                           @enderror
+                        </div>
+                     </div>
+
+                     {{-- Petani: memilih kelompok yang sudah ada --}}
+                     <div class="d-none" data-group-panel="petani">
+                        @if (($groups ?? collect())->isEmpty())
+                           <div class="alert alert-warning d-flex align-items-start py-2" role="alert">
+                              <i class="ri-alert-line me-2 ri-20px"></i>
+                              <div class="small">
+                                 Belum ada kelompok petani terdaftar. Daftar sebagai <strong>Ketua Petani</strong> untuk
+                                 membuat kelompok baru, atau hubungi admin.
+                              </div>
+                           </div>
+                        @else
+                           <div class="mb-5">
+                              <label for="farmer_group_id" class="form-label">Kelompok Petani
+                                 <span class="text-danger">*</span></label>
+                              <select class="form-select @error('farmer_group_id') is-invalid @enderror"
+                                 id="farmer_group_id" name="farmer_group_id" data-required="1">
+                                 <option value="">Pilih kelompok Anda</option>
+                                 @foreach ($groups as $group)
+                                    <option value="{{ $group->id }}"
+                                       {{ old('farmer_group_id') == $group->id ? 'selected' : '' }}>
+                                       {{ $group->name }}{{ $group->locationLabel() !== '-' ? ' — ' . $group->locationLabel() : '' }}
+                                       ({{ $group->profiles_count }} anggota)
+                                    </option>
+                                 @endforeach
+                              </select>
+                              <div class="form-text">Pilih kelompok yang dipimpin seorang Ketua Petani.</div>
+                              @error('farmer_group_id')
+                                 <div class="invalid-feedback">{{ $message }}</div>
+                              @enderror
+                           </div>
+                        @endif
+                     </div>
+
                      <div class="mb-5">
                         <div class="form-check mt-2">
-                           <input class="form-check-input" type="checkbox" id="terms-conditions" name="terms">
+                           <input class="form-check-input" type="checkbox" id="terms-conditions" name="terms" {{ old('terms') ? 'checked' : '' }}>
                            <label class="form-check-label" for="terms-conditions">
                               Saya setuju dengan
                               <a href="javascript:void(0);">kebijakan privasi & ketentuan</a>
@@ -108,7 +225,7 @@
                         @enderror
                      </div>
                      <button class="btn btn-primary d-grid w-100">
-                        Daftar Sebagai Pengunjung
+                        Daftar
                      </button>
                   </form>
 
@@ -118,28 +235,6 @@
                         <span>Masuk Sekarang</span>
                      </a>
                   </p>
-
-                  <div class="divider my-5">
-                     <div class="divider-text">atau daftar via</div>
-                  </div>
-
-                  <div class="d-flex justify-content-center gap-2">
-                     <a href="javascript:;" class="btn btn-icon rounded-circle btn-text-facebook">
-                        <i class="tf-icons ri-facebook-fill"></i>
-                     </a>
-
-                     <a href="javascript:;" class="btn btn-icon rounded-circle btn-text-twitter">
-                        <i class="tf-icons ri-twitter-fill"></i>
-                     </a>
-
-                     <a href="javascript:;" class="btn btn-icon rounded-circle btn-text-github">
-                        <i class="tf-icons ri-github-fill"></i>
-                     </a>
-
-                     <a href="javascript:;" class="btn btn-icon rounded-circle btn-text-google-plus">
-                        <i class="tf-icons ri-google-fill"></i>
-                     </a>
-                  </div>
                </div>
             </div>
             <!-- Register Card -->

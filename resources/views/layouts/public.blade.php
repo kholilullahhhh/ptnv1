@@ -13,7 +13,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
   <title>@yield('title', 'COFTRACE — Sistem Perdagangan Kopi Berbasis Harga Acuan Global')</title>
-  <meta name="description" content="@yield('meta_description', 'Platform B2B perdagangan kopi terintegrasi yang menghubungkan petani, collector, pengepul, koperasi, dan eksportir melalui harga acuan global, verifikasi lahan, dan keterlacakan komoditas.')" />
+  <meta name="description" content="@yield('meta_description', 'Platform B2B perdagangan kopi terintegrasi yang menghubungkan petani, collector, kelompok, koperasi, dan eksportir melalui harga acuan global, verifikasi lahan, dan keterlacakan komoditas.')" />
   <meta name="keywords" content="perdagangan kopi, harga acuan global, traceability kopi, verifikasi lahan, eksportir kopi, supply chain kopi" />
   <meta property="og:title" content="@yield('og_title', 'COFTRACE — From Origin to Global Trade')" />
   <meta property="og:description" content="@yield('og_description', 'Platform B2B perdagangan kopi terintegrasi untuk transparansi harga, verifikasi asal, kualitas, dan keterlacakan komoditas.')" />
@@ -39,6 +39,9 @@
 </head>
 <body class="public-landing @yield('body_class')">
   <a class="lp-skip-link" href="#main-content">Lewati ke konten utama</a>
+  <div class="lp-scroll-progress" data-scroll-progress aria-hidden="true">
+    <span class="lp-scroll-progress-bar"></span>
+  </div>
   @include('components.public.navbar')
   <main id="main-content">
     @yield('content')

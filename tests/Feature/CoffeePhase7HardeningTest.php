@@ -71,7 +71,7 @@ test('user without menu grant gets 403 on protected module', function () {
 test('farmer cannot see other farmers offer detail', function () {
     $farmerA = p7User('farmer');
     $farmerB = p7User('farmer');
-    $buyer = p7User('pengepul');
+    $buyer = p7User('kelompok');
     grantP7('farmer', 'offers.index', [false, true, true, false]);
     $lot = p7Lot($farmerA, 20);
     $offer = Offer::create([

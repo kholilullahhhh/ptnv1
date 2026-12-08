@@ -41,27 +41,29 @@ class CoffeePhase5MenuSeeder extends Seeder
 
         foreach (['super-admin','admin'] as $r) { $grant($r,'trading',$full); foreach (['offers.index','transactions.index','stock.index','contracts.index','payments.index'] as $m) $grant($r,$m,$full); }
 
-        foreach (['farmer','pengepul','cooperative','exporter'] as $r) $grant($r,'trading',$read);
+        foreach (['farmer','kelompok','cooperative','exporter','buyer'] as $r) $grant($r,'trading',$read);
 
         // offers.index
         $grant('farmer','offers.index',$ru); // own + accept/reject handled in service; read/update grant
-        $grant('pengepul','offers.index',$full);
+        $grant('kelompok','offers.index',$full);
         $grant('cooperative','offers.index',$full);
         $grant('exporter','offers.index',$read);
+        $grant('buyer','offers.index',$ru); // pembeli menerima & merespons penawaran
 
         // transactions.index
-        foreach (['farmer','pengepul','cooperative','exporter'] as $r) $grant($r,'transactions.index',$read);
+        foreach (['farmer','kelompok','cooperative','exporter','buyer'] as $r) $grant($r,'transactions.index',$read);
 
         // stock.index
-        $grant('pengepul','stock.index',$read);
+        $grant('kelompok','stock.index',$read);
         $grant('cooperative','stock.index',$read);
 
         // contracts.index
-        $grant('pengepul','contracts.index',$read);
+        $grant('kelompok','contracts.index',$read);
         $grant('cooperative','contracts.index',$ru);
         $grant('exporter','contracts.index',$full);
+        $grant('buyer','contracts.index',$read);
 
         // payments.index
-        foreach (['farmer','pengepul','cooperative','exporter'] as $r) $grant($r,'payments.index',$cru); // create own, read own, confirm handled as update
+        foreach (['farmer','kelompok','cooperative','exporter','buyer'] as $r) $grant($r,'payments.index',$cru); // create own, read own, confirm handled as update
     }
 }
