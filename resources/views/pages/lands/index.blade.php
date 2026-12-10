@@ -11,10 +11,23 @@
          </h4>
          @if (in_array($role, ['super-admin', 'admin', 'farmer']))
             <a href="{{ route('lands.create') }}" class="btn btn-primary">
-               <i class="ri-add-line me-1"></i> Tambah Lahan
+               <i class="ri-add-line me-1"></i> {{ $role === 'farmer' ? 'Tambah Lahan Saya' : 'Tambah Lahan' }}
             </a>
          @endif
       </div>
+
+      @if ($role === 'farmer')
+         <div class="alert alert-success d-flex gap-2 align-items-start">
+            <i class="ri-information-line ri-lg"></i>
+            <div>
+               <strong>Cukup isi nama lahan, perkiraan luas, dan titik lokasi.</strong>
+               <div class="small mb-0">
+                  Collector akan melengkapi varietas, batas lahan, dan data lainnya sekaligus memverifikasi.
+                  Setelah dikirim, lahan berstatus <em>Menunggu Verifikasi</em>.
+               </div>
+            </div>
+         </div>
+      @endif
 
       <div class="card mb-4">
          <div class="card-header border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -113,6 +126,15 @@
                               $cls = $statusClasses[$land->status] ?? 'bg-label-secondary';
                            @endphp
                            <span class="badge {{ $cls }}">{{ $land->status_label }}</span>
+                           @if (in_array($role, ['super-admin', 'admin', 'collector'], true) && in_array($land->status, ['submitted', 'revision'], true))
+                              <div class="mt-1">
+                                 @if ($land->is_data_complete)
+                                    <span class="badge bg-label-success">Data lengkap</span>
+                                 @else
+                                    <span class="badge bg-label-warning">Perlu dilengkapi</span>
+                                 @endif
+                              </div>
+                           @endif
                         </td>
                         <td class="text-center">
                            <div class="d-flex justify-content-center gap-1 flex-wrap">
@@ -120,7 +142,15 @@
                                  title="Detail & Peta">
                                  <i class="ri-eye-line"></i>
                               </a>
-                              @if (in_array($role, ['super-admin', 'admin']) || ($role === 'farmer' && $land->farmer_id === auth()->id()))
+                              @if ($role === 'collector' && $land->status === 'submitted')
+                                 <a href="{{ route('lands.survey', $land->id) }}" class="btn btn-sm btn-outline-success"
+                                    title="Lengkapi & Verifikasi">
+                                    <i class="ri-shield-check-line"></i>
+                                 </a>
+                              @endif
+                              @if (
+                                  in_array($role, ['super-admin', 'admin']) ||
+                                      ($role === 'farmer' && $land->farmer_id === auth()->id() && !$land->hasActiveAssignment()))
                                  @if (in_array($land->status, ['draft', 'rejected', 'revision']))
                                     <form action="{{ route('lands.submit', $land->id) }}" method="POST" class="d-inline">
                                        @csrf

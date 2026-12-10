@@ -19,10 +19,12 @@
          </div>
       </div>
 
-      @include('pages.lands._form')
+      @include($simple ? 'pages.lands._form-simple' : 'pages.lands._form')
    </div>
 @endsection
 
 @section('page-script')
-   @vite(['resources/assets/js/land-map.js'])
+   @if (!$simple)
+      @vite(['resources/assets/js/land-map.js'])
+   @endif
 @endsection

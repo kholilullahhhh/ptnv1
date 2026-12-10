@@ -8,14 +8,17 @@
    $latitudeValue = old('latitude', $land->latitude ?? '');
    $longitudeValue = old('longitude', $land->longitude ?? '');
    $hasBoundary = ! empty($boundaryValue);
+   $formAction = $formAction ?? ($isEdit ? route('lands.update', $land->id) : route('lands.store'));
+   $formMethod = $formMethod ?? ($isEdit ? 'PUT' : 'POST');
+   $submitLabel = $submitLabel ?? 'Preview & Simpan';
 @endphp
 
 <script type="application/json" id="land-boundary-data">@json($boundaryValue)</script>
 
-<form id="landForm" action="{{ $isEdit ? route('lands.update', $land->id) : route('lands.store') }}" method="POST"
+<form id="landForm" action="{{ $formAction }}" method="POST"
    enctype="multipart/form-data">
    @csrf
-   @if ($isEdit)
+   @if ($formMethod === 'PUT')
       @method('PUT')
    @endif
 
@@ -292,10 +295,14 @@
       </div>
    </div>
 
+   @if (!empty($survey))
+      @include('pages.lands._verification-fields', ['land' => $land])
+   @endif
+
    <div class="d-flex justify-content-end flex-wrap gap-2 mt-4">
       <a href="{{ route('lands.index') }}" class="btn btn-label-secondary">Batal</a>
       <button type="button" class="btn btn-primary" id="land-preview-button">
-         <i class="ri-eye-line me-1"></i> Preview & Simpan
+         <i class="ri-eye-line me-1"></i> {{ $submitLabel }}
       </button>
    </div>
 
@@ -346,7 +353,7 @@
             <div class="modal-footer">
                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Periksa Lagi</button>
                <button type="submit" class="btn btn-primary">
-                  <i class="ri-save-3-line me-1"></i> Konfirmasi & Simpan
+                  <i class="ri-save-3-line me-1"></i> {{ $submitLabel }}
                </button>
             </div>
          </div>

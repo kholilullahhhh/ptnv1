@@ -21,6 +21,12 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth'])->group(function () {
     // W1 — Lahan & verifikasi
     Route::resource('lands', LandController::class)->middleware('check.permission:lands.index');
+    Route::get('lands/{land}/survey', [LandController::class, 'survey'])
+        ->name('lands.survey')
+        ->middleware('check.permission:lands.index');
+    Route::post('lands/{land}/survey', [LandController::class, 'completeSurvey'])
+        ->name('lands.survey.store')
+        ->middleware('check.permission:lands.index');
     Route::post('lands/{land}/submit', [LandController::class, 'submit'])
         ->name('lands.submit')
         ->middleware('check.permission:lands.index');

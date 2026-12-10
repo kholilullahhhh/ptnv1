@@ -14,7 +14,8 @@
       ];
       $cls = $statusClasses[$land->status] ?? 'bg-label-secondary';
       $canManage =
-          in_array($role, ['super-admin', 'admin'], true) || $land->farmer_id === auth()->id();
+          in_array($role, ['super-admin', 'admin'], true) ||
+          ($land->farmer_id === auth()->id() && !$land->hasActiveAssignment());
    @endphp
    <div class="container-xxl flex-grow-1 container-p-y">
       <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
@@ -31,13 +32,16 @@
                @else
                   <span class="badge bg-label-secondary">Batas belum digambar</span>
                @endif
+               @if ($land->completed_at)
+                  <span class="badge bg-label-info"><i class="ri-user-star-line me-1"></i>Data dilengkapi
+                     collector</span>
+               @endif
             </div>
          </div>
          <div class="d-flex gap-2 flex-wrap">
-            @if ($isAssignedCollector)
-               <a href="{{ route('verifications.create', ['land_id' => $land->id]) }}"
-                  class="btn btn-primary">
-                  <i class="ri-shield-check-line me-1"></i>Mulai Survei
+            @if ($role === 'collector' && $land->status === 'submitted')
+               <a href="{{ route('lands.survey', $land->id) }}" class="btn btn-primary">
+                  <i class="ri-user-star-line me-1"></i>Lengkapi & Verifikasi
                </a>
             @endif
             @if ($canManage && $land->status !== 'verified')
@@ -179,6 +183,13 @@
                      <dd class="col-sm-7">{{ $land->created_at?->format('d M Y H:i') ?? '-' }}</dd>
                      <dt class="col-sm-5">Diajukan</dt>
                      <dd class="col-sm-7">{{ $land->submitted_at?->format('d M Y H:i') ?? '-' }}</dd>
+                     @if ($land->completed_at)
+                        <dt class="col-sm-5">Dilengkapi</dt>
+                        <dd class="col-sm-7">
+                           {{ $land->completed_at->format('d M Y H:i') }}
+                           <div class="small text-muted">oleh {{ $land->completedBy->name ?? 'collector' }}</div>
+                        </dd>
+                     @endif
                      <dt class="col-sm-5">Alamat</dt>
                      <dd class="col-sm-7">{{ $land->address ?? '-' }}</dd>
                      @if ($land->description)

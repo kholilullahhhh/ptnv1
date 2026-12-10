@@ -52,6 +52,13 @@ class LandRequest extends BaseRequest
             $rules['farmer_id'] = ['required', 'exists:users,id'];
         }
 
+        // Petani hanya mengisi data dasar: nama, luas perkiraan, foto, titik GPS.
+        // Luas wajib karena DB menyimpannya NOT NULL dan menjadi patokan collector.
+        $isFarmer = (auth()->user()->role->slug ?? '') === 'farmer';
+        if ($isFarmer) {
+            $rules['area_hectares'] = 'required|numeric|min:0.01|max:10000';
+        }
+
         return $rules;
     }
 
@@ -71,10 +78,18 @@ class LandRequest extends BaseRequest
             $hasBoundary = ! empty($this->input('boundary_geojson'));
             $area = $this->input('area_hectares');
 
-            if (! $hasBoundary && ($area === null || $area === '' || (float) $area <= 0)) {
+            if (
+                ! $hasBoundary &&
+                ($area === null || $area === '' || (float) $area <= 0) &&
+                ! $validator->errors()->has('area_hectares')
+            ) {
+                $isFarmer = (auth()->user()->role->slug ?? '') === 'farmer';
+
                 $validator->errors()->add(
                     'area_hectares',
-                    'Isi luas perkiraan atau gambar batas lahan pada peta agar luas dapat dihitung otomatis.'
+                    $isFarmer
+                        ? 'Isi perkiraan luas lahan (hektare).'
+                        : 'Isi luas perkiraan atau gambar batas lahan pada peta agar luas dapat dihitung otomatis.'
                 );
             }
         });
@@ -86,8 +101,9 @@ class LandRequest extends BaseRequest
             'name.required' => 'Nama lahan wajib diisi',
             'farmer_id.required' => 'Petani wajib dipilih',
             'farmer_id.exists' => 'Petani yang dipilih tidak ditemukan',
-            'area_hectares.required' => 'Luas perkiraan wajib diisi jika batas lahan belum digambar',
-            'area_hectares.min' => 'Luas lahan tidak boleh negatif',
+            'area_hectares.required' => 'Isi perkiraan luas lahan (hektare)',
+            'area_hectares.min' => 'Luas lahan minimal 0,01 hektare',
+            'area_hectares.max' => 'Luas lahan terlalu besar, periksa kembali',
             'boundary_geojson.array' => 'Format batas lahan (GeoJSON) tidak valid',
             'detail_geojson.array' => 'Format detail perkebunan (GeoJSON) tidak valid',
         ];

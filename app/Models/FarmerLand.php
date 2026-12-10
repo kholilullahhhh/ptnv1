@@ -56,6 +56,8 @@ class FarmerLand extends Model
         'photos',
         'status',
         'submitted_at',
+        'completed_by',
+        'completed_at',
     ];
 
     protected $casts = [
@@ -72,6 +74,7 @@ class FarmerLand extends Model
         'boundary_updated_at' => 'datetime',
         'photos' => 'array',
         'submitted_at' => 'datetime',
+        'completed_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -100,6 +103,39 @@ class FarmerLand extends Model
     public function variety()
     {
         return $this->belongsTo(CoffeeVariety::class, 'variety_id');
+    }
+
+    public function completedBy()
+    {
+        return $this->belongsTo(User::class, 'completed_by');
+    }
+
+    /**
+     * Data lahan dianggap lengkap jika collector sudah mencatat varietas
+     * dan luas terukur/polygon. Petani tidak perlu mengisi field ini.
+     */
+    public function getIsDataCompleteAttribute(): bool
+    {
+        if ($this->variety_id === null) {
+            return false;
+        }
+
+        return $this->hasBoundary() || (float) $this->area_hectares > 0;
+    }
+
+    /**
+     * Lahan sudah dipegang collector dan belum selesai diverifikasi.
+     */
+    public function hasActiveAssignment(): bool
+    {
+        if ($this->relationLoaded('assignments')) {
+            return $this->assignments
+                ->contains(fn (CollectorAssignment $assignment) => in_array($assignment->status, ['assigned', 'in_progress'], true));
+        }
+
+        return $this->assignments()
+            ->whereIn('status', ['assigned', 'in_progress'])
+            ->exists();
     }
 
     public function assignments()

@@ -23,7 +23,7 @@ class FarmerLandRepository extends BaseRepository implements FarmerLandRepositor
         $search = $request['search'] ?? null;
 
         $query = $this->model
-            ->with(['farmer', 'variety'])
+            ->with(['farmer', 'variety', 'assignments'])
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', '%' . $search . '%')
@@ -45,8 +45,19 @@ class FarmerLandRepository extends BaseRepository implements FarmerLandRepositor
         if ($slug === 'farmer') {
             $query->where('farmer_id', $user->id);
         } elseif ($slug === 'collector') {
-            $landIds = CollectorAssignment::where('collector_id', $user->id)->pluck('land_id');
-            $query->whereIn('id', $landIds);
+            // Tugas sendiri + antrean terbuka (submitted/revision yang belum
+            // dipegang collector lain) supaya collector bisa mengambil tugas.
+            $assignedIds = CollectorAssignment::where('collector_id', $user->id)->pluck('land_id');
+
+            $query->where(function ($query) use ($assignedIds) {
+                $query->whereIn('id', $assignedIds)
+                    ->orWhere(function ($query) {
+                        $query->whereIn('status', ['submitted', 'revision'])
+                            ->whereDoesntHave('assignments', function ($query) {
+                                $query->whereIn('status', ['assigned', 'in_progress']);
+                            });
+                    });
+            });
         } elseif (in_array($slug, ['kelompok', 'cooperative'], true)) {
             $query->where('status', 'verified');
         }

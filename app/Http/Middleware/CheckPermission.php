@@ -45,6 +45,9 @@ class CheckPermission
             'reports.export.excel' => 'read',
             'reports.export.pdf' => 'read',
             'settings.clear-cache' => 'update',
+            // Alur collector melengkapi + memverifikasi lahan (W1)
+            'lands.survey' => 'update',
+            'lands.survey.store' => 'update',
         ];
 
         $routeName = $request->route()->getName();

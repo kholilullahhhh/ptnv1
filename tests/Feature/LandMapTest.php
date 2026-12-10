@@ -89,7 +89,8 @@ test('land polygon is saved with server-calculated area and centroid', function 
 
     $land = FarmerLand::firstOrFail();
 
-    expect($land->status)->toBe('draft')
+    expect($land->status)->toBe('submitted')
+        ->and($land->submitted_at)->not->toBeNull()
         ->and($land->land_code)->toStartWith('LH-')
         ->and($land->hasBoundary())->toBeTrue()
         ->and($land->boundary_geojson['type'])->toBe('Polygon')
@@ -347,6 +348,7 @@ test('collector cannot verify a land without an active assignment', function () 
 
 test('land pages render with the map editor and status legend', function () {
     $farmer = landMapUser('farmer');
+    $admin = landMapUser('super-admin');
     $land = landMapLand($farmer, 'draft', [
         'boundary_geojson' => landMapSquare(),
         'centroid_latitude' => -6.2005,
@@ -363,17 +365,27 @@ test('land pages render with the map editor and status legend', function () {
         ->assertSee('Peta Sebaran Lahan')
         ->assertSee('lands-overview-map', false);
 
+    // Petani memakai form ringkas tanpa peta/polygon.
     $this->actingAs($farmer)
         ->get(route('lands.create'))
         ->assertOk()
-        ->assertSee('Peta Batas Lahan')
-        ->assertSee('land-editor-map', false);
+        ->assertSee('Data Lahan Saya')
+        ->assertSee('Perkiraan Luas')
+        ->assertSee('Simpan & Ajukan Verifikasi', false)
+        ->assertDontSee('land-editor-map', false);
 
     $this->actingAs($farmer)
         ->get(route('lands.edit', $land->id))
         ->assertOk()
-        ->assertSee('land-boundary-data', false)
-        ->assertSee($land->name);
+        ->assertSee($land->name)
+        ->assertDontSee('land-editor-map', false);
+
+    // Admin tetap memakai form lengkap dengan editor peta.
+    $this->actingAs($admin)
+        ->get(route('lands.create'))
+        ->assertOk()
+        ->assertSee('Peta Batas Lahan')
+        ->assertSee('land-editor-map', false);
 });
 
 test('visualization status colors follow the requested legend', function () {

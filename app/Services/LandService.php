@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\CollectorAssignment;
 use App\Models\FarmerLand;
+use App\Models\User;
 use App\Repositories\FarmerLandRepository;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -23,12 +25,13 @@ class LandService extends BaseService
     }
 
     /**
-     * Buat lahan baru — selalu berstatus draft (pending) sampai diajukan.
+     * Buat lahan baru. Petani mengirim langsung berstatus submitted agar
+     * masuk antrean collector; admin/collector tetap mulai dari draft.
      */
-    public function create(array $data)
+    public function create(array $data, ?string $status = null): FarmerLand
     {
-        $data['status'] = 'draft';
-        $data['submitted_at'] = null;
+        $data['status'] = $status ?? 'draft';
+        $data['submitted_at'] = $data['status'] === 'submitted' ? now() : null;
         $data = $this->applyGeospatialData($data);
 
         $land = parent::create($data);
@@ -45,19 +48,27 @@ class LandService extends BaseService
             );
         }
 
+        if ($land->status === 'submitted') {
+            $land->logCustomActivity('submitted', "Lahan '{$land->name}' diajukan untuk verifikasi");
+        }
+
         return $land;
     }
 
     /**
      * Update lahan — hanya boleh selama belum diverifikasi.
+     *
+     * @param  bool  $allowStatus  Dipakai alur internal (petani submit ulang).
      */
-    public function update(int $id, array $data)
+    public function update(int $id, array $data, bool $allowStatus = false)
     {
         $land = $this->find($id);
 
         abort_if(in_array($land->status, ['verified'], true), 403, 'Lahan terverifikasi tidak dapat diubah.');
 
-        unset($data['status'], $data['submitted_at']);
+        if (! $allowStatus) {
+            unset($data['status'], $data['submitted_at']);
+        }
 
         $data = $this->applyGeospatialData($data, $land);
         $updated = parent::update($id, $data);
@@ -104,8 +115,24 @@ class LandService extends BaseService
     }
 
     /**
-     * Ownership: farmer hanya boleh menyentuh lahan miliknya sendiri.
-     * Admin/super-admin lolos.
+     * Petani memperbarui data dasarnya. Jika lahan baru ditolak/diminta
+     * revisi, simpan sekaligus mengajukannya kembali agar tidak ada
+     * langkah tambahan yang membingungkan.
+     */
+    public function updateByFarmer(FarmerLand $land, array $data): FarmerLand
+    {
+        if (in_array($land->status, ['draft', 'rejected', 'revision'], true)) {
+            $data['status'] = 'submitted';
+            $data['submitted_at'] = now();
+        }
+
+        return $this->update($land->id, $data, true);
+    }
+
+    /**
+     * Ownership: petani hanya boleh menyentuh lahan miliknya sendiri.
+     * Admin/super-admin lolos. Collector boleh mengubah lahan yang
+     * ditugaskan untuk melengkapi data lapangan.
      */
     public function assertOwner(FarmerLand $land): void
     {
@@ -124,6 +151,136 @@ class LandService extends BaseService
         if ($land->farmer_id !== $user->id) {
             abort(403, 'Anda hanya dapat mengelola lahan milik Anda sendiri.');
         }
+    }
+
+    /**
+     * Aturan edit data lahan (form biasa maupun form survei collector).
+     */
+    public function assertCanEdit(FarmerLand $land): void
+    {
+        $user = auth()->user();
+
+        if (! $user) {
+            abort(403);
+        }
+
+        $slug = $user->role->slug ?? '';
+
+        if (in_array($slug, ['super-admin', 'admin'], true)) {
+            return;
+        }
+
+        if ($land->farmer_id === $user->id) {
+            abort_if($land->status === 'verified', 403, 'Lahan terverifikasi tidak dapat diubah.');
+            abort_if(
+                $land->hasActiveAssignment(),
+                403,
+                'Lahan sedang diperiksa collector. Perubahan data petani ditahan sampai verifikasi selesai.'
+            );
+
+            return;
+        }
+
+        if ($slug === 'collector') {
+            abort_unless(
+                $this->isAssignedCollector($land, $user->id),
+                403,
+                'Lahan ini tidak ditugaskan kepada Anda.'
+            );
+            abort_if($land->status === 'verified', 403, 'Lahan sudah terverifikasi dan tidak dapat diubah.');
+
+            return;
+        }
+
+        abort(403, 'Anda tidak memiliki akses untuk mengubah lahan ini.');
+    }
+
+    /**
+     * Hanya collector (atau super-admin) yang melengkapi & memverifikasi.
+     * Collector yang membuka lahan dari antrean otomatis mengambil tugas.
+     */
+    public function assertCanSurvey(FarmerLand $land): void
+    {
+        $user = auth()->user();
+
+        if (! $user) {
+            abort(403);
+        }
+
+        $slug = $user->role->slug ?? '';
+
+        if ($slug === 'super-admin') {
+            return;
+        }
+
+        if ($slug !== 'collector') {
+            abort(403, 'Hanya collector yang dapat melengkapi dan memverifikasi lahan.');
+        }
+
+        $this->claimForSurvey($land, $user);
+    }
+
+    /**
+     * Ambil lahan dari antrean collector lain (self-assign).
+     * Idempoten: collector yang sama tidak mendapat tugas ganda.
+     */
+    public function claimForSurvey(FarmerLand $land, User $collector): CollectorAssignment
+    {
+        $existing = $land->assignments()
+            ->where('collector_id', $collector->id)
+            ->whereIn('status', ['assigned', 'in_progress'])
+            ->first();
+
+        if ($existing) {
+            return $existing;
+        }
+
+        return DB::transaction(function () use ($land, $collector) {
+            // Kunci baris lahan agar dua collector tidak mengambil tugas yang sama.
+            $fresh = FarmerLand::whereKey($land->id)->lockForUpdate()->firstOrFail();
+
+            // Hanya lahan yang benar-benar diajukan petani yang bisa disurvei.
+            // Status revision berarti menunggu petani memperbaiki datanya dulu.
+            abort_unless(
+                $fresh->status === 'submitted',
+                403,
+                'Lahan belum diajukan atau sedang menunggu revisi dari petani.'
+            );
+
+            abort_if(
+                $fresh->assignments()->whereIn('status', ['assigned', 'in_progress'])->exists(),
+                403,
+                'Lahan sedang ditangani collector lain.'
+            );
+
+            $assignment = CollectorAssignment::create([
+                'land_id' => $fresh->id,
+                'collector_id' => $collector->id,
+                'assigned_by' => $collector->id,
+                'status' => 'assigned',
+                'assigned_at' => now(),
+            ]);
+
+            $fresh->logCustomActivity(
+                'assignment_claimed',
+                "Lahan '{$fresh->name}' diambil collector {$collector->name} untuk survei"
+            );
+
+            return $assignment;
+        });
+    }
+
+    /**
+     * Catat bahwa data lahan sudah dilengkapi collector.
+     */
+    public function markCompleted(FarmerLand $land, int $userId): FarmerLand
+    {
+        $land->forceFill([
+            'completed_by' => $userId,
+            'completed_at' => now(),
+        ])->save();
+
+        return $land->refresh();
     }
 
     /**
@@ -153,7 +310,17 @@ class LandService extends BaseService
                 ->where('collector_id', $user->id)
                 ->exists();
 
-            abort_unless($assigned, 403, 'Lahan ini tidak ditugaskan kepada Anda.');
+            if ($assigned) {
+                return;
+            }
+
+            // Antrean terbuka: collector boleh melihat lahan submitted/revision
+            // yang belum dipegang collector lain sebelum mengambil tugas.
+            abort_unless(
+                in_array($land->status, ['submitted', 'revision'], true) && ! $land->hasActiveAssignment(),
+                403,
+                'Lahan ini tidak ditugaskan kepada Anda.'
+            );
 
             return;
         }
