@@ -19,7 +19,6 @@ class DatabaseSeeder extends Seeder
             CoffeePhase6MenuSeeder::class,
             MenuCleanupSeeder::class,
             UserSeeder::class,
-            CollectorSeeder::class,
             SettingSeeder::class,
             ExtraMenuSeeder::class,
         ]);

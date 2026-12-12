@@ -10,8 +10,15 @@ class CollectorResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'       => $this->id,
-            'username' => $this->username,
+            'id'         => $this->id,
+            'name'       => $this->name,
+            'email'      => $this->email,
+            'avatar'     => $this->avatar,
+            'role'       => $this->whenLoaded('role', fn () => [
+                'id'   => $this->role->id,
+                'name' => $this->role->name,
+                'slug' => $this->role->slug,
+            ]),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
