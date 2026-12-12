@@ -41,7 +41,7 @@ return [
         'api' => ['driver' => 'jwt', 'provider' => 'users'],
         'collector' => [
             'driver'   => 'jwt',
-            'provider' => 'collectors',
+            'provider' => 'users',   // ← provider users, bukan collectors
         ],
     ],
 
@@ -68,10 +68,10 @@ return [
             'model' => env('AUTH_MODEL', App\Models\User::class),
         ],
 
-        'collectors' => [
-            'driver' => 'eloquent',
-            'model'  => App\Models\Collector::class,
-        ],
+        // 'collectors' => [
+        //     'driver' => 'eloquent',
+        //     'model'  => App\Models\Collector::class,
+        // ],
 
         // 'users' => [
         //     'driver' => 'database',

@@ -17,6 +17,7 @@ class UserSeeder extends Seeder
         $superAdminRole = Role::where('slug', 'super-admin')->first();
         $adminRole = Role::where('slug', 'admin')->first();
         $userRole = Role::where('slug', 'user')->first();
+        $collectorRole = Role::where('slug', 'collector')->first();
 
         // 1. Super Admin
         User::updateOrCreate(
@@ -45,6 +46,16 @@ class UserSeeder extends Seeder
                 'name' => 'Regular User',
                 'password' => Hash::make('password'),
                 'role_id' => $userRole->id,
+            ]
+        );
+
+        // Collector
+        User::updateOrCreate(
+            ['email' => 'kolektor123@gmail.com'],
+            [
+                'name'     => 'Kolektor 123',
+                'password' => Hash::make('password'),
+                'role_id'  => $collectorRole->id,
             ]
         );
 

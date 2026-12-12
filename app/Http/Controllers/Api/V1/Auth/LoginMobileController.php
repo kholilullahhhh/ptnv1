@@ -18,11 +18,11 @@ class LoginMobileController extends Controller
 
     /**
      * POST /api/v1/mobile/auth/login
+     * Login collector (user dengan role "collector") dari tabel users.
      */
     public function index(LoginMobileRequest $request): JsonResponse
     {
-        // Jadikan guard "collector" sebagai default agar ActivityLogService
-        // yang memakai Auth::user()/Auth::id() membaca collector yang benar.
+        // Guard "collector" kini memakai provider "users".
         Auth::shouldUse('collector');
 
         $guard = auth('collector');
@@ -34,18 +34,31 @@ class LoginMobileController extends Controller
 
         $token = $guard
             ->claims(['client' => 'mobile'])
-            ->attempt($request->safe()->only(['username', 'password']));
+            ->attempt($request->safe()->only(['email', 'password']));
 
         if (! $token) {
             return response()->json([
                 'success' => false,
-                'message' => 'Username atau password tidak sesuai.',
+                'message' => 'Email atau password tidak sesuai.',
             ], 401);
+        }
+
+        $user = $guard->user();
+
+        // Pastikan user ini memang ber-role collector
+        if (! $user->hasRole('collector')) {
+            // Token sudah terlanjur dibuat — invalidate agar tidak bisa dipakai
+            $guard->logout();
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun ini bukan collector. Silakan gunakan aplikasi yang sesuai.',
+            ], 403);
         }
 
         $this->activityLogService->logLogin();
 
-        return (new LoginMobileResource($guard->user(), $token))
+        return (new LoginMobileResource($user->load('role'), $token))
             ->additional([
                 'success' => true,
                 'message' => 'Login berhasil.',
@@ -60,7 +73,7 @@ class LoginMobileController extends Controller
     {
         return response()->json([
             'success' => true,
-            'data'    => new CollectorResource(auth('collector')->user()),
+            'data'    => new CollectorResource(auth('collector')->user()->load('role')),
         ]);
     }
 
