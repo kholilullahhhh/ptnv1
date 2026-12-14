@@ -281,7 +281,7 @@ Dokumentasi pengembangan proyek disusun dalam beberapa panduan:
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/COFTRACE/base-laravel.git
+https://github.com/kholilullahhhh/ptnv1.git
 
 cd base-laravel
 ```
