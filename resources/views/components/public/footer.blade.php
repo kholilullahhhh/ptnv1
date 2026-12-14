@@ -14,7 +14,7 @@
           <span class="lp-brand-mark">@include('_partials.macros',["width"=>28,"withbg"=>'#F5F0E8'])</span>
           <span>{{ config('variables.templateName', 'COFTRACE') }}</span>
         </a>
-        <p class="lp-footer-desc">Platform B2B perdagangan kopi terintegrasi untuk transparansi harga acuan, verifikasi asal, standar kualitas, dan keterlacakan komoditas dari origin hingga global trade.</p>
+        <p class="lp-footer-desc">Platform B2B perdagangan kopi terintegrasi untuk transparansi harga acuan, verifikasi asal, standar kualitas, dan keterlacakan komoditas dari origin hingga perdagangan global.</p>
       </div>
       <div class="col-6 col-lg-3">
         <h6 class="lp-footer-title">Navigasi</h6>
@@ -38,7 +38,7 @@
     </div>
     <div class="lp-footer-bottom">
       <span>&copy; {{ date('Y') }} {{ config('variables.templateName', 'COFTRACE') }}. All rights reserved.</span>
-      <span>From Origin to Global Trade</span>
+      <span>Dari Origin hingga Perdagangan Global</span>
     </div>
   </div>
 </footer>
