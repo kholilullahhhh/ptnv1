@@ -9,7 +9,7 @@ class PriceFormulaRequest extends BaseRequest
         return [
             'name' => 'required|string|max:255',
             'commodity_id' => 'required|exists:coffee_commodities,id',
-            'variety_id' => 'nullable|exists:coffee_varieties,id',
+            'variety_id' => 'nullable|exists:clones,id',
             'grade_id' => 'nullable|exists:coffee_grades,id',
             'processing_cost_per_kg' => 'required|numeric|min:0',
             'distribution_cost_per_kg' => 'required|numeric|min:0',

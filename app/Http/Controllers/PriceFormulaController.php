@@ -23,7 +23,7 @@ class PriceFormulaController extends Controller
     public function create()
     {
         $commodities = \App\Models\CoffeeCommodity::where('is_active', true)->orderBy('name')->get();
-        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->orderBy('name')->get();
+        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->orderBy('klon')->get();
         $grades = \App\Models\CoffeeGrade::where('is_active', true)->orderBy('sort_order')->get();
 
         return view('pages.formulas.create', compact('commodities', 'varieties', 'grades'));
@@ -40,7 +40,7 @@ class PriceFormulaController extends Controller
     {
         $formula = PriceFormula::findOrFail($id);
         $commodities = \App\Models\CoffeeCommodity::where('is_active', true)->orderBy('name')->get();
-        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->orderBy('name')->get();
+        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->orderBy('klon')->get();
         $grades = \App\Models\CoffeeGrade::where('is_active', true)->orderBy('sort_order')->get();
 
         return view('pages.formulas.edit', compact('formula', 'commodities', 'varieties', 'grades'));

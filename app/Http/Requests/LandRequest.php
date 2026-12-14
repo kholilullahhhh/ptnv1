@@ -42,7 +42,7 @@ class LandRequest extends BaseRequest
             'boundary_geojson' => ['nullable', 'array', new ValidLandBoundary],
             'detail_geojson' => ['nullable', 'array', new ValidLandDetails],
             'plant_count' => 'nullable|integer|min:0|max:1000000',
-            'variety_id' => 'nullable|exists:coffee_varieties,id',
+            'variety_id' => 'nullable|exists:clones,id',
             'planting_year' => 'nullable|integer|min:1900|max:' . (int) now()->year,
             'photos' => 'nullable|array',
             'photos.*' => 'file|image|max:2048',

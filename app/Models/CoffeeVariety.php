@@ -10,8 +10,12 @@ class CoffeeVariety extends Model
 {
     use LogsActivity;
 
+    // Tabel master klon kopi (sebelumnya coffee_varieties).
+    protected $table = 'clones';
+
     protected $fillable = [
         'commodity_id',
+        'klon',
         'name',
         'slug',
         'description',
@@ -25,8 +29,19 @@ class CoffeeVariety extends Model
     protected static function booted(): void
     {
         static::saving(function (self $model) {
-            $model->slug = $model->slug ?: Str::slug($model->name);
+            $model->slug = $model->slug ?: Str::slug($model->klon ?? $model->name);
         });
+    }
+
+    /** Alias kompatibilitas: kode lama memakai $variety->name untuk nama klon. */
+    public function getNameAttribute(): ?string
+    {
+        return $this->attributes['klon'] ?? null;
+    }
+
+    public function setNameAttribute($value): void
+    {
+        $this->attributes['klon'] = $value;
     }
 
     public function commodity()

@@ -1,29 +1,29 @@
 @extends('layouts/layoutMaster')
 
-@section('title', 'Varietas Kopi')
+@section('title', 'Klon Kopi')
 
 @section('content')
    <div class="container-xxl flex-grow-1 container-p-y">
       <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
          <h4 class="fw-bold mb-0">
             <span class="text-muted fw-light">Master Data / <a
-                  href="{{ route('commodities.index') }}">Komoditas</a> /</span> Varietas
+                  href="{{ route('commodities.index') }}">Komoditas</a> /</span> Klon
          </h4>
          <a href="{{ route('varieties.create') }}" class="btn btn-primary">
-            <i class="ri-add-line me-1"></i> Tambah Varietas
+            <i class="ri-add-line me-1"></i> Tambah Klon
          </a>
       </div>
 
       <div class="card">
          <div class="card-header border-bottom">
-            <h5 class="card-title mb-0">Daftar Varietas</h5>
+            <h5 class="card-title mb-0">Daftar Klon</h5>
          </div>
          <div class="card-body">
             <form method="GET" action="{{ route('varieties.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
                <div class="input-group" style="max-width: 420px;">
                   <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
-                  <input type="search" name="search" class="form-control" placeholder="Cari nama atau slug varietas..."
-                     value="{{ request('search') }}" aria-label="Cari varietas">
+                  <input type="search" name="search" class="form-control" placeholder="Cari nama atau slug klon..."
+                     value="{{ request('search') }}" aria-label="Cari klon">
                </div>
                <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
                @if (request('search'))
@@ -35,7 +35,7 @@
                <thead>
                   <tr>
                      <th style="width: 50px">#</th>
-                     <th>Nama Varietas</th>
+                     <th>Nama Klon</th>
                      <th>Komoditas</th>
                      <th>Slug</th>
                      <th>Status</th>
@@ -79,9 +79,9 @@
                         <td colspan="6" class="text-center py-5">
                            <div class="text-muted">
                               <i class="ri-plant-line ri-3x mb-2"></i>
-                              <p>Belum ada varietas terdaftar.</p>
+                              <p>Belum ada klon terdaftar.</p>
                               <a href="{{ route('varieties.create') }}" class="btn btn-sm btn-primary mt-2">
-                                 <i class="ri-add-line me-1"></i> Tambah Varietas
+                                 <i class="ri-add-line me-1"></i> Tambah Klon
                               </a>
                            </div>
                         </td>
@@ -105,8 +105,8 @@
             let url = "{{ route('varieties.destroy', ':id') }}".replace(':id', id);
 
             window.AlertHandler.confirm(
-               'Hapus Varietas?',
-               `Apakah Anda yakin ingin menghapus varietas "${name}"?`,
+               'Hapus Klon?',
+               `Apakah Anda yakin ingin menghapus klon "${name}"?`,
                'Ya, Hapus!',
                function() {
                   $.ajax({

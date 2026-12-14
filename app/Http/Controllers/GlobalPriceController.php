@@ -23,7 +23,7 @@ class GlobalPriceController extends Controller
     public function create()
     {
         $commodities = \App\Models\CoffeeCommodity::where('is_active', true)->orderBy('name')->get();
-        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->orderBy('name')->get();
+        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->orderBy('klon')->get();
 
         return view('pages.prices.create', compact('commodities', 'varieties'));
     }
@@ -39,7 +39,7 @@ class GlobalPriceController extends Controller
     {
         $price = GlobalPrice::findOrFail($id);
         $commodities = \App\Models\CoffeeCommodity::where('is_active', true)->orderBy('name')->get();
-        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->orderBy('name')->get();
+        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->orderBy('klon')->get();
 
         return view('pages.prices.edit', compact('price', 'commodities', 'varieties'));
     }

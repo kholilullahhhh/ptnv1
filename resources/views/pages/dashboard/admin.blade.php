@@ -148,7 +148,7 @@
             <tbody>
               @forelse($globalPrices as $gp)
                 <tr>
-                  <td><div class="fw-medium">{{ $gp->commodity?->name ?? '-' }}</div><small class="text-muted">{{ $gp->variety?->name ?? 'Semua varietas' }}</small></td>
+                  <td><div class="fw-medium">{{ $gp->commodity?->name ?? '-' }}</div><small class="text-muted">{{ $gp->variety?->name ?? 'Semua klon' }}</small></td>
                   <td>{{ number_format((float)$gp->price,2,',','.') }} <small class="text-muted">{{ $gp->currency }}/{{ $gp->unit }}</small></td>
                   <td>{{ $gp->source ?? '-' }}</td>
                   <td><small>{{ $gp->fetched_at?->format('d/m/Y H:i') ?? $gp->effective_date?->format('d/m/Y') ?? '-' }}</small></td>

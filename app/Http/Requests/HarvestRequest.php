@@ -8,7 +8,7 @@ class HarvestRequest extends BaseRequest
     {
         return [
             'land_id' => 'required|exists:farmer_lands,id',
-            'variety_id' => 'required|exists:coffee_varieties,id',
+            'variety_id' => 'required|exists:clones,id',
             'harvest_date' => 'required|date|before_or_equal:today',
             'season' => 'required|string|max:20',
             'quantity_kg' => 'required|numeric|min:0.01|max:100000',

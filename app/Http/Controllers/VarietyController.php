@@ -32,7 +32,7 @@ class VarietyController extends Controller
     {
         $this->service->create($request->validated());
 
-        return redirect()->route('varieties.index')->with('success', 'Varietas berhasil ditambahkan');
+        return redirect()->route('varieties.index')->with('success', 'Klon berhasil ditambahkan');
     }
 
     public function edit(int $id)
@@ -47,7 +47,7 @@ class VarietyController extends Controller
     {
         $this->service->update($id, $request->validated());
 
-        return redirect()->route('varieties.index')->with('success', 'Varietas berhasil diperbarui');
+        return redirect()->route('varieties.index')->with('success', 'Klon berhasil diperbarui');
     }
 
     public function destroy(int $id)
@@ -56,16 +56,16 @@ class VarietyController extends Controller
             $this->service->delete($id);
 
             if (request()->wantsJson()) {
-                return ResponseHelper::success(null, 'Varietas berhasil dihapus');
+                return ResponseHelper::success(null, 'Klon berhasil dihapus');
             }
 
-            return redirect()->route('varieties.index')->with('success', 'Varietas berhasil dihapus');
+            return redirect()->route('varieties.index')->with('success', 'Klon berhasil dihapus');
         } catch (\Exception $e) {
             if (request()->wantsJson()) {
-                return ResponseHelper::error('Gagal menghapus varietas: ' . $e->getMessage());
+                return ResponseHelper::error('Gagal menghapus klon: ' . $e->getMessage());
             }
 
-            return redirect()->back()->with('error', 'Gagal menghapus varietas');
+            return redirect()->back()->with('error', 'Gagal menghapus klon');
         }
     }
 }

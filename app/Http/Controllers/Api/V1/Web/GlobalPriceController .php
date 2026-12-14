@@ -44,7 +44,7 @@ class GlobalPriceController extends Controller
             'success' => true,
             'data'    => [
                 'commodities' => CoffeeCommodity::where('is_active', true)->orderBy('name')->get(['id', 'name']),
-                'varieties'   => CoffeeVariety::where('is_active', true)->orderBy('name')->get(['id', 'name']),
+                'varieties'   => CoffeeVariety::where('is_active', true)->orderBy('klon')->get(['id', 'name']),
             ],
         ]);
     }

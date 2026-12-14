@@ -8,7 +8,7 @@ class LotRequest extends BaseRequest
     {
         return [
             'commodity_id' => 'required|exists:coffee_commodities,id',
-            'variety_id' => 'required|exists:coffee_varieties,id',
+            'variety_id' => 'required|exists:clones,id',
             'grade_id' => 'nullable|exists:coffee_grades,id',
             'harvest_id' => 'nullable|exists:coffee_harvests,id',
             'origin_land_id' => 'nullable|exists:farmer_lands,id',

@@ -15,6 +15,7 @@ use App\Models\Offer;
 use App\Models\Organization;
 use App\Models\Payment;
 use App\Models\Role;
+use App\Models\StockMovement;
 use App\Models\Transaction;
 use App\Models\User;
 use Carbon\Carbon;
@@ -36,6 +37,61 @@ class DashboardService
             'stock_available_kg' => (float) InventoryStock::sum('quantity_kg'),
             'contracts_active' => Contract::whereIn('status', ['active', 'partially_fulfilled'])->count(),
         ];
+    }
+
+    /**
+     * Statistik operasional petugas gudang.
+     */
+    public function warehouseStats(): array
+    {
+        $totals = InventoryStock::query()
+            ->selectRaw('COALESCE(SUM(quantity_kg), 0) as total_kg')
+            ->selectRaw('COALESCE(SUM(reserved_kg), 0) as reserved_kg')
+            ->selectRaw('COUNT(DISTINCT lot_id) as lot_count')
+            ->selectRaw('COUNT(DISTINCT location) as location_count')
+            ->first();
+
+        $total = (float) ($totals->total_kg ?? 0);
+        $reserved = (float) ($totals->reserved_kg ?? 0);
+
+        return [
+            'total_kg' => $total,
+            'reserved_kg' => $reserved,
+            'available_kg' => max(0, $total - $reserved),
+            'lot_count' => (int) ($totals->lot_count ?? 0),
+            'location_count' => (int) ($totals->location_count ?? 0),
+            'movements_today' => StockMovement::whereDate('created_at', now()->toDateString())->count(),
+            'movements_month' => StockMovement::where('created_at', '>=', now()->startOfMonth())->count(),
+        ];
+    }
+
+    /**
+     * Pergerakan stok terbaru (semua pemilik) untuk dashboard gudang.
+     */
+    public function recentStockMovements(int $limit = 8)
+    {
+        return StockMovement::with(['lot', 'fromOwner', 'toOwner'])
+            ->latest('id')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * Sebaran stok per komoditas.
+     *
+     * @return array<int, object{label: string, total: float, reserved: float}>
+     */
+    public function stockByCommodity(): array
+    {
+        return DB::table('inventory_stocks')
+            ->join('coffee_commodities', 'coffee_commodities.id', '=', 'inventory_stocks.commodity_id')
+            ->selectRaw('coffee_commodities.name as label')
+            ->selectRaw('COALESCE(SUM(inventory_stocks.quantity_kg), 0) as total')
+            ->selectRaw('COALESCE(SUM(inventory_stocks.reserved_kg), 0) as reserved')
+            ->groupBy('coffee_commodities.name')
+            ->orderByDesc('total')
+            ->get()
+            ->all();
     }
 
     public function userCountsByRole(): array

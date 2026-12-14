@@ -22,6 +22,7 @@ class DashboardController extends Controller
             'farmer' => 'pages.dashboard.farmer',
             'kelompok' => 'pages.dashboard.kelompok',
             'collector' => 'pages.dashboard.collector',
+            'gudang' => 'pages.dashboard.gudang',
             'cooperative' => 'pages.dashboard.cooperative',
             'exporter' => 'pages.dashboard.exporter',
             default => 'pages.dashboard.user',
@@ -65,6 +66,13 @@ class DashboardController extends Controller
             'collector' => [
                 'menuCount' => $user->role->menus()->count(),
                 'activities' => $this->service->activitiesForUser($userId),
+            ],
+            'gudang' => [
+                'stats' => $this->service->warehouseStats(),
+                'movements' => $this->service->recentStockMovements(8),
+                'byCommodity' => $this->service->stockByCommodity(),
+                'menuCount' => $user->role->menus()->count(),
+                'activities' => $this->service->recentActivities(6),
             ],
             default => [],
         };

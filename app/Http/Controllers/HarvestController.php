@@ -36,7 +36,7 @@ class HarvestController extends Controller
                 ->get();
         }
 
-        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->with('commodity')->orderBy('name')->get();
+        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->with('commodity')->orderBy('klon')->get();
 
         return view('pages.harvests.create', compact('lands', 'varieties'));
     }
@@ -62,7 +62,7 @@ class HarvestController extends Controller
         $this->service->assertOwner($harvest);
 
         $lands = FarmerLand::where('farmer_id', $harvest->farmer_id)->where('status', 'verified')->get();
-        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->with('commodity')->orderBy('name')->get();
+        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->with('commodity')->orderBy('klon')->get();
 
         return view('pages.harvests.edit', compact('harvest', 'lands', 'varieties'));
     }

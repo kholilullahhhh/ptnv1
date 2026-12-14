@@ -22,7 +22,7 @@
             <div>
                <strong>Cukup isi nama lahan, perkiraan luas, dan titik lokasi.</strong>
                <div class="small mb-0">
-                  Collector akan melengkapi varietas, batas lahan, dan data lainnya sekaligus memverifikasi.
+                  Collector akan melengkapi klon, batas lahan, dan data lainnya sekaligus memverifikasi.
                   Setelah dikirim, lahan berstatus <em>Menunggu Verifikasi</em>.
                </div>
             </div>
@@ -66,7 +66,7 @@
             <form method="GET" action="{{ route('lands.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
                <div class="input-group" style="max-width: 420px;">
                   <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
-                  <input type="search" name="search" class="form-control" placeholder="Cari nama lahan, kode, alamat, petani, atau varietas..."
+                  <input type="search" name="search" class="form-control" placeholder="Cari nama lahan, kode, alamat, petani, atau klon..."
                      value="{{ request('search') }}" aria-label="Cari lahan">
                </div>
                <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
@@ -81,7 +81,7 @@
                      <th>#</th>
                      <th>Lahan</th>
                      <th>Petani</th>
-                     <th>Varietas</th>
+                     <th>Klon</th>
                      <th>Luas</th>
                      <th>Batas</th>
                      <th>Status</th>

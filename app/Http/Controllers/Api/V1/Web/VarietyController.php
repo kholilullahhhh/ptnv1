@@ -60,7 +60,7 @@ class VarietyController extends Controller
             return (new CoffeeVarietyResource($variety))
                 ->additional([
                     'success' => true,
-                    'message' => 'Varietas berhasil ditambahkan!',
+                    'message' => 'Klon berhasil ditambahkan!',
                 ])
                 ->response()
                 ->setStatusCode(201);
@@ -68,7 +68,7 @@ class VarietyController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Varietas berhasil ditambahkan!',
+            'message' => 'Klon berhasil ditambahkan!',
         ], 201);
     }
 
@@ -130,7 +130,7 @@ class VarietyController extends Controller
         return (new CoffeeVarietyResource($variety))
             ->additional([
                 'success' => true,
-                'message' => 'Varietas berhasil diperbarui!',
+                'message' => 'Klon berhasil diperbarui!',
             ])
             ->response();
     }
@@ -151,14 +151,14 @@ class VarietyController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Varietas berhasil dihapus!',
+                'message' => 'Klon berhasil dihapus!',
             ]);
         } catch (\Exception $e) {
             report($e);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menghapus varietas: ' . $e->getMessage(),
+                'message' => 'Gagal menghapus klon: ' . $e->getMessage(),
             ], 422);
         }
     }
@@ -170,7 +170,7 @@ class VarietyController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'Varietas tidak ditemukan.',
+            'message' => 'Klon tidak ditemukan.',
         ], 404);
     }
 }

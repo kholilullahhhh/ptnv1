@@ -160,7 +160,7 @@ class PriceFormulaController extends Controller
     private function availableVarieties()
     {
         return CoffeeVariety::where('is_active', true)
-            ->orderBy('name')
+            ->orderBy('klon')
             ->get();
     }
 

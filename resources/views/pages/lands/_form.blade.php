@@ -94,7 +94,7 @@
                      <label class="form-label" for="variety_id">Jenis Kopi</label>
                      <select class="form-select @error('variety_id') is-invalid @enderror" id="variety_id"
                         name="variety_id">
-                        <option value="">Pilih Varietas</option>
+                        <option value="">Pilih Klon</option>
                         @foreach ($varieties as $variety)
                            <option value="{{ $variety->id }}"
                               {{ (string) old('variety_id', $land->variety_id ?? '') === (string) $variety->id ? 'selected' : '' }}>

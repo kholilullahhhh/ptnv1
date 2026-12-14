@@ -33,6 +33,10 @@ class DemoUserSeeder extends Seeder
             $n = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
             $users[] = ['name' => "Collector Demo {$n}", 'email' => "collector{$n}@coftrace.test", 'role' => 'collector'];
         }
+        for ($i = 1; $i <= 2; $i++) {
+            $n = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
+            $users[] = ['name' => "Gudang Demo {$n}", 'email' => "gudang{$n}@coftrace.test", 'role' => 'gudang'];
+        }
         for ($i = 1; $i <= 3; $i++) {
             $n = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
             $users[] = ['name' => "Koperasi Demo {$n}", 'email' => "cooperative{$n}@coftrace.test", 'role' => 'cooperative'];

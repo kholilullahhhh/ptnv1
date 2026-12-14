@@ -78,7 +78,7 @@ test('pricing page shows empty state when no global price is available', functio
 });
 
 test('pricing page renders global reference prices from database', function () {
-    $commodity = CoffeeCommodity::create(['name' => 'Arabica']);
+    $commodity = CoffeeCommodity::create(['name' => 'Robusta']);
     $createdBy = User::factory()->create()->id;
 
     GlobalPrice::create([
@@ -95,7 +95,7 @@ test('pricing page renders global reference prices from database', function () {
 
     $this->get('/harga-acuan')
         ->assertOk()
-        ->assertSee('Arabica')
+        ->assertSee('Robusta')
         ->assertSee('Indikatif')
         ->assertSee('bukan harga transaksi');
 });

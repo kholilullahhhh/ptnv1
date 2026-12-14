@@ -153,7 +153,7 @@
                         <div class="form-floating form-floating-outline mb-5">
                            <input type="text" class="form-control @error('group_name') is-invalid @enderror"
                               id="group_name" name="group_name" value="{{ old('group_name') }}" data-required="1"
-                              placeholder="Contoh: Kelompok Tani Gayo Lestari">
+                              placeholder="Contoh: Kelompok Tani Robusta Sejahtera">
                            <label for="group_name">Nama Kelompok <span class="text-danger">*</span></label>
                            @error('group_name')
                               <div class="invalid-feedback">{{ $message }}</div>

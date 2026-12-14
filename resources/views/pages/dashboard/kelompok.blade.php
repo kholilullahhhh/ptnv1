@@ -117,7 +117,7 @@
                <div class="card-info mt-5">
                   <h5 class="mb-1">{{ $stats['commodities'] }}</h5>
                   <p>Komoditas Kopi</p>
-                  <div class="badge bg-label-secondary rounded-pill">Arabica & Robusta</div>
+                  <div class="badge bg-label-secondary rounded-pill">Robusta</div>
                </div>
             </div>
          </div>

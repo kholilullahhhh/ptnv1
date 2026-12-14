@@ -25,7 +25,7 @@ class CoffeeVarietyRepository extends BaseRepository implements CoffeeVarietyRep
             ->with('commodity')
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
-                    $query->where('name', 'like', '%' . $search . '%')
+                    $query->where('klon', 'like', '%' . $search . '%')
                         ->orWhere('slug', 'like', '%' . $search . '%');
                 });
             })

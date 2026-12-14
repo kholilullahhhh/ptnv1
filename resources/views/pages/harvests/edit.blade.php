@@ -22,7 +22,7 @@
                      @error('land_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                   </div>
                   <div class="col-md-6 mb-3">
-                     <label class="form-label" for="variety_id">Varietas <span class="text-danger">*</span></label>
+                     <label class="form-label" for="variety_id">Klon <span class="text-danger">*</span></label>
                      <select class="form-select @error('variety_id') is-invalid @enderror" id="variety_id" name="variety_id" required>
                         @foreach ($varieties as $v)
                            <option value="{{ $v->id }}" {{ old('variety_id', $harvest->variety_id) == $v->id ? 'selected' : '' }}>{{ $v->name }} ({{ $v->commodity->name ?? '-' }})</option>

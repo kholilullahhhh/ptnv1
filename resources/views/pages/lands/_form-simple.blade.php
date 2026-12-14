@@ -29,7 +29,7 @@
             <div class="card-body">
                <div class="alert alert-success small">
                   <i class="ri-information-line me-1"></i>
-                  Anda tidak perlu menggambar batas lahan, memilih varietas, atau menghitung jumlah tanaman.
+                  Anda tidak perlu menggambar batas lahan, memilih klon, atau menghitung jumlah tanaman.
                   Cukup isi <strong>nama lahan</strong>, <strong>perkiraan luas</strong>, dan <strong>titik lokasi</strong>.
                </div>
 

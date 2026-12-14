@@ -34,7 +34,11 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('api/*') || $request->expectsJson()) {
                 Log::error($e);
 
-                $code = $e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface ? $e->getStatusCode() : 500;
+                // AuthenticationException bukan HttpExceptionInterface, jadi
+                // tanpa cabang ini responsnya menjadi 500 (bukan 401).
+                $code = $e instanceof \Illuminate\Auth\AuthenticationException
+                    ? 401
+                    : ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface ? $e->getStatusCode() : 500);
 
                 return \App\Helpers\ResponseHelper::error(
                     $e->getMessage() ?: 'Internal Server Error',

@@ -21,7 +21,7 @@ class LandSurveyRequest extends LandRequest
         // agar data yang terverifikasi tidak setengah jadi.
         $rules['variety_id'] = [
             'nullable',
-            'exists:coffee_varieties,id',
+            'exists:clones,id',
             Rule::requiredIf(fn () => $this->input('action') === 'approve'),
         ];
 

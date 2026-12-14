@@ -51,7 +51,7 @@ class FarmerGroup extends Model
     }
 
     /**
-     * Label lokasi kelompok, mis. "Desa Gayo, Aceh Tengah".
+     * Label lokasi kelompok, mis. "Desa Gunung Terang, Lampung Barat".
      */
     public function locationLabel(): string
     {

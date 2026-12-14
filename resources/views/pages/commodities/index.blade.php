@@ -10,7 +10,7 @@
          </h4>
          <div class="d-flex gap-2">
             <a href="{{ route('varieties.index') }}" class="btn btn-outline-secondary">
-               <i class="ri-plant-line me-1"></i> Varietas
+               <i class="ri-plant-line me-1"></i> Klon
             </a>
             <a href="{{ route('grades.index') }}" class="btn btn-outline-secondary">
                <i class="ri-award-line me-1"></i> Grade
@@ -44,7 +44,7 @@
                      <th style="width: 50px">#</th>
                      <th>Nama</th>
                      <th>Slug</th>
-                     <th class="text-center">Varietas</th>
+                     <th class="text-center">Klon</th>
                      <th class="text-center">Grade</th>
                      <th>Status</th>
                      <th class="text-center">Aksi</th>
@@ -119,7 +119,7 @@
 
             window.AlertHandler.confirm(
                'Hapus Komoditas?',
-               `Varietas dan grade pada "${name}" ikut terhapus. Lanjutkan?`,
+               `Klon dan grade pada "${name}" ikut terhapus. Lanjutkan?`,
                'Ya, Hapus!',
                function() {
                   $.ajax({

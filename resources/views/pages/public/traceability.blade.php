@@ -72,7 +72,7 @@
                     <span class="lp-badge">{{ $summary['status'] }}</span>
                 </div>
                 <div class="lp-meta-list">
-                    <div class="lp-meta"><span>Varietas</span><span>{{ $summary['variety'] ?? '-' }}</span></div>
+                    <div class="lp-meta"><span>Klon</span><span>{{ $summary['variety'] ?? '-' }}</span></div>
                     <div class="lp-meta"><span>Grade</span><span>{{ $summary['grade'] ?? '-' }}</span></div>
                     <div class="lp-meta"><span>Luas / kuantitas</span><span>{{ $summary['quantityKg'] !== null ? number_format((float) $summary['quantityKg'], 2, ',', '.') . ' kg' : '-' }}</span></div>
                     <div class="lp-meta"><span>Wilayah</span><span>{{ $summary['region'] ?? '-' }}</span></div>

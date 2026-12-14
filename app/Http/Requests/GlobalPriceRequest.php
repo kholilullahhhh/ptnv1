@@ -12,7 +12,7 @@ class GlobalPriceRequest extends BaseRequest
 
         return [
             'commodity_id' => 'required|exists:coffee_commodities,id',
-            'variety_id' => 'nullable|exists:coffee_varieties,id',
+            'variety_id' => 'nullable|exists:clones,id',
             'source' => 'required|string|max:50',
             'price' => 'required|numeric|min:0',
             'currency' => 'required|string|max:10',

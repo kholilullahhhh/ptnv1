@@ -11,7 +11,7 @@
    <div class="card-body">
       <div class="alert alert-info small">
          <i class="ri-information-line me-1"></i>
-         Petani hanya mengisi nama, luas perkiraan, foto, dan titik lokasi. Lengkapi varietas, tahun tanam,
+         Petani hanya mengisi nama, luas perkiraan, foto, dan titik lokasi. Lengkapi klon, tahun tanam,
          jumlah tanaman, dan batas polygon di sini sebelum menyetujui lahan.
       </div>
 

@@ -7,7 +7,9 @@ use Database\Seeders\CoffeeMenuSeeder;
 use Database\Seeders\CoffeePhase4MenuSeeder;
 use Database\Seeders\CoffeePhase5MenuSeeder;
 use Database\Seeders\CoffeePhase6MenuSeeder;
+use Database\Seeders\CoffeeRobustaOnlySeeder;
 use Database\Seeders\CoffeeRolesSeeder;
+use Database\Seeders\CoffeeWarehouseMenuSeeder;
 use Database\Seeders\MenuCleanupSeeder;
 use Database\Seeders\RoleAndMenuSeeder;
 use Database\Seeders\SettingSeeder;
@@ -25,9 +27,11 @@ class DemoDataSeeder extends Seeder
             CoffeeRolesSeeder::class,
             CoffeeMenuSeeder::class,
             CoffeeMasterSeeder::class,
+            CoffeeRobustaOnlySeeder::class,
             CoffeePhase4MenuSeeder::class,
             CoffeePhase5MenuSeeder::class,
             CoffeePhase6MenuSeeder::class,
+            CoffeeWarehouseMenuSeeder::class,
             MenuCleanupSeeder::class,
             SettingSeeder::class,
             UserSeeder::class,

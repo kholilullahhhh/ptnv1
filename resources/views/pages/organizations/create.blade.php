@@ -89,7 +89,7 @@
                         <div class="col-md-12 mb-3">
                            <label class="form-label" for="name">Nama Organisasi <span class="text-danger">*</span></label>
                            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
-                              name="name" value="{{ old('name') }}" placeholder="Contoh: Koperasi Kopi Gayo Sejahtera"
+                              name="name" value="{{ old('name') }}" placeholder="Contoh: Koperasi Kopi Lampung Sejahtera"
                               required>
                            @error('name')
                               <div class="invalid-feedback">{{ $message }}</div>

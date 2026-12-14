@@ -48,6 +48,7 @@ test('legacy seeded account can log in with password', function () {
     Role::firstOrCreate(['slug' => 'super-admin'], ['name' => 'Super Admin']);
     Role::firstOrCreate(['slug' => 'admin'], ['name' => 'Admin']);
     Role::firstOrCreate(['slug' => 'user'], ['name' => 'User']);
+    Role::firstOrCreate(['slug' => 'collector'], ['name' => 'Collector']);
 
     $this->seed(UserSeeder::class);
 
