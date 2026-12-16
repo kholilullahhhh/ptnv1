@@ -365,12 +365,12 @@ test('land pages render with the map editor and status legend', function () {
         ->assertSee('Peta Sebaran Lahan')
         ->assertSee('lands-overview-map', false);
 
-    // Petani memakai form ringkas tanpa peta/polygon.
+    // Petani memakai form ringkas tanpa peta/polygon, luas, titik, dan foto.
     $this->actingAs($farmer)
         ->get(route('lands.create'))
         ->assertOk()
         ->assertSee('Data Lahan Saya')
-        ->assertSee('Perkiraan Luas')
+        ->assertDontSee('Perkiraan Luas')
         ->assertSee('Simpan & Ajukan Verifikasi', false)
         ->assertDontSee('land-editor-map', false);
 

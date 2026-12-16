@@ -20,7 +20,7 @@
          <div class="alert alert-success d-flex gap-2 align-items-start">
             <i class="ri-information-line ri-lg"></i>
             <div>
-               <strong>Cukup isi nama lahan, perkiraan luas, dan titik lokasi.</strong>
+               <strong>Cukup isi nama lahan. Luas, titik lokasi, dan foto dilengkapi collector saat verifikasi.</strong>
                <div class="small mb-0">
                   Collector akan melengkapi klon, batas lahan, dan data lainnya sekaligus memverifikasi.
                   Setelah dikirim, lahan berstatus <em>Menunggu Verifikasi</em>.
@@ -83,6 +83,7 @@
                      <th>Petani</th>
                      <th>Klon</th>
                      <th>Luas</th>
+                     <th>Ketinggian</th>
                      <th>Batas</th>
                      <th>Status</th>
                      <th class="text-center">Aksi</th>
@@ -107,6 +108,7 @@
                               <div class="small text-muted">{{ number_format((float) $land->calculated_area_sqm, 0, ',', '.') }} m²</div>
                            @endif
                         </td>
+                        <td>{{ $land->altitude_label ?? '-' }}</td>
                         <td>
                            @if ($land->hasBoundary())
                               <span class="badge bg-label-success"><i class="ri-shape-line me-1"></i>Polygon</span>

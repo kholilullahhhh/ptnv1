@@ -59,14 +59,13 @@ function lffSquare(): array
     ];
 }
 
-test('farmer input only needs name and estimated area then goes to verification queue', function () {
+test('farmer input only needs land name then goes to verification queue', function () {
     $farmer = lffUser('farmer');
 
     $this->actingAs($farmer)
         ->post(route('lands.store'), [
             'farmer_id' => $farmer->id,
             'name' => 'Kebun Belakang Rumah',
-            'area_hectares' => 0.4,
         ])
         ->assertRedirect(route('lands.index'))
         ->assertSessionHas('success');
@@ -77,7 +76,9 @@ test('farmer input only needs name and estimated area then goes to verification 
         ->and($land->submitted_at)->not->toBeNull()
         ->and($land->variety_id)->toBeNull()
         ->and($land->hasBoundary())->toBeFalse()
-        ->and((float) $land->area_hectares)->toBe(0.4);
+        ->and((float) $land->area_hectares)->toBe(0.0)
+        ->and($land->latitude)->toBeNull()
+        ->and($land->photos)->toBeNull();
 });
 
 test('farmer simple form hides advanced fields and polygon editor', function () {
@@ -89,8 +90,11 @@ test('farmer simple form hides advanced fields and polygon editor', function () 
         ->get(route('lands.create'))
         ->assertOk()
         ->assertSee('Data Lahan Saya')
-        ->assertSee('Lokasi Saya')
         ->assertSee('Simpan & Ajukan Verifikasi', false)
+        ->assertDontSee('Perkiraan Luas')
+        ->assertDontSee('Titik Lokasi')
+        ->assertDontSee('Foto Lahan')
+        ->assertDontSee('Lokasi Saya')
         ->assertDontSee('Jenis Kopi')
         ->assertDontSee('Gambar Polygon')
         ->assertDontSee('land-editor-map', false);
@@ -142,6 +146,7 @@ test('collector completes land data and verifies it in one submission', function
             'area_hectares' => 0.6,
             'variety_id' => $variety->id,
             'planting_year' => 2020,
+            'altitude_mdpl' => 1250,
             'plant_count' => 420,
             'boundary_geojson' => json_encode(lffSquare()),
             'action' => 'approve',
@@ -157,6 +162,8 @@ test('collector completes land data and verifies it in one submission', function
     expect($land->status)->toBe('verified')
         ->and($land->variety_id)->toBe($variety->id)
         ->and($land->planting_year)->toBe(2020)
+        ->and((float) $land->altitude_mdpl)->toBe(1250.0)
+        ->and($land->altitude_label)->toBe('1.250 mdpl')
         ->and($land->plant_count)->toBe(420)
         ->and($land->hasBoundary())->toBeTrue()
         ->and((float) $land->calculated_area_hectare)->toBeGreaterThan(0)
@@ -166,6 +173,31 @@ test('collector completes land data and verifies it in one submission', function
 
     expect(CollectorAssignment::where('land_id', $land->id)->firstOrFail()->status)->toBe('completed')
         ->and(LandVerification::where('land_id', $land->id)->count())->toBe(1);
+});
+
+test('land altitude above maximum is rejected on survey', function () {
+    $farmer = lffUser('farmer');
+    $collector = lffUser('collector');
+    $land = lffLand($farmer);
+
+    CollectorAssignment::create([
+        'land_id' => $land->id,
+        'collector_id' => $collector->id,
+        'assigned_by' => $collector->id,
+        'status' => 'assigned',
+        'assigned_at' => now(),
+    ]);
+
+    $this->actingAs($collector)
+        ->post(route('lands.survey.store', $land->id), [
+            'name' => $land->name,
+            'area_hectares' => 0.5,
+            'altitude_mdpl' => 6000,
+            'action' => 'approve',
+            'report' => 'Uji validasi ketinggian.',
+            'checked_area' => 0.5,
+        ])
+        ->assertSessionHasErrors('altitude_mdpl');
 });
 
 test('approving a land without coffee variety is rejected', function () {

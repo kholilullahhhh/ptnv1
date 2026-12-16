@@ -53,6 +53,7 @@ class FarmerLand extends Model
         'boundary_updated_at',
         'variety_id',
         'planting_year',
+        'altitude_mdpl',
         'photos',
         'status',
         'submitted_at',
@@ -70,6 +71,7 @@ class FarmerLand extends Model
         'calculated_area_sqm' => 'decimal:2',
         'calculated_area_hectare' => 'decimal:4',
         'plant_count' => 'integer',
+        'altitude_mdpl' => 'decimal:2',
         'detail_geojson' => 'array',
         'boundary_updated_at' => 'datetime',
         'photos' => 'array',
@@ -108,6 +110,18 @@ class FarmerLand extends Model
     public function completedBy()
     {
         return $this->belongsTo(User::class, 'completed_by');
+    }
+
+    /**
+     * Label ketinggian lahan, mis. "1.250 mdpl". Null bila belum diisi.
+     */
+    public function getAltitudeLabelAttribute(): ?string
+    {
+        if ($this->altitude_mdpl === null) {
+            return null;
+        }
+
+        return number_format((float) $this->altitude_mdpl, 0, ',', '.') . ' mdpl';
     }
 
     /**

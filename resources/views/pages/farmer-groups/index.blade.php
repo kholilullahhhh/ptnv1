@@ -51,7 +51,7 @@
                         <tr>
                            <td>{{ $loop->iteration }}</td>
                            <td>
-                              <span class="fw-bold">{{ $group->name }}</span>
+                              <a href="{{ route('farmer-groups.show', $group->id) }}" class="fw-bold">{{ $group->name }}</a>
                               @if ($group->founded_at)
                                  <br><small class="text-muted">Berdiri {{ $group->founded_at->format('d M Y') }}</small>
                               @endif
@@ -77,6 +77,7 @@
                            </td>
                            <td class="text-center">
                               <div class="d-flex justify-content-center gap-2">
+                                 <a href="{{ route('farmer-groups.show', $group->id) }}" class="btn btn-sm btn-outline-info" data-bs-toggle="tooltip" title="Lihat Anggota"><i class="ri-eye-line"></i></a>
                                  <a href="{{ route('farmer-groups.edit', $group->id) }}"
                                     class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="Edit">
                                     <i class="ri-pencil-line"></i>

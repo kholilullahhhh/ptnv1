@@ -84,4 +84,9 @@ it('seeds demo data idempotently for all roles', function () {
         }
     }
     expect($minDistanceKm)->toBeGreaterThan(5.0);
+
+    // Setiap lahan demo memiliki ketinggian (mdpl) sesuai wilayahnya.
+    expect($lands->whereNull('altitude_mdpl'))->toBeEmpty()
+        ->and((float) $lands->max('altitude_mdpl'))->toBeGreaterThan(500.0)
+        ->and((float) $lands->min('altitude_mdpl'))->toBeLessThan(200.0);
 });

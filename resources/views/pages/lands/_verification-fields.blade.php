@@ -11,8 +11,8 @@
    <div class="card-body">
       <div class="alert alert-info small">
          <i class="ri-information-line me-1"></i>
-         Petani hanya mengisi nama, luas perkiraan, foto, dan titik lokasi. Lengkapi klon, tahun tanam,
-         jumlah tanaman, dan batas polygon di sini sebelum menyetujui lahan.
+         Petani hanya mengisi nama lahan. Lengkapi luas, titik lokasi, foto, klon, tahun tanam,
+         jumlah tanaman, ketinggian (mdpl), dan batas polygon di sini sebelum menyetujui lahan.
       </div>
 
       <input type="hidden" name="land_id" value="{{ $land->id }}">

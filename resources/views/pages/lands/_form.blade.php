@@ -129,6 +129,18 @@
                   </div>
 
                   <div class="col-md-6 mb-3">
+                     <label class="form-label" for="altitude_mdpl">Ketinggian (mdpl)</label>
+                     <input type="number" min="0" max="5000" step="1"
+                        class="form-control @error('altitude_mdpl') is-invalid @enderror" id="altitude_mdpl"
+                        name="altitude_mdpl" value="{{ old('altitude_mdpl', $land->altitude_mdpl ?? '') }}"
+                        placeholder="Contoh: 850">
+                     <div class="form-text">Ketinggian lahan di atas permukaan laut (meter). Diisi collector saat survei bila belum ada.</div>
+                     @error('altitude_mdpl')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                     @enderror
+                  </div>
+
+                  <div class="col-md-6 mb-3">
                      <label class="form-label" for="area_hectares">Luas (ha) <span class="text-danger">*</span></label>
                      <input type="number" step="0.01" min="0"
                         class="form-control @error('area_hectares') is-invalid @enderror" id="area_hectares"

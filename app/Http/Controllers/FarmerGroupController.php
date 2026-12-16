@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResponseHelper;
 use App\Http\Requests\FarmerGroupRequest;
 use App\Models\FarmerGroup;
+use App\Models\FarmerProfile;
 use App\Services\FarmerGroupService;
 use Illuminate\Http\Request;
 
@@ -19,6 +20,26 @@ class FarmerGroupController extends Controller
         $groups = $this->service->getPaginated($request->all());
 
         return view('pages.farmer-groups.index', compact('groups'));
+    }
+
+    public function show(int $id)
+    {
+        $group = FarmerGroup::with(['leader', 'profiles.user'])
+            ->withCount('profiles')
+            ->findOrFail($id);
+
+        // Petani hanya boleh melihat kelompoknya sendiri.
+        $user = auth()->user();
+        if (($user->role->slug ?? '') === 'farmer') {
+            $ownGroupId = FarmerProfile::where('user_id', $user->id)->value('farmer_group_id');
+            abort_unless((int) $ownGroupId === $group->id, 403, 'Anda hanya dapat melihat kelompok Anda sendiri.');
+        }
+
+        $members = $group->profiles
+            ->sortBy(fn ($profile) => $profile->user->name ?? '')
+            ->values();
+
+        return view('pages.farmer-groups.show', compact('group', 'members'));
     }
 
     public function create()

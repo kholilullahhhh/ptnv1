@@ -47,6 +47,7 @@ class DemoDataSeeder extends Seeder
             DemoTradingSeeder::class,
             DemoContractPaymentSeeder::class,
             DemoNotificationSeeder::class,
+            DemoStockGudangSeeder::class,
         ]);
     }
 }

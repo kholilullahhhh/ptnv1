@@ -34,6 +34,10 @@ class LandService extends BaseService
         $data['submitted_at'] = $data['status'] === 'submitted' ? now() : null;
         $data = $this->applyGeospatialData($data);
 
+        // Petani tidak mengisi luas (dilengkapi collector saat survei), jadi
+        // default 0 agar kolom NOT NULL terpenuhi sebelum diverifikasi.
+        $data['area_hectares'] = $data['area_hectares'] ?? 0;
+
         $land = parent::create($data);
 
         if ($land->hasBoundary()) {

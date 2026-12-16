@@ -16,6 +16,25 @@
 @section('og_type', 'website')
 
 @section('content')
+{{-- CSS slideshow hero inline: animasi tetap jalan walau build Vite di hosting stale/belum diperbarui. --}}
+<style>
+  .public-landing .lp-hero-slide { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; opacity:0; animation:lp-hero-cycle 15s ease-in-out infinite; will-change:opacity,transform; }
+  .public-landing .lp-hero-slide:nth-child(2) { animation-delay:3s; }
+  .public-landing .lp-hero-slide:nth-child(3) { animation-delay:6s; }
+  .public-landing .lp-hero-slide:nth-child(4) { animation-delay:9s; }
+  .public-landing .lp-hero-slide:nth-child(5) { animation-delay:12s; }
+  @keyframes lp-hero-cycle {
+    0% { opacity:0; transform:scale(1.06); }
+    6% { opacity:1; }
+    20% { opacity:1; }
+    26% { opacity:0; transform:scale(1.13); }
+    100% { opacity:0; transform:scale(1.13); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .public-landing .lp-hero-slide { animation:none; opacity:0; }
+    .public-landing .lp-hero-slide:first-child { opacity:1; }
+  }
+</style>
 <section id="hero" class="lp-hero">
   <div class="lp-hero-bg" aria-hidden="true">
     <img class="lp-hero-slide" src="{{ asset('images/landing/hero-slide-origin.jpg') }}" alt="" fetchpriority="high">

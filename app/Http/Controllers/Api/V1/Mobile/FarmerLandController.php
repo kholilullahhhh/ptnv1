@@ -153,6 +153,7 @@ class FarmerLandController extends Controller
             'detail_geojson'      => ['nullable', 'array'],
             'variety_id'          => ['nullable', 'exists:clones,id'],
             'planting_year'       => ['nullable', 'integer', 'min:1900', 'max:' . (date('Y') + 1)],
+            'altitude_mdpl'       => ['nullable', 'numeric', 'min:0', 'max:5000'],
             'photos'              => ['nullable', 'array'],
             'photos.*'            => ['string'],
         ]);

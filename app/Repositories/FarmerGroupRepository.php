@@ -21,9 +21,18 @@ class FarmerGroupRepository extends BaseRepository implements FarmerGroupReposit
         $sortOrder = $request['sort_order'] ?? 'asc';
         $search = $request['search'] ?? null;
 
-        return $this->model
+        $query = $this->model
             ->with('leader')
-            ->withCount('profiles')
+            ->withCount('profiles');
+
+        // Petani hanya melihat kelompoknya sendiri.
+        $user = auth()->user();
+        if ($user && ($user->role->slug ?? '') === 'farmer') {
+            $ownGroupId = \App\Models\FarmerProfile::where('user_id', $user->id)->value('farmer_group_id');
+            $query->where('id', $ownGroupId ?? 0);
+        }
+
+        return $query
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', '%' . $search . '%')
