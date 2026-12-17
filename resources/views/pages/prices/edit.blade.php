@@ -11,7 +11,7 @@
                <div class="col-md-4 mb-3"><label class="form-label">Komoditas <span class="text-danger">*</span></label>
                   <select class="form-select @error('commodity_id') is-invalid @enderror" name="commodity_id" required>@foreach($commodities as $c)<option value="{{ $c->id }}" {{ old('commodity_id',$price->commodity_id)==$c->id?'selected':'' }}>{{ $c->name }}</option>@endforeach</select>@error('commodity_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                </div>
-               <div class="col-md-4 mb-3"><label class="form-label">Varietas</label>
+               <div class="col-md-4 mb-3"><label class="form-label">Klon</label>
                   <select class="form-select @error('variety_id') is-invalid @enderror" name="variety_id"><option value="">Semua</option>@foreach($varieties as $v)<option value="{{ $v->id }}" {{ old('variety_id',$price->variety_id)==$v->id?'selected':'' }}>{{ $v->name }}</option>@endforeach</select>@error('variety_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                </div>
                <div class="col-md-4 mb-3"><label class="form-label">Sumber <span class="text-danger">*</span></label>

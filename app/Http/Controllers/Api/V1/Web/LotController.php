@@ -52,7 +52,7 @@ class LotController extends Controller
             'success' => true,
             'data'    => [
                 'commodities' => CoffeeCommodity::where('is_active', true)->orderBy('name')->get(),
-                'varieties'   => CoffeeVariety::where('is_active', true)->orderBy('name')->get(),
+                'varieties'   => CoffeeVariety::where('is_active', true)->orderBy('klon')->get(),
                 'grades'      => CoffeeGrade::where('is_active', true)->orderBy('sort_order')->get(),
                 'owners'      => $owners,
             ],

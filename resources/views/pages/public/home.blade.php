@@ -8,21 +8,46 @@
   $registrationEnabled = $auth['registrationEnabled'] ?? (get_setting('allow_registration', '1') === '1');
 @endphp
 
-@section('title', 'COFTRACE — From Origin to Global Trade')
+@section('title', 'COFTRACE — Dari Origin hingga Perdagangan Global')
 @section('meta_description', 'COFTRACE adalah platform B2B perdagangan kopi terintegrasi yang menghubungkan petani, collector, kelompok, koperasi, dan eksportir melalui harga acuan global, verifikasi asal, standar kualitas, dan keterlacakan komoditas kopi.')
-@section('og_title', 'COFTRACE — From Origin to Global Trade')
-@section('og_description', 'Platform B2B perdagangan kopi terintegrasi untuk transparansi harga, verifikasi asal, kualitas, dan keterlacakan dari origin hingga global trade.')
+@section('og_title', 'COFTRACE — Dari Origin hingga Perdagangan Global')
+@section('og_description', 'Platform B2B perdagangan kopi terintegrasi untuk transparansi harga, verifikasi asal, kualitas, dan keterlacakan dari origin hingga perdagangan global.')
 @section('og_image', asset('images/landing/hero-coffee-plantation.jpg'))
 @section('og_type', 'website')
 
 @section('content')
+{{-- CSS slideshow hero inline: animasi tetap jalan walau build Vite di hosting stale/belum diperbarui. --}}
+<style>
+  .public-landing .lp-hero-slide { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; opacity:0; animation:lp-hero-cycle 15s ease-in-out infinite; will-change:opacity,transform; }
+  .public-landing .lp-hero-slide:nth-child(2) { animation-delay:3s; }
+  .public-landing .lp-hero-slide:nth-child(3) { animation-delay:6s; }
+  .public-landing .lp-hero-slide:nth-child(4) { animation-delay:9s; }
+  .public-landing .lp-hero-slide:nth-child(5) { animation-delay:12s; }
+  @keyframes lp-hero-cycle {
+    0% { opacity:0; transform:scale(1.06); }
+    6% { opacity:1; }
+    20% { opacity:1; }
+    26% { opacity:0; transform:scale(1.13); }
+    100% { opacity:0; transform:scale(1.13); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .public-landing .lp-hero-slide { animation:none; opacity:0; }
+    .public-landing .lp-hero-slide:first-child { opacity:1; }
+  }
+</style>
 <section id="hero" class="lp-hero">
-  <div class="lp-hero-bg" role="img" aria-label="Perkebunan kopi dengan lanskap hijau" style="background-image: url('{{ asset('images/landing/hero-coffee-plantation.jpg') }}');"></div>
+  <div class="lp-hero-bg" aria-hidden="true">
+    <img class="lp-hero-slide" src="{{ asset('images/landing/hero-slide-origin.jpg') }}" alt="" fetchpriority="high">
+    <img class="lp-hero-slide" src="{{ asset('images/landing/hero-slide-cherries.jpg') }}" alt="" loading="lazy" decoding="async">
+    <img class="lp-hero-slide" src="{{ asset('images/landing/hero-slide-inspect.jpg') }}" alt="" loading="lazy" decoding="async">
+    <img class="lp-hero-slide" src="{{ asset('images/landing/hero-slide-warehouse.jpg') }}" alt="" loading="lazy" decoding="async">
+    <img class="lp-hero-slide" src="{{ asset('images/landing/hero-coffee-plantation.jpg') }}" alt="" loading="lazy" decoding="async">
+  </div>
   <div class="lp-hero-overlay"></div>
   <div class="container">
     <div class="lp-hero-content">
-      <span class="lp-eyebrow">Premium Coffee Trading Platform</span>
-      <h1 class="lp-hero-title">From Origin to <em>Global Trade</em>.</h1>
+      <span class="lp-eyebrow">Platform Perdagangan Kopi Premium</span>
+      <h1 class="lp-hero-title">Dari Origin hingga <em>Perdagangan Global</em>.</h1>
       <p class="lp-hero-desc">COFTRACE menghubungkan petani, collector, kelompok, koperasi, dan eksportir dalam satu ekosistem B2B yang menghadirkan transparansi harga acuan, verifikasi asal, standar kualitas, dan keterlacakan komoditas kopi.</p>
       <div class="lp-hero-actions">
         @if($isAuth)
@@ -36,7 +61,7 @@
       <ul class="lp-hero-points">
         <li><i class="ri-line-chart-line"></i><span>Harga acuan transparan</span></li>
         <li><i class="ri-verified-badge-line"></i><span>Asal terverifikasi</span></li>
-        <li><i class="ri-route-line"></i><span>Traceability end-to-end</span></li>
+        <li><i class="ri-route-line"></i><span>Keterlacakan menyeluruh</span></li>
       </ul>
     </div>
     <div class="lp-hero-card-wrap">
@@ -113,7 +138,7 @@
               <tbody>
                 @forelse($latestPrices as $price)
                   <tr>
-                    <td><div class="fw-semibold">{{ $price->commodity?->name ?? '-' }}</div><small class="text-muted">{{ $price->variety?->name ?? 'Semua varietas' }}</small></td>
+                    <td><div class="fw-semibold">{{ $price->commodity?->name ?? '-' }}</div><small class="text-muted">{{ $price->variety?->name ?? 'Semua klon' }}</small></td>
                     <td class="lp-price">{{ number_format((float) $price->price, 2) }}</td>
                     <td>{{ $price->currency }}</td>
                     <td>{{ $price->unit }}</td>

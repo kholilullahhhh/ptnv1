@@ -27,7 +27,7 @@
                         <div class="col-md-12 mb-3">
                            <label class="form-label" for="name">Nama Komoditas <span class="text-danger">*</span></label>
                            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
-                              name="name" value="{{ old('name') }}" placeholder="Contoh: Arabica" required>
+                              name="name" value="{{ old('name') }}" placeholder="Contoh: Robusta" required>
                            @error('name')
                               <div class="invalid-feedback">{{ $message }}</div>
                            @enderror

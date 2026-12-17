@@ -155,7 +155,7 @@ test('lot code is unique per day sequence', function () {
 
 test('price calculation produces indicative snapshot (W4)', function () {
     $admin = phase4User('admin');
-    $commodity = CoffeeCommodity::where('slug', 'arabica')->firstOrFail();
+    $commodity = CoffeeCommodity::where('slug', 'robusta')->firstOrFail();
 
     $globalPrice = GlobalPrice::create([
         'commodity_id' => $commodity->id,

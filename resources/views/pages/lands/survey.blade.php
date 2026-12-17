@@ -43,7 +43,7 @@
             <div>
                <strong>Anda mengambil tugas survei lahan ini.</strong>
                <div class="small mb-0">
-                  Lengkapi data yang belum diisi petani (varietas, tahun tanam, jumlah tanaman, batas lahan),
+                  Lengkapi data yang belum diisi petani (luas, titik lokasi, foto, klon, tahun tanam, jumlah tanaman, ketinggian, batas lahan),
                   lalu catat hasil verifikasi di bagian bawah. Jika lahan sudah ditangani collector lain,
                   sistem akan menolak pengambilan tugas.
                </div>

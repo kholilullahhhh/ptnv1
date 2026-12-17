@@ -8,7 +8,14 @@ use App\Models\User;
 test('public landing page is accessible', function () {
     $response = $this->get('/');
     $response->assertOk();
-    $response->assertSee('From Origin to');
+    $response->assertSee('Dari Origin hingga');
+    $response->assertSee('Platform Perdagangan Kopi Premium');
+    $response->assertDontSee('Premium Coffee Trading Platform');
+    $response->assertDontSee('From Origin to');
+    // Hero memakai slideshow 5 foto baru dengan crossfade halus.
+    expect(substr_count($response->getContent(), 'class="lp-hero-slide"'))->toBe(5);
+    $response->assertDontSee('<video', false);
+    $response->assertDontSee('hero-coffee.mp4', false);
     $response->assertSee('Harga Acuan Global');
 });
 
@@ -38,7 +45,7 @@ test('landing page renders workflow and benefits sections', function () {
 
 test('public landing pages expose the requested seven routes', function () {
     $routes = [
-        ['/', 'Beranda', 'From Origin to'],
+        ['/', 'Beranda', 'Dari Origin hingga'],
         ['/tentang', 'Tentang', 'Kepercayaan'],
         ['/harga-acuan', 'Harga Acuan', 'Referensi pasar'],
         ['/ekosistem', 'Ekosistem', 'enam aktor'],
@@ -78,7 +85,7 @@ test('pricing page shows empty state when no global price is available', functio
 });
 
 test('pricing page renders global reference prices from database', function () {
-    $commodity = CoffeeCommodity::create(['name' => 'Arabica']);
+    $commodity = CoffeeCommodity::create(['name' => 'Robusta']);
     $createdBy = User::factory()->create()->id;
 
     GlobalPrice::create([
@@ -95,7 +102,7 @@ test('pricing page renders global reference prices from database', function () {
 
     $this->get('/harga-acuan')
         ->assertOk()
-        ->assertSee('Arabica')
+        ->assertSee('Robusta')
         ->assertSee('Indikatif')
         ->assertSee('bukan harga transaksi');
 });

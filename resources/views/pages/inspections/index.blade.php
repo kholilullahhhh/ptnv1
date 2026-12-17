@@ -7,7 +7,9 @@
    <div class="container-xxl flex-grow-1 container-p-y">
       <div class="d-flex justify-content-between align-items-center mb-4">
          <h4 class="fw-bold mb-0"><span class="text-muted fw-light">Lahan & Produksi /</span> Inspeksi Kualitas</h4>
-         <a href="{{ route('inspections.create') }}" class="btn btn-primary"><i class="ri-add-line me-1"></i> Catat Inspeksi</a>
+         @if (auth()->user()->hasPermission('inspections.index', 'create'))
+            <a href="{{ route('inspections.create') }}" class="btn btn-primary"><i class="ri-add-line me-1"></i> Catat Inspeksi</a>
+         @endif
       </div>
       <div class="card">
          <div class="card-body">

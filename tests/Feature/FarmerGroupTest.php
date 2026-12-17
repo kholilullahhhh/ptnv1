@@ -195,3 +195,108 @@ test('farmer with read grant can list groups but not create them', function () {
     $this->actingAs($user)->get(route('farmer-groups.index'))->assertOk();
     $this->actingAs($user)->get(route('farmer-groups.create'))->assertStatus(403);
 });
+
+test('admin can view group detail with its member list', function () {
+    $admin = farmerGroupAdmin();
+    $leader = farmerRoleUser();
+    $member = farmerRoleUser();
+
+    $this->actingAs($admin)->post(route('farmer-groups.store'), [
+        'name' => 'Kelompok Detail',
+        'leader_user_id' => $leader->id,
+        'village' => 'Desa Detail',
+        'district' => 'Kabupaten Tanggamus, Lampung',
+        'status' => 'active',
+    ])->assertRedirect(route('farmer-groups.index'));
+
+    $group = FarmerGroup::where('name', 'Kelompok Detail')->firstOrFail();
+    FarmerProfile::create([
+        'user_id' => $member->id,
+        'farmer_group_id' => $group->id,
+        'nik' => '3276000000000099',
+        'phone' => '081200000099',
+        'joined_at' => now()->toDateString(),
+    ]);
+
+    $this->withoutVite();
+
+    $this->actingAs($admin)
+        ->get(route('farmer-groups.show', $group->id))
+        ->assertOk()
+        ->assertSee('Anggota Kelompok')
+        ->assertSee($leader->name)
+        ->assertSee($member->name)
+        ->assertSee('Ketua');
+});
+
+test('farmer only sees members of their own group', function () {
+    $farmerRole = grantFarmerGroupMenu('farmer', [false, true, false, false]);
+
+    $farmersMenu = Menu::firstOrCreate(['slug' => 'farmers.index'], [
+        'name' => 'Data Petani',
+        'path' => 'farmers',
+        'order_no' => 3,
+    ]);
+    DB::table('role_menu')->updateOrInsert(
+        ['role_id' => $farmerRole->id, 'menu_id' => $farmersMenu->id],
+        [
+            'can_create' => false,
+            'can_read' => true,
+            'can_update' => false,
+            'can_delete' => false,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]
+    );
+
+    $leaderA = User::factory()->create(['role_id' => $farmerRole->id]);
+    $memberA = User::factory()->create(['role_id' => $farmerRole->id]);
+    $leaderB = User::factory()->create(['role_id' => $farmerRole->id]);
+    $memberB = User::factory()->create(['role_id' => $farmerRole->id]);
+
+    $groupA = FarmerGroup::create([
+        'name' => 'Kelompok Saya',
+        'leader_user_id' => $leaderA->id,
+        'status' => 'active',
+    ]);
+    $groupB = FarmerGroup::create([
+        'name' => 'Kelompok Lain',
+        'leader_user_id' => $leaderB->id,
+        'status' => 'active',
+    ]);
+
+    foreach ([[$leaderA, $groupA, '3276000000000001'], [$memberA, $groupA, '3276000000000002'], [$leaderB, $groupB, '3276000000000003'], [$memberB, $groupB, '3276000000000004']] as [$user, $group, $nik]) {
+        FarmerProfile::create([
+            'user_id' => $user->id,
+            'farmer_group_id' => $group->id,
+            'nik' => $nik,
+            'joined_at' => now()->toDateString(),
+        ]);
+    }
+
+    $this->withoutVite();
+
+    // Daftar petani: hanya anggota kelompok sendiri.
+    $this->actingAs($leaderA)
+        ->get(route('farmers.index'))
+        ->assertOk()
+        ->assertSee($memberA->name)
+        ->assertDontSee($memberB->name);
+
+    // Daftar kelompok: hanya kelompok sendiri.
+    $this->actingAs($leaderA)
+        ->get(route('farmer-groups.index'))
+        ->assertOk()
+        ->assertSee('Kelompok Saya')
+        ->assertDontSee('Kelompok Lain');
+
+    // Detail kelompok lain ditolak; kelompok sendiri boleh.
+    $this->actingAs($leaderA)
+        ->get(route('farmer-groups.show', $groupB->id))
+        ->assertForbidden();
+
+    $this->actingAs($leaderA)
+        ->get(route('farmer-groups.show', $groupA->id))
+        ->assertOk()
+        ->assertSee($memberA->name);
+});

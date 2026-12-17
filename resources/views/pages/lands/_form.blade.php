@@ -94,7 +94,7 @@
                      <label class="form-label" for="variety_id">Jenis Kopi</label>
                      <select class="form-select @error('variety_id') is-invalid @enderror" id="variety_id"
                         name="variety_id">
-                        <option value="">Pilih Varietas</option>
+                        <option value="">Pilih Klon</option>
                         @foreach ($varieties as $variety)
                            <option value="{{ $variety->id }}"
                               {{ (string) old('variety_id', $land->variety_id ?? '') === (string) $variety->id ? 'selected' : '' }}>
@@ -124,6 +124,18 @@
                         name="plant_count" value="{{ old('plant_count', $land->plant_count ?? '') }}">
                      <div class="form-text">Opsional, isi jika data jumlah tanaman tersedia.</div>
                      @error('plant_count')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                     @enderror
+                  </div>
+
+                  <div class="col-md-6 mb-3">
+                     <label class="form-label" for="altitude_mdpl">Ketinggian (mdpl)</label>
+                     <input type="number" min="0" max="5000" step="1"
+                        class="form-control @error('altitude_mdpl') is-invalid @enderror" id="altitude_mdpl"
+                        name="altitude_mdpl" value="{{ old('altitude_mdpl', $land->altitude_mdpl ?? '') }}"
+                        placeholder="Contoh: 850">
+                     <div class="form-text">Ketinggian lahan di atas permukaan laut (meter). Diisi collector saat survei bila belum ada.</div>
+                     @error('altitude_mdpl')
                         <div class="invalid-feedback">{{ $message }}</div>
                      @enderror
                   </div>

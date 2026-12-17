@@ -16,7 +16,7 @@
             <form method="GET" action="{{ route('lots.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
                <div class="input-group" style="max-width: 420px;">
                   <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
-                  <input type="search" name="search" class="form-control" placeholder="Cari kode lot, pemilik, komoditas, atau varietas..."
+                  <input type="search" name="search" class="form-control" placeholder="Cari kode lot, pemilik, komoditas, atau klon..."
                      value="{{ request('search') }}" aria-label="Cari lot">
                </div>
                <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
@@ -26,7 +26,7 @@
             </form>
             <div class="table-responsive">
             <table class="table table-hover">
-               <thead><tr><th>Kode</th><th>Pemilik</th><th>Komoditas</th><th>Varietas</th><th>Grade</th><th>Qty (kg)</th><th>Sisa (kg)</th><th>Status</th><th class="text-center">Aksi</th></tr></thead>
+               <thead><tr><th>Kode</th><th>Pemilik</th><th>Komoditas</th><th>Klon</th><th>Grade</th><th>Qty (kg)</th><th>Sisa (kg)</th><th>Status</th><th class="text-center">Aksi</th></tr></thead>
                <tbody>
                   @forelse($lots as $lot)
                      @php

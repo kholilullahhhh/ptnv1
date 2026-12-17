@@ -26,7 +26,7 @@ class CoffeeMenuSeeder extends Seeder
                 'name' => 'Master Data',
                 'icon' => 'ri-database-2-line',
                 'path' => null,
-                'order_no' => 6,
+                'order_no' => 2,
                 'is_active' => true,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -107,11 +107,12 @@ class CoffeeMenuSeeder extends Seeder
             $grant($roleSlug, 'organizations.index', ...$full);
         }
 
-        // Data Petani: admin CRUD; kelompok & koperasi baca (daftar pemasok)
+        // Data Petani: admin CRUD; kelompok & koperasi baca (daftar pemasok);
+        // petani baca terbatas anggota kelompoknya sendiri (scoped di repository).
         foreach ($adminRoles as $roleSlug) {
             $grant($roleSlug, 'farmers.index', ...$full);
         }
-        foreach (['kelompok', 'cooperative'] as $roleSlug) {
+        foreach (['kelompok', 'cooperative', 'farmer'] as $roleSlug) {
             $grant($roleSlug, 'farmers.index', ...$read);
         }
 

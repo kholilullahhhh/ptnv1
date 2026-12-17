@@ -16,7 +16,7 @@
             <form method="GET" action="{{ route('harvests.index') }}" class="d-flex flex-column flex-md-row gap-2 mb-3">
                <div class="input-group" style="max-width: 420px;">
                   <span class="input-group-text bg-label-secondary border-0"><i class="ri-search-line"></i></span>
-                  <input type="search" name="search" class="form-control" placeholder="Cari petani, lahan, varietas, atau tanggal..."
+                  <input type="search" name="search" class="form-control" placeholder="Cari petani, lahan, klon, atau tanggal..."
                      value="{{ request('search') }}" aria-label="Cari panen">
                </div>
                <button type="submit" class="btn btn-primary"><i class="ri-search-line me-1"></i> Cari</button>
@@ -26,7 +26,7 @@
             </form>
             <div class="table-responsive">
             <table class="table table-hover">
-               <thead><tr><th>#</th><th>Tanggal</th><th>Petani</th><th>Lahan</th><th>Varietas</th><th>Qty (kg)</th><th>Lot</th><th class="text-center">Aksi</th></tr></thead>
+               <thead><tr><th>#</th><th>Tanggal</th><th>Petani</th><th>Lahan</th><th>Klon</th><th>Qty (kg)</th><th>Lot</th><th class="text-center">Aksi</th></tr></thead>
                <tbody>
                   @forelse($harvests as $h)
                      <tr>

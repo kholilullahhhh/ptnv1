@@ -21,7 +21,7 @@ function createPublicPrice(CoffeeCommodity $commodity, array $overrides = []): G
 }
 
 test('public price chart endpoint returns aggregated price history', function () {
-    $commodity = CoffeeCommodity::create(['name' => 'Arabica']);
+    $commodity = CoffeeCommodity::create(['name' => 'Robusta']);
 
     createPublicPrice($commodity, [
         'price' => 3.10,
@@ -40,7 +40,7 @@ test('public price chart endpoint returns aggregated price history', function ()
         ->assertJsonPath('success', true)
         ->assertJsonPath('data.range', '5d')
         ->assertJsonPath('data.rangeLabel', '5 Hari')
-        ->assertJsonPath('data.commodities.0.commodity', 'Arabica')
+        ->assertJsonPath('data.commodities.0.commodity', 'Robusta')
         ->assertJsonPath('data.commodities.0.points.0.price', 3.1)
         ->assertJsonPath('data.commodities.0.points.1.price', 3.4)
         ->assertJsonPath('data.commodities.0.latest.price', 3.4);
@@ -73,7 +73,7 @@ test('public price chart keeps the latest row per day', function () {
 });
 
 test('public price chart range only includes rows inside the window', function () {
-    $commodity = CoffeeCommodity::create(['name' => 'Arabica']);
+    $commodity = CoffeeCommodity::create(['name' => 'Robusta']);
 
     createPublicPrice($commodity, [
         'price' => 1.00,
@@ -94,7 +94,7 @@ test('public price chart range only includes rows inside the window', function (
 });
 
 test('public price chart ignores inactive prices and falls back on invalid ranges', function () {
-    $commodity = CoffeeCommodity::create(['name' => 'Arabica']);
+    $commodity = CoffeeCommodity::create(['name' => 'Robusta']);
 
     createPublicPrice($commodity, ['source' => 'INACTIVE_SOURCE', 'price' => 2.00, 'status' => 'inactive']);
     createPublicPrice($commodity, ['source' => 'ACTIVE_SOURCE', 'price' => 4.00, 'status' => 'active']);
@@ -111,7 +111,7 @@ test('public price chart ignores inactive prices and falls back on invalid range
 });
 
 test('public price chart marks simulated sources', function () {
-    $commodity = CoffeeCommodity::create(['name' => 'Arabica']);
+    $commodity = CoffeeCommodity::create(['name' => 'Robusta']);
 
     createPublicPrice($commodity, [
         'source' => 'SIMULATED_GLOBAL_COFFEE_PRICE',
@@ -133,7 +133,7 @@ test('public price chart returns empty lists when no prices exist', function () 
 });
 
 test('public price chart converts USD prices to rupiah using the latest stored rate', function () {
-    $commodity = CoffeeCommodity::create(['name' => 'Arabica']);
+    $commodity = CoffeeCommodity::create(['name' => 'Robusta']);
 
     ExchangeRate::create([
         'currency' => 'USD',

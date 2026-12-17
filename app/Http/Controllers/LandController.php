@@ -45,7 +45,7 @@ class LandController extends Controller
             $farmers = collect([$user]);
         }
 
-        $varieties = CoffeeVariety::where('is_active', true)->with('commodity')->orderBy('name')->get();
+        $varieties = CoffeeVariety::where('is_active', true)->with('commodity')->orderBy('klon')->get();
 
         // Petani memakai form ringkas; admin/collector memakai form lengkap.
         $simple = $slug === 'farmer';
@@ -108,7 +108,7 @@ class LandController extends Controller
         $land = FarmerLand::findOrFail($id);
         $this->service->assertCanEdit($land);
 
-        $varieties = CoffeeVariety::where('is_active', true)->with('commodity')->orderBy('name')->get();
+        $varieties = CoffeeVariety::where('is_active', true)->with('commodity')->orderBy('klon')->get();
 
         $simple = (auth()->user()->role->slug ?? '') === 'farmer';
 
@@ -156,7 +156,7 @@ class LandController extends Controller
     {
         $this->service->assertCanSurvey($land);
 
-        $varieties = CoffeeVariety::where('is_active', true)->with('commodity')->orderBy('name')->get();
+        $varieties = CoffeeVariety::where('is_active', true)->with('commodity')->orderBy('klon')->get();
 
         return view('pages.lands.survey', compact('land', 'varieties'));
     }

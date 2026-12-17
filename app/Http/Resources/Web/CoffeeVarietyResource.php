@@ -15,6 +15,7 @@ class CoffeeVarietyResource extends JsonResource
         return [
             'id'           => $this->id,
             'commodity_id' => $this->commodity_id,
+            'klon'         => $this->klon,
             'name'         => $this->name,
             'slug'         => $this->slug,
             'description'  => $this->description,

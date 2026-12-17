@@ -126,11 +126,11 @@ test('admin can create a commodity with auto slug', function () {
 test('commodity name cannot be duplicated', function () {
     $admin = makeUserWithRole('super-admin');
 
-    \App\Models\CoffeeCommodity::create(['name' => 'Arabica']);
+    \App\Models\CoffeeCommodity::create(['name' => 'Robusta']);
 
     // Slug di-derive dari nama, jadi duplikasi nama terdeteksi lewat slug
     $this->actingAs($admin)
-        ->post('/commodities', ['name' => 'Arabica'])
+        ->post('/commodities', ['name' => 'Robusta'])
         ->assertSessionHasErrors('slug');
 });
 
@@ -157,47 +157,47 @@ test('admin can update and delete a commodity', function () {
 
 test('variety slug is unique per commodity', function () {
     $admin = makeUserWithRole('super-admin');
-    $a1 = \App\Models\CoffeeCommodity::create(['name' => 'Arabica']);
-    $a2 = \App\Models\CoffeeCommodity::create(['name' => 'Robusta']);
+    $a1 = \App\Models\CoffeeCommodity::create(['name' => 'Robusta']);
+    $a2 = \App\Models\CoffeeCommodity::create(['name' => 'Liberica']);
 
     \App\Models\CoffeeVariety::create([
         'commodity_id' => $a1->id,
-        'name' => 'Gayo',
+        'name' => 'Kartika',
     ]);
 
     // Slug sama pada komoditas berbeda → boleh
     $this->actingAs($admin)
-        ->post('/varieties', ['commodity_id' => $a2->id, 'name' => 'Gayo'])
+        ->post('/varieties', ['commodity_id' => $a2->id, 'name' => 'Kartika'])
         ->assertRedirect(route('varieties.index'));
 
     // Slug sama pada komoditas sama → ditolak
     $this->actingAs($admin)
-        ->post('/varieties', ['commodity_id' => $a1->id, 'name' => 'Gayo'])
+        ->post('/varieties', ['commodity_id' => $a1->id, 'name' => 'Kartika'])
         ->assertSessionHasErrors('slug');
 });
 
 test('grade code is unique per commodity', function () {
     $admin = makeUserWithRole('super-admin');
-    $commodity = \App\Models\CoffeeCommodity::create(['name' => 'Arabica']);
+    $commodity = \App\Models\CoffeeCommodity::create(['name' => 'Robusta']);
 
     $this->actingAs($admin)
-        ->post('/grades', ['commodity_id' => $commodity->id, 'code' => 'A', 'name' => 'Grade A'])
+        ->post('/grades', ['commodity_id' => $commodity->id, 'code' => 'G1', 'name' => 'Grade 1'])
         ->assertRedirect(route('grades.index'));
 
     $this->actingAs($admin)
-        ->post('/grades', ['commodity_id' => $commodity->id, 'code' => 'A', 'name' => 'Duplikat'])
+        ->post('/grades', ['commodity_id' => $commodity->id, 'code' => 'G1', 'name' => 'Duplikat'])
         ->assertSessionHasErrors('code');
 });
 
 test('grade max score cannot be lower than min score', function () {
     $admin = makeUserWithRole('super-admin');
-    $commodity = \App\Models\CoffeeCommodity::create(['name' => 'Arabica']);
+    $commodity = \App\Models\CoffeeCommodity::create(['name' => 'Robusta']);
 
     $this->actingAs($admin)
         ->post('/grades', [
             'commodity_id' => $commodity->id,
-            'code' => 'B',
-            'name' => 'Grade B',
+            'code' => 'G2',
+            'name' => 'Grade 2',
             'min_score' => 80,
             'max_score' => 70,
         ])
@@ -422,9 +422,9 @@ test('coffee seeders are idempotent', function () {
     $this->seed(\Database\Seeders\CoffeeMasterSeeder::class);
 
     $this->assertSame(5, Role::whereIn('slug', ['farmer', 'kelompok', 'collector', 'cooperative', 'exporter'])->count());
-    $this->assertSame(2, \App\Models\CoffeeCommodity::count());
-    $this->assertSame(6, \App\Models\CoffeeVariety::count());
-    $this->assertSame(5, \App\Models\CoffeeGrade::count());
+    $this->assertSame(1, \App\Models\CoffeeCommodity::count());
+    $this->assertSame(2, \App\Models\CoffeeVariety::count());
+    $this->assertSame(2, \App\Models\CoffeeGrade::count());
 
     // Menu master-data + anaknya ada
     $this->assertDatabaseHas('menus', ['slug' => 'master-data']);

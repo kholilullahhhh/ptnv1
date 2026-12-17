@@ -17,7 +17,7 @@
                      <dt class="col-sm-5">Kode</dt><dd class="col-sm-7"><span class="fw-bold">{{ $lot->code }}</span></dd>
                      <dt class="col-sm-5">Pemilik</dt><dd class="col-sm-7">{{ $lot->owner->name ?? '-' }}</dd>
                      <dt class="col-sm-5">Komoditas</dt><dd class="col-sm-7">{{ $lot->commodity->name ?? '-' }}</dd>
-                     <dt class="col-sm-5">Varietas</dt><dd class="col-sm-7">{{ $lot->variety->name ?? '-' }}</dd>
+                     <dt class="col-sm-5">Klon</dt><dd class="col-sm-7">{{ $lot->variety->name ?? '-' }}</dd>
                      <dt class="col-sm-5">Grade</dt><dd class="col-sm-7">{{ $lot->grade ? $lot->grade->code.' - '.$lot->grade->name : 'Belum dinilai' }}</dd>
                      <dt class="col-sm-5">Kuantitas</dt><dd class="col-sm-7">{{ number_format((float)$lot->quantity_kg,2) }} kg</dd>
                      <dt class="col-sm-5">Sisa</dt><dd class="col-sm-7">{{ number_format((float)$lot->remaining_kg,2) }} kg</dd>

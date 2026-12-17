@@ -7,6 +7,7 @@ use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\LandController;
 use App\Http\Controllers\LotController;
 use App\Http\Controllers\VerificationController;
+use App\Http\Controllers\WarehouseController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -56,4 +57,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('inspections/{inspection}/finalize', [InspectionController::class, 'finalize'])
         ->name('inspections.finalize')
         ->middleware('check.permission:inspections.index');
+
+    // W-Gudang — pemantauan stok fisik oleh petugas gudang.
+    Route::get('warehouse', [WarehouseController::class, 'index'])
+        ->name('warehouse.index')
+        ->middleware('check.permission:warehouse.index');
 });

@@ -22,8 +22,21 @@ class FarmerProfileRepository extends BaseRepository implements FarmerProfileRep
         $search = $request['search'] ?? null;
         $groupId = $request['farmer_group_id'] ?? null;
 
-        return $this->model
-            ->with(['user', 'group.leader'])
+        $query = $this->model->with(['user', 'group.leader']);
+
+        // Petani hanya melihat profil anggota kelompoknya sendiri.
+        $user = auth()->user();
+        if ($user && ($user->role->slug ?? '') === 'farmer') {
+            $ownGroupId = FarmerProfile::where('user_id', $user->id)->value('farmer_group_id');
+            $query->where(function ($query) use ($user, $ownGroupId) {
+                $query->where('user_id', $user->id);
+                if ($ownGroupId) {
+                    $query->orWhere('farmer_group_id', $ownGroupId);
+                }
+            });
+        }
+
+        return $query
             ->when($groupId, fn ($query) => $query->where('farmer_group_id', $groupId))
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {

@@ -26,7 +26,7 @@ class DemoOrganizationProfileSeeder extends Seeder
                 [
                     'nik' => '3276DEMO' . str_pad((string) $n, 8, '0', STR_PAD_LEFT),
                     'birth_date' => now()->subYears(25 + ($n % 20))->subDays($n * 17)->toDateString(),
-                    'address' => 'Desa Kopi Demo ' . $n . ', Kabupaten Gayo, Aceh',
+                    'address' => 'Desa Kopi Demo ' . $n . ', Kabupaten Tanggamus, Lampung',
                     'phone' => '0812000' . str_pad((string) $n, 4, '0', STR_PAD_LEFT),
                     'bank_account' => 'BCA-DEMO-' . str_pad((string) $n, 4, '0', STR_PAD_LEFT),
                     'is_complete' => $n % 5 !== 0,
@@ -35,10 +35,11 @@ class DemoOrganizationProfileSeeder extends Seeder
         }
 
         // 2. Kelompok petani + ketua, lalu tautkan seluruh petani demo
+        // Sentra Robusta Lampung (Tanggamus, Way Kanan, Lampung Barat).
         $groupConfigs = [
-            ['name' => 'Kelompok Tani Gayo Lestari', 'village' => 'Desa Kopi Demo 1', 'district' => 'Kabupaten Gayo, Aceh'],
-            ['name' => 'Kelompok Tani Pegunungan Aceh', 'village' => 'Desa Kopi Demo 6', 'district' => 'Kabupaten Gayo, Aceh'],
-            ['name' => 'Kelompok Tani Dataran Tinggi Gayo', 'village' => 'Desa Kopi Demo 11', 'district' => 'Kabupaten Gayo, Aceh'],
+            ['name' => 'Kelompok Tani Robusta Sejahtera', 'village' => 'Desa Kopi Demo 1', 'district' => 'Kabupaten Tanggamus, Lampung'],
+            ['name' => 'Kelompok Tani Way Kanan Makmur', 'village' => 'Desa Kopi Demo 6', 'district' => 'Kabupaten Way Kanan, Lampung'],
+            ['name' => 'Kelompok Tani Lampung Barat Raya', 'village' => 'Desa Kopi Demo 11', 'district' => 'Kabupaten Lampung Barat, Lampung'],
         ];
 
         foreach ($groupConfigs as $groupIndex => $config) {

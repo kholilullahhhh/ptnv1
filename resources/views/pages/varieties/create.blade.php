@@ -1,6 +1,6 @@
 @extends('layouts/layoutMaster')
 
-@section('title', 'Tambah Varietas')
+@section('title', 'Tambah Klon')
 
 @section('content')
    <div class="container-xxl flex-grow-1 container-p-y">
@@ -8,7 +8,7 @@
          <h4 class="fw-bold mb-0">
             <span class="text-muted fw-light">Master Data / <a
                   href="{{ route('commodities.index') }}">Komoditas</a> / <a
-                  href="{{ route('varieties.index') }}">Varietas</a> /</span> Tambah
+                  href="{{ route('varieties.index') }}">Klon</a> /</span> Tambah
          </h4>
       </div>
 
@@ -16,7 +16,7 @@
          <div class="col-md-8 mx-auto">
             <div class="card">
                <div class="card-header d-flex justify-content-between align-items-center">
-                  <h5 class="mb-0">Form Tambah Varietas</h5>
+                  <h5 class="mb-0">Form Tambah Klon</h5>
                   <a href="{{ route('varieties.index') }}" class="btn btn-sm btn-outline-secondary">
                      <i class="ri-arrow-left-line me-1"></i> Kembali
                   </a>
@@ -50,9 +50,9 @@
                         </div>
 
                         <div class="col-md-12 mb-3">
-                           <label class="form-label" for="name">Nama Varietas <span class="text-danger">*</span></label>
+                           <label class="form-label" for="name">Nama Klon <span class="text-danger">*</span></label>
                            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
-                              name="name" value="{{ old('name') }}" placeholder="Contoh: Typica, Bourbon, Gayo"
+                              name="name" value="{{ old('name') }}" placeholder="Contoh: Kartika, Robusta Lokal"
                               required>
                            @error('name')
                               <div class="invalid-feedback">{{ $message }}</div>
@@ -79,7 +79,7 @@
 
                      <div class="mt-4">
                         <button type="submit" class="btn btn-primary me-2" {{ $commodities->isEmpty() ? 'disabled' : '' }}>
-                           Simpan Varietas
+                           Simpan Klon
                         </button>
                         <a href="{{ route('varieties.index') }}" class="btn btn-label-secondary">Batal</a>
                      </div>

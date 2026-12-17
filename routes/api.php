@@ -10,6 +10,17 @@ Route::prefix('v1')->group(function () {
         // Route Auth
         Route::post('/auth/login', [App\Http\Controllers\Api\V1\Auth\LoginWebController::class, 'index'])->middleware('throttle:5,1');
 
+        // Route Clone (publik, read-only): daftar klon aman diambil tanpa token
+        // untuk dropdown form. Operasi tulis tetap di grup auth:api di bawah.
+        Route::get('/clones', [App\Http\Controllers\Api\V1\Web\CloneController::class, 'index']);
+        Route::get('/clones/options', [App\Http\Controllers\Api\V1\Web\CloneController::class, 'options']);
+        Route::get('/clones/{id}', [App\Http\Controllers\Api\V1\Web\CloneController::class, 'show']);
+
+        // Route Varieties legacy (publik, read-only) — alias lama dari clones.
+        Route::get('/varieties', [App\Http\Controllers\Api\V1\Web\VarietyController::class, 'index']);
+        Route::get('/varieties/options', [App\Http\Controllers\Api\V1\Web\VarietyController::class, 'options']);
+        Route::get('/varieties/{id}', [App\Http\Controllers\Api\V1\Web\VarietyController::class, 'show']);
+
         Route::group(['middleware' => ['auth:api', 'client:web']], function () {
             // Route Auth
             Route::post('/auth/logout', [App\Http\Controllers\Api\V1\Auth\LoginWebController::class, 'logout']);
@@ -224,10 +235,17 @@ Route::prefix('v1')->group(function () {
             Route::get('/users/{id}/edit', [App\Http\Controllers\Api\V1\Web\UserController::class, 'edit']);
             Route::apiResource('/users', App\Http\Controllers\Api\V1\Web\UserController::class);
 
-            // Route Variaty
-            Route::get('/varieties/options', [App\Http\Controllers\Api\V1\Web\VarietyController::class, 'options']);
+            // Route Clone (tulis — JWT web)
+            Route::post('/clones', [App\Http\Controllers\Api\V1\Web\CloneController::class, 'store']);
+            Route::get('/clones/{id}/edit', [App\Http\Controllers\Api\V1\Web\CloneController::class, 'edit']);
+            Route::put('/clones/{id}', [App\Http\Controllers\Api\V1\Web\CloneController::class, 'update']);
+            Route::delete('/clones/{id}', [App\Http\Controllers\Api\V1\Web\CloneController::class, 'destroy']);
+
+            // Route Varieties legacy (tulis — JWT web)
+            Route::post('/varieties', [App\Http\Controllers\Api\V1\Web\VarietyController::class, 'store']);
             Route::get('/varieties/{id}/edit', [App\Http\Controllers\Api\V1\Web\VarietyController::class, 'edit']);
-            Route::apiResource('/varieties', App\Http\Controllers\Api\V1\Web\VarietyController::class);
+            Route::put('/varieties/{id}', [App\Http\Controllers\Api\V1\Web\VarietyController::class, 'update']);
+            Route::delete('/varieties/{id}', [App\Http\Controllers\Api\V1\Web\VarietyController::class, 'destroy']);
 
             // Route Verification
             Route::get('/verifications/options', [App\Http\Controllers\Api\V1\Web\VerificationController::class, 'options']);
@@ -257,9 +275,11 @@ Route::prefix('v1')->group(function () {
             Route::get('/farmer-groups', [App\Http\Controllers\Api\V1\Mobile\FarmerGroupController::class, 'index']);
             Route::get('/farmer-groups/{id}', [App\Http\Controllers\Api\V1\Mobile\FarmerGroupController::class, 'show']);
 
+            // Route Clone (daftar klon untuk form survei collector)
+            Route::get('/clones', [App\Http\Controllers\Api\V1\Mobile\CloneController::class, 'index']);
+
             // Route Farmer Land
-            Route::get('/farmer-lands/by-farmer/{farmerId}', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'byFarmer']);
-            Route::get('/farmer-lands/{id}', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'show']);
+            Route::get('/farmer-lands/by-farmer/{farmerId}', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'byFarmer']);            Route::get('/farmer-lands/{id}', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'show']);
             Route::get('/farmer-lands', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'index']);
             Route::post('/farmer-lands/{id}/confirm', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'confirm']);
             Route::patch('/farmer-lands/{id}/status', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'updateStatus']);

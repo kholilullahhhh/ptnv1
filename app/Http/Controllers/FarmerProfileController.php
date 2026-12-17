@@ -20,7 +20,14 @@ class FarmerProfileController extends Controller
     public function index(Request $request)
     {
         $farmers = $this->service->getPaginated($request->all());
+
         $groups = FarmerGroup::active()->orderBy('name')->get(['id', 'name']);
+
+        // Petani hanya mendapat opsi kelompoknya sendiri pada filter.
+        if ((auth()->user()->role->slug ?? '') === 'farmer') {
+            $ownGroupId = FarmerProfile::where('user_id', auth()->id())->value('farmer_group_id');
+            $groups = $groups->where('id', $ownGroupId)->values();
+        }
 
         return view('pages.farmers.index', compact('farmers', 'groups'));
     }

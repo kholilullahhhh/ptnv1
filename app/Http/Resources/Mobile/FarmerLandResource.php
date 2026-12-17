@@ -45,6 +45,7 @@ class FarmerLandResource extends JsonResource
                 'name' => $this->variety->name,
             ] : null),
             'planting_year' => $this->planting_year,
+            'altitude_mdpl' => $this->altitude_mdpl !== null ? (float) $this->altitude_mdpl : null,
 
             // Foto
             'photos'       => $this->photos ?? [],

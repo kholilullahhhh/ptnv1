@@ -25,7 +25,7 @@ class LotController extends Controller
         $user = auth()->user();
 
         $commodities = \App\Models\CoffeeCommodity::where('is_active', true)->orderBy('name')->get();
-        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->orderBy('name')->get();
+        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->orderBy('klon')->get();
         $grades = \App\Models\CoffeeGrade::where('is_active', true)->orderBy('sort_order')->get();
 
         // Pemilik lot default = diri sendiri; admin memilih pemilik
@@ -56,7 +56,7 @@ class LotController extends Controller
             'inspections.inspector', 'targetLineages.sourceLot',
         ])->findOrFail($id);
 
-        $this->service->assertOwner($lot);
+        $this->service->authorizeView($lot);
 
         return view('pages.lots.show', compact('lot'));
     }
@@ -67,7 +67,7 @@ class LotController extends Controller
         $this->service->assertOwner($lot);
 
         $commodities = \App\Models\CoffeeCommodity::where('is_active', true)->orderBy('name')->get();
-        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->orderBy('name')->get();
+        $varieties = \App\Models\CoffeeVariety::where('is_active', true)->orderBy('klon')->get();
         $grades = \App\Models\CoffeeGrade::where('is_active', true)->orderBy('sort_order')->get();
 
         return view('pages.lots.edit', compact('lot', 'commodities', 'varieties', 'grades'));

@@ -42,8 +42,9 @@ class LandRequest extends BaseRequest
             'boundary_geojson' => ['nullable', 'array', new ValidLandBoundary],
             'detail_geojson' => ['nullable', 'array', new ValidLandDetails],
             'plant_count' => 'nullable|integer|min:0|max:1000000',
-            'variety_id' => 'nullable|exists:coffee_varieties,id',
+            'variety_id' => 'nullable|exists:clones,id',
             'planting_year' => 'nullable|integer|min:1900|max:' . (int) now()->year,
+            'altitude_mdpl' => 'nullable|numeric|min:0|max:5000',
             'photos' => 'nullable|array',
             'photos.*' => 'file|image|max:2048',
         ];
@@ -52,12 +53,8 @@ class LandRequest extends BaseRequest
             $rules['farmer_id'] = ['required', 'exists:users,id'];
         }
 
-        // Petani hanya mengisi data dasar: nama, luas perkiraan, foto, titik GPS.
-        // Luas wajib karena DB menyimpannya NOT NULL dan menjadi patokan collector.
-        $isFarmer = (auth()->user()->role->slug ?? '') === 'farmer';
-        if ($isFarmer) {
-            $rules['area_hectares'] = 'required|numeric|min:0.01|max:10000';
-        }
+        // Petani hanya mengisi nama lahan. Luas, titik lokasi, foto, dan data
+        // lainnya dilengkapi collector pada form verifikasi/survei.
 
         return $rules;
     }
@@ -78,18 +75,17 @@ class LandRequest extends BaseRequest
             $hasBoundary = ! empty($this->input('boundary_geojson'));
             $area = $this->input('area_hectares');
 
+            $isFarmer = (auth()->user()->role->slug ?? '') === 'farmer';
+
             if (
                 ! $hasBoundary &&
+                ! $isFarmer &&
                 ($area === null || $area === '' || (float) $area <= 0) &&
                 ! $validator->errors()->has('area_hectares')
             ) {
-                $isFarmer = (auth()->user()->role->slug ?? '') === 'farmer';
-
                 $validator->errors()->add(
                     'area_hectares',
-                    $isFarmer
-                        ? 'Isi perkiraan luas lahan (hektare).'
-                        : 'Isi luas perkiraan atau gambar batas lahan pada peta agar luas dapat dihitung otomatis.'
+                    'Isi luas perkiraan atau gambar batas lahan pada peta agar luas dapat dihitung otomatis.'
                 );
             }
         });
@@ -104,6 +100,9 @@ class LandRequest extends BaseRequest
             'area_hectares.required' => 'Isi perkiraan luas lahan (hektare)',
             'area_hectares.min' => 'Luas lahan minimal 0,01 hektare',
             'area_hectares.max' => 'Luas lahan terlalu besar, periksa kembali',
+            'altitude_mdpl.numeric' => 'Ketinggian harus berupa angka (mdpl)',
+            'altitude_mdpl.min' => 'Ketinggian tidak boleh negatif',
+            'altitude_mdpl.max' => 'Ketinggian maksimal 5.000 mdpl',
             'boundary_geojson.array' => 'Format batas lahan (GeoJSON) tidak valid',
             'detail_geojson.array' => 'Format detail perkebunan (GeoJSON) tidak valid',
         ];

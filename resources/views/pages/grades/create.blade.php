@@ -62,7 +62,7 @@
                         <div class="col-md-6 mb-3">
                            <label class="form-label" for="name">Nama Grade <span class="text-danger">*</span></label>
                            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
-                              name="name" value="{{ old('name') }}" placeholder="Contoh: Grade A" required>
+                              name="name" value="{{ old('name') }}" placeholder="Contoh: Grade 1" required>
                            @error('name')
                               <div class="invalid-feedback">{{ $message }}</div>
                            @enderror

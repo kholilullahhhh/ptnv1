@@ -175,6 +175,8 @@
                      <dd class="col-sm-7">{{ $land->plant_count !== null ? number_format($land->plant_count) : '-' }}</dd>
                      <dt class="col-sm-5">Tahun tanam</dt>
                      <dd class="col-sm-7">{{ $land->planting_year ?? '-' }}</dd>
+                     <dt class="col-sm-5">Ketinggian</dt>
+                     <dd class="col-sm-7">{{ $land->altitude_label ?? '-' }}</dd>
                      <dt class="col-sm-5">Koordinat pusat</dt>
                      <dd class="col-sm-7">
                         {{ $land->centroid_latitude !== null ? $land->centroid_latitude . ', ' . $land->centroid_longitude : ($land->latitude !== null ? $land->latitude . ', ' . $land->longitude : '-') }}

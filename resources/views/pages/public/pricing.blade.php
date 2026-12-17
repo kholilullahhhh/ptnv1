@@ -90,7 +90,7 @@
                                 <tbody>
                                     @foreach($latestPrices as $price)
                                         <tr>
-                                            <td><div class="fw-semibold">{{ $price->commodity?->name ?? '-' }}</div><small class="text-muted">{{ $price->variety?->name ?? 'Semua varietas' }}</small></td>
+                                            <td><div class="fw-semibold">{{ $price->commodity?->name ?? '-' }}</div><small class="text-muted">{{ $price->variety?->name ?? 'Semua klon' }}</small></td>
                                             <td class="lp-price">{{ number_format((float) $price->price, 2) }}</td>
                                             <td class="lp-price-idr" data-usd-to-idr data-usd="{{ (float) $price->price }}" data-currency="{{ $price->currency }}" data-unit="{{ $price->unit }}">
                                                 @if($usdIdrRate && strtoupper((string) $price->currency) === 'USD')

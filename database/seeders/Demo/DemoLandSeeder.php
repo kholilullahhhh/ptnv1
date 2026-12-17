@@ -17,7 +17,14 @@ class DemoLandSeeder extends Seeder
         $farmers = DemoUserSeeder::usersByRole('farmer');
         $collectors = DemoUserSeeder::usersByRole('collector');
         $admin = DemoUserSeeder::usersByRole('admin')->first();
-        $varieties = CoffeeVariety::orderBy('id')->get();
+        // Fokus Robusta: lahan demo hanya memakai varietas Robusta.
+        $varieties = CoffeeVariety::whereHas('commodity', fn ($query) => $query->where('slug', 'robusta'))
+            ->orderBy('id')
+            ->get();
+
+        if ($varieties->isEmpty()) {
+            $varieties = CoffeeVariety::orderBy('id')->get();
+        }
         if ($farmers->isEmpty() || $collectors->isEmpty() || $varieties->isEmpty() || ! $admin) {
             return;
         }
@@ -39,8 +46,9 @@ class DemoLandSeeder extends Seeder
             $status = $statuses[$i - 1];
             $name = 'Lahan Demo ' . str_pad((string) $i, 2, '0', STR_PAD_LEFT);
 
-            // Sebar lahan pada grid agar polygon demo tidak saling tumpang tindih.
-            [$latitude, $longitude] = $this->gridCenter($i);
+            // Sebar lahan ke berbagai wilayah Sumatra agar tidak menumpuk di satu titik.
+            $placement = $this->sumatraPlacement($i);
+            [$latitude, $longitude] = [$placement['lat'], $placement['lon']];
             $targetHectares = 1 + ($i % 5) * 0.75;
 
             $boundary = $this->buildBoundary($geometry, $latitude, $longitude, $targetHectares, $i);
@@ -51,7 +59,7 @@ class DemoLandSeeder extends Seeder
             $land = FarmerLand::updateOrCreate(
                 ['farmer_id' => $farmer->id, 'name' => $name],
                 [
-                    'address' => 'Blok ' . $i . ', Desa Kopi Demo, Aceh',
+                    'address' => 'Blok ' . $i . ', Desa Kopi Demo, ' . $placement['label'],
                     'description' => '[DEMO] Lahan ' . $name . ' dengan batas polygon dan layer detail untuk demonstrasi visualisasi 2D.',
                     'latitude' => $metrics['centroid_lat'],
                     'longitude' => $metrics['centroid_lon'],
@@ -66,6 +74,7 @@ class DemoLandSeeder extends Seeder
                     'boundary_updated_at' => now(),
                     'variety_id' => $variety->id,
                     'planting_year' => 2018 + ($i % 6),
+                    'altitude_mdpl' => $placement['altitude'],
                     'photos' => null,
                     'status' => $status,
                     'submitted_at' => in_array($status, ['draft'], true) ? null : now()->subDays(40 - $i),
@@ -135,19 +144,43 @@ class DemoLandSeeder extends Seeder
     }
 
     /**
-     * Titik pusat grid demo; jarak antar lahan cukup lebar agar polygon tidak beririsan.
+     * Penempatan lahan demo tersebar di 12 wilayah Sumatra (Aceh s.d. Bangka
+     * Belitung), bukan menumpuk di satu grid. Lahan ke-n menempati wilayah
+     * ke-(n mod jumlah wilayah); lahan berikutnya di wilayah yang sama diberi
+     * offset ~4-6 km agar polygon tidak saling tumpang tindih.
      *
-     * @return array{0: float, 1: float}
+     * @return array{label: string, lat: float, lon: float, altitude: int}
      */
-    private function gridCenter(int $index): array
+    private function sumatraPlacement(int $index): array
     {
-        $row = intdiv($index - 1, 5);
-        $column = ($index - 1) % 5;
+        $regions = [
+            ['label' => 'Aceh Besar, Aceh', 'lat' => 5.5500, 'lon' => 95.3200, 'altitude' => 750],
+            ['label' => 'Lhokseumawe, Aceh', 'lat' => 5.1800, 'lon' => 97.1300, 'altitude' => 120],
+            ['label' => 'Deli Serdang, Sumatera Utara', 'lat' => 3.4500, 'lon' => 98.6700, 'altitude' => 650],
+            ['label' => 'Labuhanbatu, Sumatera Utara', 'lat' => 2.2400, 'lon' => 99.9500, 'altitude' => 150],
+            ['label' => 'Dharmasraya, Sumatera Barat', 'lat' => -1.0300, 'lon' => 101.3800, 'altitude' => 450],
+            ['label' => 'Kampar, Riau', 'lat' => 0.2800, 'lon' => 101.0300, 'altitude' => 180],
+            ['label' => 'Merangin, Jambi', 'lat' => -2.4300, 'lon' => 102.2600, 'altitude' => 700],
+            ['label' => 'Muara Enim, Sumatera Selatan', 'lat' => -3.6400, 'lon' => 103.7800, 'altitude' => 350],
+            ['label' => 'Rejang Lebong, Bengkulu', 'lat' => -3.4700, 'lon' => 102.5600, 'altitude' => 950],
+            ['label' => 'Tanggamus, Lampung', 'lat' => -5.5500, 'lon' => 104.6500, 'altitude' => 800],
+            ['label' => 'Way Kanan, Lampung', 'lat' => -4.4500, 'lon' => 104.3500, 'altitude' => 250],
+            ['label' => 'Bangka, Kepulauan Bangka Belitung', 'lat' => -2.1300, 'lon' => 106.1100, 'altitude' => 60],
+        ];
 
-        $latitude = 4.4800 + $row * 0.0125 + ((($index * 7) % 5) - 2) * 0.0004;
-        $longitude = 96.7800 + $column * 0.0125 + ((($index * 11) % 5) - 2) * 0.0004;
+        $regionIndex = ($index - 1) % count($regions);
+        $occurrence = intdiv($index - 1, count($regions));
+        $region = $regions[$regionIndex];
 
-        return [round($latitude, 7), round($longitude, 7)];
+        $latOffsets = [0.0, 0.0500, -0.0450, 0.0250];
+        $lonOffsets = [0.0, 0.0400, 0.0600, -0.0500];
+
+        return [
+            'label' => $region['label'],
+            'altitude' => (int) max(0, $region['altitude'] + $occurrence * 35),
+            'lat' => round($region['lat'] + $latOffsets[$occurrence % count($latOffsets)], 7),
+            'lon' => round($region['lon'] + $lonOffsets[$occurrence % count($lonOffsets)], 7),
+        ];
     }
 
     /**

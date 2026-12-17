@@ -61,7 +61,7 @@ class LandController extends Controller
 
         $varieties = CoffeeVariety::where('is_active', true)
             ->with('commodity')
-            ->orderBy('name')
+            ->orderBy('klon')
             ->get();
 
         return response()->json([

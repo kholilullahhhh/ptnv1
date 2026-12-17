@@ -72,6 +72,24 @@ class LotService extends BaseService
     }
 
     /**
+     * Hak melihat detail lot. Petugas gudang boleh membaca semua lot
+     * (read-only) untuk keperluan pemantauan stok.
+     */
+    public function authorizeView(CoffeeLot $lot): void
+    {
+        $user = auth()->user();
+        $slug = $user->role->slug ?? '';
+
+        if (in_array($slug, ['super-admin', 'admin', 'gudang'], true)) {
+            return;
+        }
+
+        if ($lot->owner_id !== $user->id) {
+            abort(403, 'Anda hanya dapat melihat lot milik Anda sendiri.');
+        }
+    }
+
+    /**
      * Lot sesuai hak akses pengguna (owner atau admin melihat semua).
      */
     public function visibleLots()
