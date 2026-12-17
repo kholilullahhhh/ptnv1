@@ -281,4 +281,49 @@ class FarmerLandController extends Controller
             ])
             ->response();
     }
+
+    /**
+     * GET /api/v1/mobile/farmer-lands/stats
+     * Ringkasan total status lahan: verified, pending, rejected (dan opsional status lain).
+     */
+    public function stats(Request $request): JsonResponse
+    {
+        Auth::shouldUse('collector');
+
+        // Query dasar dengan filter opsional jika dibutuhkan
+        $baseQuery = FarmerLand::query()
+            ->when($request->filled('farmer_id'), fn($q) => $q->where('farmer_id', $request->farmer_id))
+            ->when($request->filled('variety_id'), fn($q) => $q->where('variety_id', $request->variety_id));
+
+        // Hitung jumlah per status dalam 1 query (lebih efisien daripada 3x count)
+        $counts = (clone $baseQuery)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $pendingCount   = ($counts['draft'] ?? 0) + ($counts['submitted'] ?? 0);
+        $verifiedCount  = $counts['verified'] ?? 0;
+        $rejectedCount  = $counts['rejected'] ?? 0;
+        $revisionCount  = $counts['revision'] ?? 0;
+        $totalLands     = $counts->sum();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Statistik status lahan berhasil diambil.',
+            'data'    => [
+                'total_lands'     => $totalLands,
+                'total_verified'  => $verifiedCount,  // Total Terverifikasi
+                'total_pending'   => $pendingCount,   // Total Pending (draft + submitted)
+                'total_rejected'  => $rejectedCount,  // Total Ditolak
+                'total_revision'  => $revisionCount,  // Total Perlu Revisi
+                'breakdown'       => [
+                    'draft'     => $counts['draft'] ?? 0,
+                    'submitted' => $counts['submitted'] ?? 0,
+                    'verified'  => $verifiedCount,
+                    'rejected'  => $rejectedCount,
+                    'revision'  => $revisionCount,
+                ],
+            ],
+        ]);
+    }
 }

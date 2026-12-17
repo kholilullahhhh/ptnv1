@@ -279,7 +279,9 @@ Route::prefix('v1')->group(function () {
             Route::get('/clones', [App\Http\Controllers\Api\V1\Mobile\CloneController::class, 'index']);
 
             // Route Farmer Land
-            Route::get('/farmer-lands/by-farmer/{farmerId}', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'byFarmer']);            Route::get('/farmer-lands/{id}', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'show']);
+            Route::get('/farmer-lands/stats', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'stats']);
+            Route::get('/farmer-lands/by-farmer/{farmerId}', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'byFarmer']);
+            Route::get('/farmer-lands/{id}', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'show']);
             Route::get('/farmer-lands', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'index']);
             Route::post('/farmer-lands/{id}/confirm', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'confirm']);
             Route::patch('/farmer-lands/{id}/status', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'updateStatus']);
