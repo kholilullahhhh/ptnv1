@@ -263,13 +263,13 @@ class FarmerLandController extends Controller
 
         $land->update($data);
 
-        // Opsional: simpan catatan verifikasi ke tabel land_verifications
+        // Simpan catatan verifikasi ke tabel land_verifications
         if (! empty($validated['notes']) && in_array($newStatus, ['verified', 'rejected', 'revision'], true)) {
             \App\Models\LandVerification::create([
-                'land_id'    => $land->id,
-                'status'     => $newStatus,
-                'notes'      => $validated['notes'],
-                'verified_by' => auth('collector')->id(),
+                'land_id'      => $land->id,
+                'status'       => $newStatus,
+                'notes'        => $validated['notes'],
+                'collector_id' => auth('collector')->id(), // <-- Diperbaiki: verified_by menjadi collector_id
             ]);
         }
 

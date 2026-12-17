@@ -61,6 +61,15 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
+     * Profil petani (jika user adalah farmer).
+     * ── TAMBAHAN BARU ──
+     */
+    public function farmerProfile()
+    {
+        return $this->hasOne(FarmerProfile::class, 'user_id');
+    }
+
+    /**
      * Lahan milik petani (user dengan role farmer).
      */
     public function lands()
