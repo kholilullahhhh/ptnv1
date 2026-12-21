@@ -6,6 +6,8 @@ use App\Exports\ProductsExport;
 use App\Helpers\ResponseHelper;
 use App\Http\Requests\ProductsRequest;
 use App\Imports\ProductsImport;
+use App\Models\CoffeeLot;
+use App\Models\CoffeeProcessing;
 use App\Models\Media;
 use App\Services\FileUploadService;
 use App\Services\ProductsService;
@@ -35,7 +37,9 @@ class ProductsController extends Controller
      */
     public function create()
     {
-        return view('pages.products.create');
+        [$chainLots, $chainProcessings] = $this->chainOptions();
+
+        return view('pages.products.create', compact('chainLots', 'chainProcessings'));
     }
 
     /**
@@ -43,12 +47,12 @@ class ProductsController extends Controller
      */
     public function store(ProductsRequest $request)
     {
-        $data = $request->validated();
-        $data['is_active'] = $request->boolean('is_active');
+        $data = $this->prepareData($request);
+
         if ($request->hasFile('cover')) {
             $media = $this->fileUploadService->upload($request->file('cover'), 'products', 'public', [
-                'width' => 500,
-                'height' => 500,
+                'width' => 800,
+                'height' => 800,
                 'crop' => true,
             ]);
             $data['cover'] = $media->path;
@@ -66,6 +70,18 @@ class ProductsController extends Controller
     public function show($id)
     {
         $data = $this->service->find($id);
+        if ($data instanceof \Illuminate\Database\Eloquent\Model) {
+            $data->load([
+                'lot.owner.farmerProfile.group',
+                'lot.originLand.farmer.farmerProfile.group',
+                'processing.sourceLot.owner.farmerProfile.group',
+                'processing.sourceLot.originLand.farmer.farmerProfile.group',
+                'processing.processor',
+                'processing.cooperative',
+                'processing.qcGrade',
+                'cooperativeIntake.cooperative',
+            ]);
+        }
 
         return view('pages.products.show', compact('data'));
     }
@@ -76,8 +92,28 @@ class ProductsController extends Controller
     public function edit($id)
     {
         $data = $this->service->find($id);
+        [$chainLots, $chainProcessings] = $this->chainOptions();
 
-        return view('pages.products.edit', compact('data'));
+        return view('pages.products.edit', compact('data', 'chainLots', 'chainProcessings'));
+    }
+
+    /**
+     * Pilihan lot hasil olahan & proses yang sudah masuk gudang Koperasi
+     * untuk menautkan produk ke rantai pasok.
+     */
+    protected function chainOptions(): array
+    {
+        $chainLots = CoffeeLot::whereHas('warehouseIntake')
+            ->orWhereHas('processingOutput')
+            ->orderBy('code')
+            ->get();
+
+        $chainProcessings = CoffeeProcessing::with(['processor', 'outputLot'])
+            ->where('status', 'in_warehouse')
+            ->orderByDesc('id')
+            ->get();
+
+        return [$chainLots, $chainProcessings];
     }
 
     /**
@@ -85,12 +121,12 @@ class ProductsController extends Controller
      */
     public function update(ProductsRequest $request, $id)
     {
-        $data = $request->validated();
-        $data['is_active'] = $request->boolean('is_active');
+        $data = $this->prepareData($request);
+
         if ($request->hasFile('cover')) {
             $media = $this->fileUploadService->upload($request->file('cover'), 'products', 'public', [
-                'width' => 500,
-                'height' => 500,
+                'width' => 800,
+                'height' => 800,
                 'crop' => true,
             ]);
             $data['cover'] = $media->path;
@@ -133,7 +169,7 @@ class ProductsController extends Controller
      */
     public function exportExcel()
     {
-        return Excel::download(new ProductsExport, 'daftar-produk-'.date('Y-m-d').'.xlsx');
+        return Excel::download(new ProductsExport, 'daftar-produk-' . date('Y-m-d') . '.xlsx');
     }
 
     /**
@@ -144,7 +180,7 @@ class ProductsController extends Controller
         $products = $this->service->all();
         $pdf = Pdf::loadView('pages.products.pdf', compact('products'));
 
-        return $pdf->download('daftar-produk-'.date('Y-m-d').'.pdf');
+        return $pdf->download('daftar-produk-' . date('Y-m-d') . '.pdf');
     }
 
     /**
@@ -165,5 +201,38 @@ class ProductsController extends Controller
 
             return redirect()->back()->with('error', 'Terjadi kesalahan saat mengimpor data. Silakan periksa format file dan coba lagi.');
         }
+    }
+
+    /**
+     * Normalisasi input form produk (termasuk field katalog baru).
+     */
+    protected function prepareData(ProductsRequest $request): array
+    {
+        $data = $request->validated();
+
+        $data['is_active'] = $request->boolean('is_active');
+        $data['is_featured'] = $request->boolean('is_featured');
+        $data['lot_id'] = filled($data['lot_id'] ?? null) ? (int) $data['lot_id'] : null;
+        $data['processing_id'] = filled($data['processing_id'] ?? null) ? (int) $data['processing_id'] : null;
+        $data['unit'] = filled($data['unit'] ?? null) ? $data['unit'] : 'kg';
+        $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
+
+        if (blank($data['slug'] ?? null)) {
+            unset($data['slug']);
+        } else {
+            $data['slug'] = strtolower(trim((string) $data['slug']));
+        }
+
+        foreach (['sku', 'category', 'origin', 'weight_grams', 'details'] as $key) {
+            if (array_key_exists($key, $data) && blank($data[$key])) {
+                $data[$key] = null;
+            }
+        }
+
+        if (array_key_exists('sku', $data) && $data['sku'] !== null) {
+            $data['sku'] = strtoupper(trim((string) $data['sku']));
+        }
+
+        return $data;
     }
 }

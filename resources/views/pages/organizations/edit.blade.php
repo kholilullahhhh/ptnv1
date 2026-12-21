@@ -44,6 +44,8 @@
                                  {{ old('type', $organization->type) == 'cooperative' ? 'selected' : '' }}>Koperasi</option>
                               <option value="exporter" {{ old('type', $organization->type) == 'exporter' ? 'selected' : '' }}>
                                  Eksportir</option>
+                              <option value="prosesor" {{ old('type', $organization->type) == 'prosesor' ? 'selected' : '' }}>
+                                 Prosesor</option>
                            </select>
                            @error('type')
                               <div class="invalid-feedback">{{ $message }}</div>

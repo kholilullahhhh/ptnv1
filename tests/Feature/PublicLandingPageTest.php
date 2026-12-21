@@ -48,7 +48,7 @@ test('public landing pages expose the requested seven routes', function () {
         ['/', 'Beranda', 'Dari Origin hingga'],
         ['/tentang', 'Tentang', 'Kepercayaan'],
         ['/harga-acuan', 'Harga Acuan', 'Referensi pasar'],
-        ['/ekosistem', 'Ekosistem', 'enam aktor'],
+        ['/ekosistem', 'Penjamin Mutu', 'enam aktor'],
         ['/alur', 'Alur', 'Proses terstruktur'],
         ['/traceability', 'Traceability', 'cerita yang dapat ditelusuri'],
         ['/faq', 'FAQ', 'Pertanyaan yang sering diajukan'],

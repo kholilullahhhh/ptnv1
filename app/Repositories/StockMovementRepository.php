@@ -39,8 +39,8 @@ class StockMovementRepository extends BaseRepository implements Contract
         $user = auth()->user();
         $slug = $user->role->slug ?? '';
 
-        // Admin dan petugas gudang melihat seluruh pergerakan stok.
-        if (! in_array($slug, ['super-admin', 'admin', 'gudang'], true)) {
+        // Admin dan Koperasi (tugas gudang) melihat seluruh pergerakan stok.
+        if (! in_array($slug, ['super-admin', 'admin', 'cooperative'], true)) {
             $query->where(fn ($qq) => $qq->where('from_owner_id', $user->id)
                 ->orWhere('to_owner_id', $user->id)
                 ->orWhereHas('lot', fn ($l) => $l->where('owner_id', $user->id)));

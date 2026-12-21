@@ -1,9 +1,4 @@
 @php
-  $isAuth = $auth['check'] ?? auth()->check();
-  $dashboardUrl = $auth['dashboardUrl'] ?? (Route::has('dashboard') ? route('dashboard') : url('/dashboard'));
-  $loginUrl = $auth['loginUrl'] ?? route('login');
-  $registerUrl = $auth['registerUrl'] ?? (Route::has('register') ? route('register') : null);
-  $registrationEnabled = $auth['registrationEnabled'] ?? (get_setting('allow_registration', '1') === '1');
   $navigation = config('public-content.navigation', []);
 @endphp
 <nav class="lp-nav" id="lpNav" aria-label="Navigasi utama">
@@ -29,14 +24,16 @@
           @endforeach
         </ul>
         <div class="lp-nav-actions">
-          @if($isAuth)
-            <a href="{{ $dashboardUrl }}" class="lp-btn lp-btn-primary lp-btn-sm"><i class="ri-dashboard-line me-1"></i>Dashboard</a>
-          @else
-            <a href="{{ $loginUrl }}" class="lp-btn lp-btn-ghost lp-btn-sm">Masuk</a>
-            @if($registrationEnabled && $registerUrl)
-              <a href="{{ $registerUrl }}" class="lp-btn lp-btn-primary lp-btn-sm">Daftar</a>
+          @php
+            $cartCount = app(\App\Services\Catalog\CartService::class)->count();
+          @endphp
+          <a href="{{ route('public.cart.index') }}" class="lp-nav-cart{{ request()->routeIs('public.cart.*', 'public.checkout.*') ? ' is-active' : '' }}" aria-label="Keranjang belanja, {{ $cartCount }} item">
+            <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
+            <span class="lp-nav-cart-label">Keranjang</span>
+            @if($cartCount > 0)
+              <span class="lp-nav-cart-count">{{ $cartCount }}</span>
             @endif
-          @endif
+          </a>
         </div>
       </div>
     </div>

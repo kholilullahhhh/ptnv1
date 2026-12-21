@@ -250,5 +250,51 @@
             {{ $stocks->withQueryString()->links() }}
          </div>
       </div>
+
+      <div class="col-12">
+         <div class="card">
+            <div class="card-header border-bottom">
+               <h5 class="card-title mb-0"><i class="ri-truck-line me-1"></i> Penerimaan Hasil Olahan Prosesor</h5>
+            </div>
+            <div class="table-responsive">
+               <table class="table table-hover align-middle mb-0">
+                  <thead>
+                     <tr>
+                        <th>Kode</th>
+                        <th>Prosesor</th>
+                        <th>Jenis Proses</th>
+                        <th>Lot Hasil</th>
+                        <th class="text-end">Qty (kg)</th>
+                        <th>Lokasi</th>
+                        <th>Diterima</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     @forelse ($intakes as $intake)
+                        <tr>
+                           <td class="fw-bold">{{ $intake->code }}</td>
+                           <td>{{ $intake->processing->processor->name ?? '-' }}</td>
+                           <td>
+                              @if ($intake->processing)
+                                 <span class="badge bg-label-primary">{{ $intake->processing->process_type_label }}</span>
+                              @else
+                                 -
+                              @endif
+                           </td>
+                           <td>{{ $intake->lot->code ?? '-' }}</td>
+                           <td class="text-end">{{ number_format((float) $intake->quantity_kg, 2) }}</td>
+                           <td>{{ $intake->location ?? '-' }}</td>
+                           <td>{{ $intake->received_at?->format('d M Y H:i') ?? '-' }}</td>
+                        </tr>
+                     @empty
+                        <tr>
+                           <td colspan="7" class="text-center py-4 text-muted">Belum ada penerimaan hasil olahan prosesor.</td>
+                        </tr>
+                     @endforelse
+                  </tbody>
+               </table>
+            </div>
+         </div>
+      </div>
    </div>
 @endsection

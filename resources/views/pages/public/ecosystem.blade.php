@@ -15,16 +15,16 @@
   ];
 @endphp
 
-@section('title', 'Ekosistem Perdagangan Kopi — COFTRACE')
-@section('meta_description', 'Ekosistem COFTRACE: enam aktor B2B perdagangan kopi antara petani, collector, kelompok, koperasi, eksportir, dan admin, dengan peran, hak, tanggung jawab, dan alur hubungan yang jelas.')
-@section('og_title', 'Ekosistem Perdagangan Kopi — COFTRACE')
-@section('og_description', 'Enam aktor dalam ekosistem perdagangan kopi: petani, collector, kelompok, koperasi, eksportir, dan admin, dengan alur dan hak akses yang jelas.')
+@section('title', 'Penjamin Mutu Perdagangan Kopi — COFTRACE')
+@section('meta_description', 'Penjamin Mutu COFTRACE: enam aktor B2B perdagangan kopi antara petani, collector, prosesor, koperasi, eksportir, dan admin, dengan peran, hak, tanggung jawab, dan alur hubungan yang jelas.')
+@section('og_title', 'Penjamin Mutu Perdagangan Kopi — COFTRACE')
+@section('og_description', 'Enam aktor dalam ekosistem perdagangan kopi: petani, collector, prosesor, koperasi, eksportir, dan admin, dengan alur dan hak akses yang jelas.')
 @section('og_image', asset('images/landing/traceability-coffee-cherries.jpg'))
 @section('og_type', 'website')
 
 @section('content')
 @include('pages.public.partials.page-hero', [
-    'eyebrow' => 'Ekosistem',
+    'eyebrow' => 'Penjamin Mutu',
     'eyebrowIcon' => 'ri-community-line',
     'eyebrowStyle' => 'light',
     'title' => 'Enam aktor, satu rantai perdagangan kopi.',
@@ -48,7 +48,7 @@
                 @endforeach
             </ol>
         </div>
-        <p class="lp-note mt-4"><strong>Catatan:</strong> Flow di atas adalah alur perdagangan inti. Collector memverifikasi asal petani sebelum data lahan masuk ke rantai perdagangan.</p>
+        <p class="lp-note mt-4"><strong>Catatan:</strong> Alur inti pasokan kopi: Petani → Collector (pengumpulan data & verifikasi) → Prosesor → Gudang Koperasi. Collector memverifikasi petani dan asal lahan sebelum data masuk ke rantai perdagangan, sedangkan Koperasi juga menjalankan tugas gudang.</p>
     </div>
 </section>
 
@@ -89,9 +89,9 @@
 </section>
 
 @include('pages.public.partials.final-cta', [
-    'eyebrow' => 'Ekosistem COFTRACE',
+    'eyebrow' => 'Penjamin Mutu COFTRACE',
     'title' => 'Pilih peran Anda dalam rantai perdagangan kopi.',
-    'lead' => 'Jika Anda petani, kelompok, collector, koperasi, eksportir, atau admin, jelajahi alur kerja dan fitur yang mencerminkan peran tersebut.',
+    'lead' => 'Jika Anda petani, collector, prosesor, koperasi, eksportir, atau admin, jelajahi alur kerja dan fitur yang mencerminkan peran tersebut.',
     'image' => asset('images/landing/traceability-coffee-cherries.jpg'),
     'auth' => $auth,
     'dashboardUrl' => $dashboardUrl,

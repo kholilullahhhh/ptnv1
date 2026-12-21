@@ -9,6 +9,7 @@ use App\Models\GlobalPrice;
 use App\Models\Offer;
 use App\Models\PriceCalculation;
 use App\Models\PriceFormula;
+use App\Models\Products;
 use App\Models\StockMovement;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -64,6 +65,13 @@ class PublicLandingService
             'commodityCount' => $pricing['commodityCount'],
             'hasSimulatedData' => $pricing['hasSimulatedData'],
             'lastUpdated' => $pricing['lastUpdated'],
+            'featuredProducts' => Products::query()
+                ->active()
+                ->orderByDesc('is_featured')
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->limit(4)
+                ->get(),
         ];
     }
 

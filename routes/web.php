@@ -77,4 +77,6 @@ require __DIR__ . '/modules/master.php';
 require __DIR__ . '/modules/production.php';
 require __DIR__ . '/modules/pricing.php';
 require __DIR__ . '/modules/trading.php';
+require __DIR__ . '/modules/processing.php';
 require __DIR__ . '/modules/reporting.php';
+require __DIR__ . '/modules/catalog.php';

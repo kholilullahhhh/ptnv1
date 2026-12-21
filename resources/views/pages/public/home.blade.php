@@ -9,7 +9,7 @@
 @endphp
 
 @section('title', 'COFTRACE — Dari Origin hingga Perdagangan Global')
-@section('meta_description', 'COFTRACE adalah platform B2B perdagangan kopi terintegrasi yang menghubungkan petani, collector, kelompok, koperasi, dan eksportir melalui harga acuan global, verifikasi asal, standar kualitas, dan keterlacakan komoditas kopi.')
+@section('meta_description', 'COFTRACE adalah platform B2B perdagangan kopi terintegrasi yang menghubungkan petani, collector, kelompok, prosesor, koperasi, dan eksportir melalui harga acuan global, verifikasi asal, pengolahan, standar kualitas, dan keterlacakan komoditas kopi.')
 @section('og_title', 'COFTRACE — Dari Origin hingga Perdagangan Global')
 @section('og_description', 'Platform B2B perdagangan kopi terintegrasi untuk transparansi harga, verifikasi asal, kualitas, dan keterlacakan dari origin hingga perdagangan global.')
 @section('og_image', asset('images/landing/hero-coffee-plantation.jpg'))
@@ -48,14 +48,13 @@
     <div class="lp-hero-content">
       <span class="lp-eyebrow">Platform Perdagangan Kopi Premium</span>
       <h1 class="lp-hero-title">Dari Origin hingga <em>Perdagangan Global</em>.</h1>
-      <p class="lp-hero-desc">COFTRACE menghubungkan petani, collector, kelompok, koperasi, dan eksportir dalam satu ekosistem B2B yang menghadirkan transparansi harga acuan, verifikasi asal, standar kualitas, dan keterlacakan komoditas kopi.</p>
+      <p class="lp-hero-desc">COFTRACE menghubungkan petani, collector, kelompok, prosesor, koperasi, dan eksportir dalam satu ekosistem B2B yang menghadirkan transparansi harga acuan, verifikasi asal, pengolahan, standar kualitas, dan keterlacakan komoditas kopi.</p>
       <div class="lp-hero-actions">
         @if($isAuth)
-          <a href="{{ $dashboardUrl }}" class="lp-btn lp-btn-light">Masuk ke Dashboard <i class="ri-arrow-right-line"></i></a>
-          <a href="{{ route('public.ecosystem') }}" class="lp-btn lp-btn-ghost">Pelajari Ekosistem</a>
+          <a href="{{ route('public.ecosystem') }}" class="lp-btn lp-btn-outline-light">Penjamin Mutu <i class="ri-arrow-right-line"></i></a>
         @else
           <a href="{{ $registerUrl }}" class="lp-btn lp-btn-light">Mulai Bergabung <i class="ri-arrow-right-line"></i></a>
-          <a href="{{ route('public.ecosystem') }}" class="lp-btn lp-btn-ghost">Pelajari Ekosistem</a>
+          <a href="{{ route('public.ecosystem') }}" class="lp-btn lp-btn-outline-light">Penjamin Mutu</a>
         @endif
       </div>
       <ul class="lp-hero-points">
@@ -172,7 +171,7 @@
 <section class="lp-section" aria-labelledby="lpHomeEcosystemTitle">
   <div class="container">
     <div class="lp-section-head center">
-      <span class="lp-eyebrow">Ekosistem</span>
+      <span class="lp-eyebrow">Penjamin Mutu</span>
       <h2 class="lp-title" id="lpHomeEcosystemTitle">Enam peran, satu alur perdagangan yang terhubung.</h2>
       <p class="lp-lead">Setiap aktor memiliki peran jelas dalam menjaga kualitas data, kelancaran perdagangan, dan keterlacakan komoditas kopi.</p>
     </div>
@@ -180,9 +179,9 @@
       @php
         $previewRoles = [
           ['icon'=>'ri-plant-line','title'=>'Farmer','desc'=>'Pemasok awal komoditas dan pemilik data lahan/perkebunan.'],
-          ['icon'=>'ri-user-search-line','title'=>'Collector','desc'=>'Petugas verifikasi lapangan yang memeriksa data dan kondisi lahan.'],
-          ['icon'=>'ri-truck-line','title'=>'Kelompok','desc'=>'Pelaku pengumpulan dan perdagangan kopi dari petani.'],
-          ['icon'=>'ri-community-line','title'=>'Cooperative','desc'=>'Mengelola konsolidasi pasokan, standardisasi kualitas, stok, dan perdagangan.'],
+          ['icon'=>'ri-user-search-line','title'=>'Collector','desc'=>'Mengumpulkan profil petani/origin, data produksi, memetakan lokasi, serta memverifikasi asal.'],
+          ['icon'=>'ri-flask-line','title'=>'Prosesor','desc'=>'Mengolah Fine Robusta / Robusta 6.1, melakukan QC, dan menyimpan hasil olahan.'],
+          ['icon'=>'ri-community-line','title'=>'Cooperative','desc'=>'Administrasi transaksi, konsolidasi pasokan, serta pengelolaan gudang dan stok.'],
           ['icon'=>'ri-ship-2-line','title'=>'Exporter','desc'=>'Pembeli B2B yang mengajukan kebutuhan, RFQ, kontrak, dan proses ekspor.'],
           ['icon'=>'ri-shield-user-line','title'=>'Admin','desc'=>'Mengelola konfigurasi, pengguna, monitoring operasional, dan tata kelola sistem.'],
         ];
@@ -197,7 +196,7 @@
       </div>
       @endforeach
     </div>
-    <div class="lp-note mt-4"><strong>Catatan penting:</strong> Collector berperan sebagai petugas verifikasi lapangan, bukan pelaku transaksi perdagangan. Kelompok adalah pihak berbeda dengan collector.</div>
+    <div class="lp-note mt-4"><strong>Catatan penting:</strong> Alur inti pasokan: Petani → Collector → Prosesor → Gudang Koperasi. Collector adalah petugas pengumpulan data dan verifikasi lapangan, bukan pelaku transaksi perdagangan.</div>
   </div>
 </section>
 
@@ -216,11 +215,11 @@
           @php
             $previewSteps = [
               ['01','Registrasi & pendataan petani','Petani mendaftar dan melengkapi profil serta data perkebunan.'],
-              ['02','Verifikasi lahan','Collector melakukan pemeriksaan lapangan dan validasi data lahan.'],
+              ['02','Pengumpulan data & verifikasi','Collector mengumpulkan profil petani/origin, memetakan lokasi, dan memverifikasi lahan.'],
               ['03','Panen & pembentukan lot','Hasil panen dicatat dan dibentuk menjadi lot/batch kopi.'],
-              ['04','Inspeksi kualitas','Kualitas dan grade dicatat berdasarkan pemeriksaan yang tersedia.'],
-              ['05','Penawaran & transaksi','Kelompok/koperasi melakukan penawaran, negosiasi, dan transaksi.'],
-              ['06','Kontrak, pembayaran, pengiriman','Kontrak disepakati, pembayaran dipantau, dan pengiriman/ekspor dikelola.'],
+              ['04','Pengolahan & QC prosesor','Prosesor mengolah Fine Robusta / Robusta 6.1 dan mencatat hasil QC.'],
+              ['05','Serah terima gudang koperasi','Hasil olahan lolos QC diserahkan ke gudang Koperasi dan siap masuk katalog.'],
+              ['06','Kontrak, pembayaran, pengiriman','Kelompok/koperasi melakukan penawaran dan negosiasi, lalu kontrak, pembayaran, dan pengiriman dikelola.'],
             ];
           @endphp
           @foreach($previewSteps as $step)
@@ -269,9 +268,9 @@
       @php
         $previewBenefits = [
           ['Farmer','ri-plant-line',['Informasi harga acuan lebih transparan.','Data perkebunan dan lahan terdokumentasi.','Riwayat panen dan penjualan tercatat.']],
-          ['Collector','ri-user-search-line',['Tugas verifikasi lahan lebih terstruktur.','Dokumentasi survei dan riwayat pemeriksaan.','Batas peran jelas: verifikasi, bukan transaksi.']],
-          ['Kelompok','ri-truck-line',['Pengelolaan pemasok dan pembelian.','Manajemen stok dan penjualan.','Data transaksi lebih rapi.']],
-          ['Cooperative','ri-community-line',['Konsolidasi pasokan dan stok.','Standardisasi kualitas dan grade.','Pengelolaan penawaran ke pembeli.']],
+          ['Collector','ri-user-search-line',['Data profil petani/origin dan lokasi lebih rapi.','Verifikasi lahan lebih terstruktur.','Batas peran jelas: verifikasi, bukan transaksi.']],
+          ['Prosesor','ri-flask-line',['Proses Fine Robusta / Robusta 6.1 terdokumentasi.','QC dan grade hasil olahan tercatat.','Hasil olahan tersambung ke gudang Koperasi dan katalog.']],
+          ['Cooperative','ri-community-line',['Administrasi transaksi dan dokumen terpusat.','Pengelolaan gudang dan stok fisik.','Pengelolaan penawaran ke pembeli.']],
           ['Exporter','ri-ship-2-line',['Informasi pasokan dan kualitas lebih jelas.','Pengelolaan RFQ dan kontrak.','Monitoring pengiriman dan pembayaran.']],
           ['Admin','ri-shield-user-line',['Monitoring operasional sistem.','Pengelolaan pengguna dan peran.','Audit log dan laporan aktivitas.']],
         ];
@@ -284,6 +283,37 @@
         </div>
       </div>
       @endforeach
+    </div>
+  </div>
+</section>
+
+{{-- PRODUCT CATALOG TEASER --}}
+<section class="lp-section lp-catalog-teaser" aria-labelledby="lpHomeCatalogTitle">
+  <div class="container">
+    <div class="lp-section-head center">
+      <span class="lp-eyebrow">Katalog Produk</span>
+      <h2 class="lp-title" id="lpHomeCatalogTitle">Kopi Robusta pilihan dari origin terverifikasi.</h2>
+      <p class="lp-lead">Green bean, roasted bean, hingga paket cupping. Tambahkan ke keranjang dan selesaikan pembayaran melalui Midtrans.</p>
+    </div>
+    @if ($featuredProducts->isNotEmpty())
+      <div class="row g-4">
+        @foreach ($featuredProducts as $product)
+          <div class="col-sm-6 col-lg-4 col-xl-3">
+            @include('components.public.product-card', ['product' => $product])
+          </div>
+        @endforeach
+      </div>
+    @else
+      <div class="lp-empty-state">
+        <i class="ri-store-2-line"></i>
+        <h3>Katalog sedang disiapkan</h3>
+        <p>Produk kopi Robusta akan segera tersedia di katalog COFTRACE.</p>
+      </div>
+    @endif
+    <div class="text-center mt-5">
+      <a href="{{ route('public.catalog.index') }}" class="lp-btn lp-btn-primary">
+        Lihat Semua Produk <i class="ri-arrow-right-line" aria-hidden="true"></i>
+      </a>
     </div>
   </div>
 </section>

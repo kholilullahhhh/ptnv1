@@ -25,8 +25,8 @@
                      <div class="alert alert-warning d-flex align-items-start" role="alert">
                         <i class="ri-alert-line me-2 ri-22px"></i>
                         <div>
-                           Belum ada user dengan role <strong>kelompok</strong>, <strong>cooperative</strong>, atau
-                           <strong>exporter</strong> yang belum terhubung ke organisasi lain.
+                           Belum ada user dengan role <strong>kelompok</strong>, <strong>cooperative</strong>,
+                           <strong>exporter</strong>, atau <strong>prosesor</strong> yang belum terhubung ke organisasi lain.
                            Buat user tersebut terlebih dahulu melalui
                            <a href="{{ route('user.create') }}">Manajemen User</a>.
                         </div>
@@ -65,6 +65,8 @@
                               <option value="cooperative" {{ old('type') == 'cooperative' ? 'selected' : '' }}>Koperasi
                               </option>
                               <option value="exporter" {{ old('type') == 'exporter' ? 'selected' : '' }}>Eksportir
+                              </option>
+                              <option value="prosesor" {{ old('type') == 'prosesor' ? 'selected' : '' }}>Prosesor
                               </option>
                            </select>
                            @error('type')

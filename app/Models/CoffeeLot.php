@@ -77,6 +77,16 @@ class CoffeeLot extends Model
         return $this->hasMany(LotLineage::class, 'target_lot_id');
     }
 
+    public function processingOutput()
+    {
+        return $this->hasOne(CoffeeProcessing::class, 'output_lot_id');
+    }
+
+    public function warehouseIntake()
+    {
+        return $this->hasOne(WarehouseIntake::class, 'lot_id');
+    }
+
     public function scopeOwnedBy($query, int $userId)
     {
         return $query->where('owner_id', $userId);

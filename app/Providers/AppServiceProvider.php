@@ -31,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\ProductsRepository::class
         );
         $this->app->bind(
+            \App\Contracts\Repositories\CatalogOrderRepository::class,
+            \App\Repositories\CatalogOrderRepository::class
+        );
+        $this->app->bind(
             \App\Contracts\Repositories\OrganizationRepository::class,
             \App\Repositories\OrganizationRepository::class
         );
@@ -107,6 +111,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(\App\Contracts\Repositories\TransactionItemRepository::class, \App\Repositories\TransactionItemRepository::class);
         $this->app->bind(\App\Contracts\Repositories\InventoryStockRepository::class, \App\Repositories\InventoryStockRepository::class);
         $this->app->bind(\App\Contracts\Repositories\StockMovementRepository::class, \App\Repositories\StockMovementRepository::class);
+        $this->app->bind(
+            \App\Contracts\Repositories\CoffeeProcessingRepository::class,
+            \App\Repositories\CoffeeProcessingRepository::class
+        );
         $this->app->bind(\App\Contracts\Repositories\ContractRepository::class, \App\Repositories\ContractRepository::class);
         $this->app->bind(\App\Contracts\Repositories\PaymentRepository::class, \App\Repositories\PaymentRepository::class);
     }

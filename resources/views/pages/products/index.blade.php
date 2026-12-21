@@ -53,6 +53,7 @@
                      <th style="width: 50px">#</th>
                      <th>Cover</th>
                      <th>Nama</th>
+                     <th>Kategori</th>
                      <th>Harga</th>
                      <th>Stok</th>
                      <th>Status</th>
@@ -64,8 +65,8 @@
                      <tr>
                         <td>{{ $loop->iteration }}</td>
                         <td>
-                           @if ($item->cover)
-                              <img src="{{ Storage::url($item->cover) }}" alt="cover" class="rounded"
+                           @if ($item->image_url)
+                              <img src="{{ $item->image_url }}" alt="cover" class="rounded"
                                  style="width: 50px; height: 50px; object-fit: cover;">
                            @else
                               <div class="bg-light rounded d-flex align-items-center justify-content-center"
@@ -76,10 +77,19 @@
                         </td>
                         <td>
                            <span class="fw-bold">{{ $item->name }}</span>
+                           @if ($item->is_featured)
+                              <span class="badge bg-label-primary ms-1">Unggulan</span>
+                           @endif
+                           @if ($item->processing_id || $item->lot_id)
+                              <span class="badge bg-label-success ms-1" title="Tertaut ke rantai pasok"><i class="ri-git-merge-line"></i> Rantai</span>
+                           @endif
+                           <br>
+                           <small class="text-muted">{{ $item->sku ?: 'Tanpa SKU' }}</small>
                            <br>
                            <small class="text-muted text-truncate d-inline-block"
                               style="max-width: 200px">{{ $item->description }}</small>
                         </td>
+                        <td><span class="badge bg-label-info">{{ $item->category ?: 'Lainnya' }}</span></td>
                         <td>Rp {{ number_format($item->price, 0, ',', '.') }}</td>
                         <td>
                            @if ($item->quantity <= 5)
@@ -97,11 +107,14 @@
                         </td>
                         <td class="text-center">
                            <div class="d-flex justify-content-center gap-2">
-                              <a href="{{ route('products.edit', $item->id) }}" class="btn btn-sm btn-outline-primary">
+                              <a href="{{ route('products.show', $item->id) }}" class="btn btn-sm btn-outline-secondary" title="Detail">
+                                 <i class="ri-eye-line"></i>
+                              </a>
+                              <a href="{{ route('products.edit', $item->id) }}" class="btn btn-sm btn-outline-primary" title="Edit">
                                  <i class="ri-pencil-line"></i>
                               </a>
                               <button type="button" class="btn btn-sm btn-outline-danger delete-record"
-                                 data-id="{{ $item->id }}" data-name="{{ $item->name }}">
+                                 data-id="{{ $item->id }}" data-name="{{ $item->name }}" title="Hapus">
                                  <i class="ri-delete-bin-line"></i>
                               </button>
                            </div>
@@ -109,7 +122,7 @@
                      </tr>
                   @empty
                      <tr>
-                        <td colspan="7" class="text-center py-5">
+                        <td colspan="8" class="text-center py-5">
                            <div class="text-muted">
                               <i class="ri-file-search-line ri-3x mb-2"></i>
                               <p>Belum ada produk yang ditambahkan.</p>

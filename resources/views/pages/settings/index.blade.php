@@ -27,6 +27,12 @@
                      </li>
                      <li class="nav-item">
                         <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
+                           data-bs-target="#navs-payment" aria-controls="navs-payment" aria-selected="false">
+                           <i class="ri-bank-card-line me-1"></i> Pembayaran
+                        </button>
+                     </li>
+                     <li class="nav-item">
+                        <button type="button" class="nav-link" role="tab" data-bs-toggle="tab"
                            data-bs-target="#navs-system" aria-controls="navs-system" aria-selected="false">
                            <i class="ri-settings-4-line me-1"></i> Sistem
                         </button>
@@ -87,6 +93,39 @@
                                        <input type="text" name="{{ $setting->key }}" class="form-control"
                                           value="{{ $setting->value }}">
                                     </div>
+                                 </div>
+                              @endforeach
+                           </div>
+                        </div>
+
+                        {{-- Payment Settings --}}
+                        <div class="tab-pane fade" id="navs-payment" role="tabpanel">
+                           <div class="alert alert-info d-flex align-items-start" role="alert">
+                              <span class="alert-icon me-2"><i class="ri-information-line ri-20px"></i></span>
+                              <span>Kredensial Midtrans Snap (Dashboard → Settings → Access Keys). Jika Server Key dikosongkan
+                                 pada lingkungan lokal, checkout memakai <strong>mode simulasi</strong> agar alur pesanan tetap
+                                 dapat diuji. Notification URL: <code>{{ route('public.midtrans.notification') }}</code></span>
+                           </div>
+                           <div class="row g-4 mt-1">
+                              @foreach (($groupedSettings['payment'] ?? collect()) as $setting)
+                                 <div class="col-md-6">
+                                    @if ($setting->type === 'boolean')
+                                       <div class="form-check form-switch mt-3">
+                                          <input type="hidden" name="{{ $setting->key }}" value="0">
+                                          <input class="form-check-input" type="checkbox" name="{{ $setting->key }}"
+                                             id="{{ $setting->key }}" value="1"
+                                             {{ $setting->value == '1' ? 'checked' : '' }}>
+                                          <label class="form-check-label fw-medium" for="{{ $setting->key }}">{{ $setting->label }}</label>
+                                       </div>
+                                    @else
+                                       <label class="form-label" for="{{ $setting->key }}">{{ $setting->label }}</label>
+                                       <input type="{{ $setting->type === 'password' ? 'password' : 'text' }}" class="form-control"
+                                          id="{{ $setting->key }}" name="{{ $setting->key }}" value="{{ $setting->value }}"
+                                          autocomplete="off">
+                                       @if ($setting->key === 'midtrans_server_key')
+                                          <small class="text-muted">Rahasia — jangan dibagikan. Nilai tersimpan ditampilkan tersamar. Biarkan kosong untuk mempertahankan nilai lama.</small>
+                                       @endif
+                                    @endif
                                  </div>
                               @endforeach
                            </div>

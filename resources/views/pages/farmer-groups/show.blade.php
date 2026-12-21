@@ -109,7 +109,7 @@
                                  <br><small class="text-muted">{{ $member->user->email }}</small>
                               @endif
                            </td>
-                           <td><code>{{ $member->nik ?? '-' }}</code></td>
+                           <td><code>{{ $member->nik_display ?? '-' }}</code></td>
                            <td>{{ $member->phone ?? '-' }}</td>
                            <td>{{ $member->joined_at?->format('d M Y') ?? '-' }}</td>
                            <td class="text-center">

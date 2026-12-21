@@ -15,7 +15,8 @@ class WarehouseController extends Controller
         $summary = $this->service->summary();
         $byCommodity = $this->service->byCommodity();
         $stokGudang = $this->service->stokGudang($request->all());
+        $intakes = $this->service->intakes(10);
 
-        return view('pages.warehouse.index', compact('stocks', 'summary', 'byCommodity', 'stokGudang'));
+        return view('pages.warehouse.index', compact('stocks', 'summary', 'byCommodity', 'stokGudang', 'intakes'));
     }
 }

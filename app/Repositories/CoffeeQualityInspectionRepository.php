@@ -42,7 +42,7 @@ class CoffeeQualityInspectionRepository extends BaseRepository implements Coffee
         $user = auth()->user();
         $slug = $user->role->slug ?? '';
 
-        if (! in_array($slug, ['super-admin', 'admin', 'collector', 'gudang'], true)) {
+        if (! in_array($slug, ['super-admin', 'admin', 'collector', 'cooperative'], true)) {
             $query->whereHas('lot', fn ($q) => $q->where('owner_id', $user->id));
         }
 

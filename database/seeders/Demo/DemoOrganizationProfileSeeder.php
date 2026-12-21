@@ -85,6 +85,7 @@ class DemoOrganizationProfileSeeder extends Seeder
         // 3. Organisasi dagang (kelompok/koperasi/eksportir)
         $orgConfigs = [
             ['role' => 'kelompok', 'type' => 'kelompok', 'prefix' => 'Kelompok'],
+            ['role' => 'prosesor', 'type' => 'prosesor', 'prefix' => 'Prosesor'],
             ['role' => 'cooperative', 'type' => 'cooperative', 'prefix' => 'Koperasi'],
             ['role' => 'exporter', 'type' => 'exporter', 'prefix' => 'Eksportir'],
         ];

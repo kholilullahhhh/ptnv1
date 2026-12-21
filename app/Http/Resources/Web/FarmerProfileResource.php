@@ -12,6 +12,11 @@ class FarmerProfileResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        $data = parent::toArray($request);
+
+        // NIK hanya terlihat oleh pemilik profilnya.
+        $data['nik'] = $this->displayNik($request->user());
+
+        return $data;
     }
 }

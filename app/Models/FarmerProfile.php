@@ -46,4 +46,43 @@ class FarmerProfile extends Model
         return $this->group !== null
             && (int) $this->group->leader_user_id === (int) $this->user_id;
     }
+
+    /**
+     * NIK hanya boleh terlihat oleh pemilik profilnya. Pengguna lain
+     * (termasuk admin pada tampilan daftar) menerima bentuk tersamar
+     * berisi 4 digit terakhir saja, mis. "********1234".
+     */
+    public function displayNik($viewer = null): ?string
+    {
+        if (! $this->nik) {
+            return null;
+        }
+
+        $viewerId = $viewer ? (int) $viewer->id : (auth()->id() ? (int) auth()->id() : null);
+
+        if ($viewerId === null) {
+            try {
+                $viewerId = auth('api')->id() ? (int) auth('api')->id() : null;
+            } catch (\Throwable $e) {
+                $viewerId = null;
+            }
+        }
+
+        if ($viewerId !== null && $viewerId === (int) $this->user_id) {
+            return $this->nik;
+        }
+
+        return strlen($this->nik) > 4
+            ? '********' . substr($this->nik, -4)
+            : '********';
+    }
+
+    /**
+     * Accessor tampilan NIK untuk Blade/API: pemilik melihat aslinya,
+     * orang lain melihat versi tersamar.
+     */
+    public function getNikDisplayAttribute(): ?string
+    {
+        return $this->displayNik();
+    }
 }

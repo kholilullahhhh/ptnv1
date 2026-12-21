@@ -22,13 +22,21 @@ class DemoStockGudangSeeder extends Seeder
         }
 
         $groups = DB::table('inventory_stocks')
-            ->leftJoin('farmer_profiles', 'farmer_profiles.user_id', '=', 'inventory_stocks.owner_id')
+            ->join('coffee_lots', 'coffee_lots.id', '=', 'inventory_stocks.lot_id')
+            ->leftJoin('farmer_lands', 'farmer_lands.id', '=', 'coffee_lots.origin_land_id')
+            ->leftJoin('farmer_profiles as origin_profile', 'origin_profile.user_id', '=', 'farmer_lands.farmer_id')
+            ->leftJoin('farmer_profiles as owner_profile', 'owner_profile.user_id', '=', 'inventory_stocks.owner_id')
             ->selectRaw('inventory_stocks.variety_id as id_klon')
-            ->selectRaw('inventory_stocks.owner_id as id_petani')
-            ->selectRaw('farmer_profiles.farmer_group_id as id_kelompok')
+            ->selectRaw('COALESCE(farmer_lands.farmer_id, inventory_stocks.owner_id) as id_petani')
+            ->selectRaw('COALESCE(origin_profile.farmer_group_id, owner_profile.farmer_group_id) as id_kelompok')
             ->selectRaw('COALESCE(inventory_stocks.location, ?) as lokasi', ['Gudang Utama'])
             ->selectRaw('SUM(inventory_stocks.quantity_kg) as qty')
-            ->groupBy('inventory_stocks.variety_id', 'inventory_stocks.owner_id', 'farmer_profiles.farmer_group_id', 'inventory_stocks.location')
+            ->groupBy(
+                'inventory_stocks.variety_id',
+                DB::raw('COALESCE(farmer_lands.farmer_id, inventory_stocks.owner_id)'),
+                DB::raw('COALESCE(origin_profile.farmer_group_id, owner_profile.farmer_group_id)'),
+                'inventory_stocks.location'
+            )
             ->get();
 
         $now = now();

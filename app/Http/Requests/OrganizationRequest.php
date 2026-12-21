@@ -10,7 +10,7 @@ class OrganizationRequest extends BaseRequest
     public function rules(): array
     {
         $rules = [
-            'type' => ['required', Rule::in(['kelompok', 'cooperative', 'exporter'])],
+            'type' => ['required', Rule::in(['kelompok', 'cooperative', 'exporter', 'prosesor'])],
             'name' => 'required|string|max:255',
             'legal_name' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255',

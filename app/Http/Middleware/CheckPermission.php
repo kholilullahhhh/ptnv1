@@ -35,6 +35,11 @@ class CheckPermission
             'reject' => 'update',
             'cancel' => 'update',
             'confirm' => 'update',
+            // Aksi workflow pengolahan (Prosesor)
+            'qc' => 'update',
+            'handover' => 'update',
+            // Rekonsiliasi status pembayaran dari Midtrans
+            'sync' => 'update',
         ];
 
         // Full route-name map, checked before the suffix map

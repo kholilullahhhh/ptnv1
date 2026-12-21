@@ -43,7 +43,7 @@ it('seeds demo data idempotently for all roles', function () {
     expect(User::where('email', 'superadmin@coftrace.test')->exists())->toBeTrue();
     expect(User::whereHas('role', fn ($q) => $q->where('slug', 'farmer'))->where('email', 'like', '%@coftrace.test')->count())->toBe(15);
     expect(User::whereHas('role', fn ($q) => $q->where('slug', 'buyer'))->where('email', 'like', '%@coftrace.test')->count())->toBe(3);
-    expect(User::whereHas('role', fn ($q) => $q->where('slug', 'gudang'))->where('email', 'like', '%@coftrace.test')->count())->toBe(2);
+    expect(User::whereHas('role', fn ($q) => $q->where('slug', 'prosesor'))->where('email', 'like', '%@coftrace.test')->count())->toBe(2);
     expect(Offer::where('code', 'like', 'DEMO-OFR-%')->count())->toBeGreaterThanOrEqual(20);
     expect(Contract::where('code', 'like', 'DEMO-CTR-%')->count())->toBe(6);
     expect(Payment::where('code', 'like', 'DEMO-PAY-%')->count())->toBeGreaterThanOrEqual(8);
