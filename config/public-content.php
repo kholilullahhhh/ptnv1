@@ -12,7 +12,6 @@ return [
         ['label' => 'Beranda', 'route' => 'public.landing', 'active' => 'public.landing'],
         ['label' => 'Katalog', 'route' => 'public.catalog.index', 'active' => 'public.catalog.*'],
         ['label' => 'Tentang', 'route' => 'public.about', 'active' => 'public.about'],
-        ['label' => 'Harga Acuan', 'route' => 'public.pricing', 'active' => 'public.pricing'],
         ['label' => 'Penjamin Mutu', 'route' => 'public.ecosystem', 'active' => 'public.ecosystem'],
         ['label' => 'Alur', 'route' => 'public.workflow', 'active' => 'public.workflow'],
         ['label' => 'Traceability', 'route' => 'public.traceability', 'active' => 'public.traceability'],

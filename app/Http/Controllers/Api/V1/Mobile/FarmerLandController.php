@@ -18,7 +18,7 @@ class FarmerLandController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        Auth::shouldUse('collector');
+        Auth::shouldUse('collector');   
 
         $lands = FarmerLand::query()
             ->when($request->filled('farmer_id'), fn($q) => $q->where('farmer_id', $request->farmer_id))

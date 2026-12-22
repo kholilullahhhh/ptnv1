@@ -63,23 +63,6 @@
         <li><i class="ri-route-line"></i><span>Keterlacakan menyeluruh</span></li>
       </ul>
     </div>
-    <div class="lp-hero-card-wrap">
-      <div class="lp-hero-card">
-        <div class="lp-hero-card-head">
-          <span class="lp-badge">Indikatif</span>
-          <span class="lp-hero-card-label">Harga Acuan Global</span>
-        </div>
-        @if($latestPrice)
-          <div class="lp-hero-card-price">{{ number_format((float) $latestPrice->price, 2, ',', '.') }}</div>
-          <div class="lp-hero-card-meta">{{ $latestPrice->commodity?->name }} &middot; {{ $latestPrice->currency }} / {{ $latestPrice->unit }} &middot; {{ $latestPrice->effective_date?->format('d M Y') }}</div>
-          <p class="lp-hero-card-note">Bukan harga transaksi final. Harga acuan bersifat indikatif.</p>
-        @else
-          <div class="lp-hero-card-price">--</div>
-          <div class="lp-hero-card-meta">Data harga acuan global belum tersedia.</div>
-          <p class="lp-hero-card-note">Informasi akan ditampilkan setelah data dimasukkan ke sistem.</p>
-        @endif
-      </div>
-    </div>
   </div>
   <div class="lp-scroll-hint" aria-hidden="true">Scroll</div>
 </section>
@@ -163,7 +146,7 @@
       <h2 class="lp-title" id="lpHomeChartTitle">Pantau pergerakan harga acuan.</h2>
       <p class="lp-lead">Pilih rentang harian, 5 hari, bulanan, triwulan, 6 bulan, tahunan, atau seluruh riwayat. Grafik memuat ulang data terbaru secara otomatis.</p>
     </div>
-    <x-public.price-chart id="lpHomePriceChart" default-range="1m" />
+    <x-public.price-chart id="lpHomePriceChart" default-range="1m" :detail-url="route('public.pricing')" />
   </div>
 </section>
 

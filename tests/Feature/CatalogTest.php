@@ -102,7 +102,18 @@ test('public catalog lists only active products and supports filters', function 
         ->assertSee('Robusta Roasted Aktif')
         ->assertDontSee('Robusta Nonaktif')
         ->assertSee('lp-product-card', false)
-        ->assertSee($active->slug, false);
+        ->assertSee($active->slug, false)
+        // Hero menampilkan gambaran umum rantai pasok (bukan detail produk).
+        ->assertSee('lp-hero-journey', false)
+        ->assertSee('Alur rantai pasok kopi COFTRACE')
+        ->assertSee('Prosesor')
+        ->assertSee('Koperasi')
+        // Setelah Koperasi bercabang ke empat saluran konsumen.
+        ->assertSee('Konsumen')
+        ->assertSee('Roastery')
+        ->assertSee('Coffee Shop')
+        ->assertSee('Ekspor')
+        ->assertSee('Retail');
 
     $this->get(route('public.catalog.index', ['category' => 'Roasted']))
         ->assertOk()

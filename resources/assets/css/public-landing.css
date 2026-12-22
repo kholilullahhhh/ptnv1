@@ -336,6 +336,77 @@ body.public-landing > main > #hero.lp-hero:first-child { margin-top: -100px !imp
 .public-landing .lp-page-hero-meta span { font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:rgba(255,255,255,.66); }
 .public-landing .lp-page-hero-meta strong { font-size:.92rem; color:#fff; font-weight:600; }
 
+/* Hero supply-chain overview journey */
+.public-landing .lp-page-hero-catalog .lp-page-hero-content { max-width: none; }
+.public-landing .lp-page-hero-catalog .lp-page-hero-title { max-width: 900px; }
+.public-landing .lp-page-hero-trace .lp-page-hero-content { max-width: none; }
+.public-landing .lp-page-hero-trace .lp-page-hero-title { max-width: 900px; }
+.public-landing .lp-hero-journey { position:relative; width:100%; max-width:680px; margin-top:2rem; }
+.public-landing .lp-page-hero-catalog .lp-hero-journey,
+.public-landing .lp-page-hero-trace .lp-hero-journey { max-width:none; }
+.public-landing .lp-hero-journey-route { position:absolute; left:0; right:0; top:0; width:100%; height:150px; overflow:visible; pointer-events:none; }
+.public-landing .lp-hero-journey-line { fill:none; stroke:url(#lpHeroJourneyGrad); stroke-width:3; stroke-linecap:round; vector-effect:non-scaling-stroke; opacity:.9; }
+.public-landing .lp-hero-journey-dots { fill:none; stroke:rgba(255,255,255,.9); stroke-width:3.5; stroke-linecap:round; stroke-dasharray:.1 15; vector-effect:non-scaling-stroke; animation:lpJourneyFlow 3.4s linear infinite; }
+@keyframes lpJourneyFlow { to { stroke-dashoffset:-45; } }
+.public-landing .lp-hero-journey-steps { position:relative; display:flex; list-style:none; margin:0; padding:0; height:190px; }
+.public-landing .lp-hero-journey-steps li { position:relative; flex:1 1 0; min-width:0; }
+.public-landing .lp-hero-journey-node { position:absolute; left:50%; top:var(--journey-y, 75px); transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center; width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.12); border:1.5px solid rgba(255,255,255,.45); color:#fff; font-size:1.12rem; backdrop-filter:blur(4px); box-shadow:0 0 0 6px rgba(255,255,255,.05); transition:transform .25s ease, background .25s ease; }
+.public-landing .lp-hero-journey-index { position:absolute; top:-6px; right:-10px; display:inline-flex; align-items:center; justify-content:center; min-width:21px; height:21px; padding:0 5px; border-radius:999px; background:var(--lp-cream); color:var(--lp-forest); font-size:.54rem; font-weight:700; letter-spacing:.02em; }
+.public-landing .lp-hero-journey-label { position:absolute; left:50%; top:calc(var(--journey-y, 75px) + 34px); transform:translateX(-50%); width:100%; padding:0 .2rem; text-align:center; font-size:.7rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:rgba(255,255,255,.84); line-height:1.3; }
+
+/* Downstream network setelah Koperasi: hub distribusi -> empat saluran konsumen */
+.public-landing .lp-hero-journey-tree { height:420px; }
+.public-landing .lp-hero-journey-tree .lp-hero-tree-route { height:100%; }
+.public-landing .lp-hero-branch-line { fill:none; stroke:rgba(255,255,255,.58); stroke-width:2; stroke-dasharray:5 7; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+.public-landing .lp-hero-branch-dots { fill:none; stroke:rgba(255,255,255,.85); stroke-width:2.5; stroke-dasharray:.1 13; stroke-linecap:round; vector-effect:non-scaling-stroke; animation:lpJourneyFlow 4.4s linear infinite; }
+.public-landing .lp-hero-hub { position:absolute; left:50%; top:210px; transform:translate(-50%,-50%); z-index:3; display:flex; align-items:center; justify-content:center; width:58px; height:58px; border-radius:50%; border:1.5px solid rgba(255,255,255,.55); background:rgba(255,255,255,.16); color:#fff; font-size:1.25rem; backdrop-filter:blur(5px); box-shadow:0 0 0 7px rgba(255,255,255,.06), 0 0 28px rgba(245,240,232,.3); transition:transform .25s ease, background .25s ease; }
+.public-landing .lp-hero-hub-label { position:absolute; left:50%; top:166px; transform:translateX(-50%); z-index:3; font-size:.6rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:rgba(255,255,255,.88); white-space:nowrap; }
+.public-landing .lp-hero-branch-steps { position:absolute; left:0; right:0; top:320px; display:flex; height:100px; margin:0; padding:0; list-style:none; }
+.public-landing .lp-hero-branch-steps li { position:relative; flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; padding-top:7px; text-align:center; }
+.public-landing .lp-hero-branch-node { position:relative; display:flex; align-items:center; justify-content:center; width:46px; height:46px; border-radius:50%; border:1.5px solid rgba(255,255,255,.42); background:rgba(255,255,255,.1); color:#fff; font-size:.98rem; backdrop-filter:blur(4px); box-shadow:0 0 0 5px rgba(255,255,255,.04); transition:transform .25s ease, background .25s ease; }
+.public-landing .lp-hero-branch-index { position:absolute; top:-6px; right:-9px; display:inline-flex; align-items:center; justify-content:center; min-width:19px; height:19px; padding:0 4px; border-radius:999px; background:var(--lp-cream); color:var(--lp-forest); font-size:.48rem; font-weight:700; }
+.public-landing .lp-hero-branch-name { margin-top:.45rem; font-size:.62rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:rgba(255,255,255,.84); line-height:1.3; }
+.public-landing .lp-hero-branch-desc { max-width:190px; margin-top:.18rem; font-size:.55rem; line-height:1.35; color:rgba(255,255,255,.58); }
+@media (hover:hover) {
+  .public-landing .lp-hero-journey-steps li:hover .lp-hero-journey-node { transform:translate(-50%,-50%) scale(1.08); background:rgba(255,255,255,.22); }
+  .public-landing .lp-hero-branch-steps li:hover .lp-hero-branch-node { transform:scale(1.08); background:rgba(255,255,255,.22); }
+  .public-landing .lp-hero-hub:hover { transform:translate(-50%,-50%) scale(1.06); background:rgba(255,255,255,.24); }
+}
+@media (max-width:991.98px) {
+  .public-landing .lp-hero-journey-steps { height:168px; }
+  .public-landing .lp-hero-journey-node { width:42px; height:42px; font-size:.95rem; }
+  .public-landing .lp-hero-journey-label { top:calc(var(--journey-y, 75px) + 29px); font-size:.58rem; letter-spacing:.03em; }
+  .public-landing .lp-hero-journey-index { min-width:18px; height:18px; font-size:.48rem; }
+  .public-landing .lp-hero-hub { width:52px; height:52px; font-size:1.1rem; }
+  .public-landing .lp-hero-hub-label { font-size:.54rem; letter-spacing:.12em; }
+  .public-landing .lp-hero-branch-steps li { padding-top:9px; }
+  .public-landing .lp-hero-branch-node { width:42px; height:42px; font-size:.9rem; }
+  .public-landing .lp-hero-branch-desc { max-width:140px; font-size:.5rem; }
+}
+@media (max-width:767.98px) {
+  .public-landing .lp-hero-journey { margin-top:1.6rem; }
+  .public-landing .lp-hero-journey-route { display:none; }
+  .public-landing .lp-hero-journey-steps { flex-wrap:wrap; height:auto; gap:.8rem .25rem; }
+  .public-landing .lp-hero-journey-steps li { flex:0 0 calc(33.333% - .25rem); display:flex; flex-direction:column; align-items:center; }
+  .public-landing .lp-hero-journey-node { position:relative; left:auto; top:auto; transform:none; width:38px; height:38px; margin:0 auto; font-size:.85rem; }
+  .public-landing .lp-hero-journey-label { position:static; transform:none; width:auto; margin-top:.4rem; font-size:.56rem; letter-spacing:.03em; }
+  .public-landing .lp-hero-journey-index { min-width:16px; height:16px; font-size:.44rem; top:-5px; right:-7px; }
+  .public-landing .lp-hero-journey-tree { height:auto; }
+  .public-landing .lp-hero-hub { position:relative; left:auto; top:auto; transform:none; width:50px; height:50px; margin:1.25rem auto .35rem; font-size:1.05rem; }
+  .public-landing .lp-hero-hub-label { position:static; transform:none; display:block; margin-bottom:1rem; text-align:center; font-size:.58rem; }
+  .public-landing .lp-hero-branch-steps { position:relative; top:auto; height:auto; flex-direction:column; gap:.9rem; padding-left:.25rem; }
+  .public-landing .lp-hero-branch-steps::before { content:""; position:absolute; left:19px; top:-.4rem; bottom:.4rem; width:1px; background:linear-gradient(180deg, rgba(245,240,232,.5), rgba(245,240,232,.12)); }
+  .public-landing .lp-hero-branch-steps li { display:grid; grid-template-columns:38px minmax(0,1fr); grid-template-rows:auto auto; column-gap:.7rem; align-items:center; padding-top:0; text-align:left; }
+  .public-landing .lp-hero-branch-node { grid-row:1 / span 2; width:38px; height:38px; font-size:.85rem; z-index:1; }
+  .public-landing .lp-hero-branch-index { min-width:16px; height:16px; font-size:.44rem; top:-5px; right:-7px; }
+  .public-landing .lp-hero-branch-name { align-self:end; margin-top:0; font-size:.6rem; }
+  .public-landing .lp-hero-branch-desc { align-self:start; margin-top:.1rem; max-width:none; font-size:.58rem; text-align:left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-landing .lp-hero-journey-dots,
+  .public-landing .lp-hero-branch-dots { animation:none; }
+}
+
 /* Hero additions (live reference price card) */
 .public-landing .lp-hero .container { display:flex; align-items:center; gap:3rem; }
 .public-landing .lp-hero-content { flex:1 1 720px; max-width:760px; }
@@ -379,6 +450,9 @@ body.public-landing > main > #hero.lp-hero:first-child { margin-top: -100px !imp
 .public-landing .lp-chart-refresh:hover { border-color:var(--lp-forest); background:var(--lp-offwhite); }
 .public-landing .lp-chart-refresh:disabled { cursor:progress; opacity:.72; }
 .public-landing .lp-chart-refresh:focus-visible { outline:2px solid var(--lp-forest); outline-offset:2px; }
+.public-landing .lp-chart-detail { display:inline-flex; align-items:center; gap:.4rem; height:36px; padding:0 .9rem; border-radius:10px; border:1px solid var(--lp-forest); background:var(--lp-forest); color:#fff; font-size:.76rem; font-weight:600; white-space:nowrap; text-decoration:none; transition:background .18s ease,border-color .18s ease,transform .18s ease; }
+.public-landing .lp-chart-detail:hover, .public-landing .lp-chart-detail:focus-visible { background:var(--lp-forest-2); border-color:var(--lp-forest-2); color:#fff; }
+.public-landing .lp-chart-detail i { font-size:.9rem; }
 .public-landing .lp-chart-refresh.is-loading i { animation:lpChartSpin .8s linear infinite; }
 @keyframes lpChartSpin { to { transform:rotate(360deg); } }
 .public-landing .lp-chart-panel { padding:.85rem 1.75rem 1.15rem; }
@@ -551,6 +625,8 @@ body.public-landing > main > #hero.lp-hero:first-child { margin-top: -100px !imp
 .public-landing .lp-timeline-dot { position:absolute; top:0; left:0; width:56px; height:56px; border-radius:50%; background:#fff; border:1px solid var(--lp-line); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; }
 .public-landing .lp-timeline-dot i { font-size:1.05rem; color:var(--lp-coffee); line-height:1.1; }
 .public-landing .lp-timeline-dot .lp-timeline-number, .public-landing .lp-timeline-number { font-family:'Cormorant Garamond',serif; font-size:1.35rem; font-weight:700; color:var(--lp-forest); line-height:1; }
+.public-landing .lp-timeline-dot { overflow:visible; }
+.public-landing .lp-timeline-dot .lp-timeline-number { position:absolute; top:-7px; right:-10px; display:inline-flex; align-items:center; justify-content:center; min-width:23px; height:23px; padding:0 5px; border-radius:999px; background:var(--lp-forest); color:#fff; font-family:'Inter',sans-serif; font-size:.6rem; font-weight:700; line-height:1; box-shadow:0 2px 6px rgba(24,61,43,.28); }
 .public-landing .lp-timeline-body { background:#fff; border:1px solid var(--lp-line); border-radius:16px; padding:1.4rem 1.6rem; box-shadow:var(--lp-shadow); }
 .public-landing .lp-timeline-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:.6rem; }
 .public-landing .lp-timeline-head h3 { font-family:'Inter',sans-serif; font-size:1.05rem; font-weight:700; color:var(--lp-forest); margin:0; }
@@ -577,6 +653,22 @@ body.public-landing > main > #hero.lp-hero:first-child { margin-top: -100px !imp
 .public-landing .lp-journey-item dt { color:var(--lp-muted); }
 .public-landing .lp-journey-item dd { font-weight:600; color:var(--lp-charcoal); text-align:right; margin:0; }
 .public-landing .lp-journey-empty { margin:0; padding:1rem 0 0; color:var(--lp-muted); font-size:.9rem; line-height:1.7; }
+
+/* Traceability journey: membentang satu halaman desktop ke kanan */
+@media (min-width:1200px) {
+  .public-landing .lp-journey { grid-template-columns:repeat(7, minmax(0,1fr)); gap:1rem; align-items:start; }
+  .public-landing .lp-journey::before { top:27px; bottom:auto; left:0; right:0; width:auto; height:2px; }
+  .public-landing .lp-journey .lp-timeline-item { display:flex; flex-direction:column; align-items:center; gap:.85rem; }
+  .public-landing .lp-journey .lp-timeline-marker { display:flex; justify-content:center; width:100%; height:56px; }
+  .public-landing .lp-journey .lp-timeline-dot { position:relative; top:auto; left:auto; z-index:1; }
+  .public-landing .lp-journey .lp-timeline-body { width:100%; padding:1rem .9rem; }
+  .public-landing .lp-journey .lp-timeline-head { margin-bottom:.35rem; }
+  .public-landing .lp-journey .lp-timeline-head h3 { font-size:.88rem; }
+  .public-landing .lp-journey .lp-journey-list { margin-top:.7rem; }
+  .public-landing .lp-journey .lp-journey-item { flex-direction:column; gap:.05rem; padding:.5rem .6rem; font-size:.72rem; }
+  .public-landing .lp-journey .lp-journey-item dd { text-align:left; font-size:.76rem; }
+  .public-landing .lp-journey .lp-journey-empty { padding:.6rem 0 0; font-size:.78rem; }
+}
 .public-landing .lp-data-note { display:flex; gap:.75rem; align-items:flex-start; background:rgba(24,61,43,.06); border-left:3px solid var(--lp-forest); border-radius:0 12px 12px 0; padding:1rem 1.25rem; color:#44604f; font-size:.9rem; line-height:1.7; }
 .public-landing .lp-data-note i { color:var(--lp-forest); margin-top:.2rem; }
 
