@@ -59,7 +59,7 @@
       $downstreamBranches = implode(' ', $curves);
   }
 @endphp
-<section class="lp-page-hero{{ isset($class) && $class ? ' ' . $class : '' }}">
+<section class="lp-page-hero{{ isset($class) && $class ? ' ' . $class : '' }}{{ $journeyCount > 0 ? ' lp-page-hero--journey' : '' }}">
   @if(isset($image) && $image)
     <div class="lp-page-hero-bg" role="img" aria-label="{{ $imageAlt ?? $title }}" style="background-image: url('{{ $image }}');"></div>
   @else
@@ -97,12 +97,18 @@
 
           <ol class="lp-hero-journey-steps" aria-label="Alur rantai pasok kopi COFTRACE">
             @foreach($journey as $stage)
-              <li style="--journey-y: {{ $journeyYs[$loop->index] }}px;">
+              <li style="--journey-y: {{ $journeyYs[$loop->index] }}px;" @if(!empty($stage['tip'])) tabindex="0" @endif>
                 <span class="lp-hero-journey-node" aria-hidden="true">
                   <i class="{{ $stage['icon'] ?? 'ri-circle-line' }}"></i>
                   <span class="lp-hero-journey-index">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                 </span>
                 <span class="lp-hero-journey-label">{{ $stage['label'] }}</span>
+                @if(!empty($stage['tip']))
+                  <span class="lp-hero-journey-tip" role="tooltip">
+                    <strong>{{ $stage['label'] }}</strong>
+                    <span>{{ $stage['tip'] }}</span>
+                  </span>
+                @endif
               </li>
             @endforeach
           </ol>

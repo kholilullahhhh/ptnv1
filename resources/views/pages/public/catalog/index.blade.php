@@ -18,12 +18,12 @@
       'image' => asset('images/landing/quality-green-beans.jpg'),
       'imageAlt' => 'Biji kopi hijau Robusta siap diproses',
       'journey' => [
-          ['label' => 'Lahan', 'icon' => 'ri-map-pin-line'],
-          ['label' => 'Petani', 'icon' => 'ri-user-line'],
-          ['label' => 'Kelompok', 'icon' => 'ri-team-line'],
-          ['label' => 'Prosesor', 'icon' => 'ri-flask-line'],
-          ['label' => 'Koperasi', 'icon' => 'ri-store-3-line'],
-      ],
+          ['label' => 'Lahan', 'icon' => 'ri-map-pin-line', 'tip' => 'Asal kebun kopi: batas lahan, luas terhitung, dan status verifikasinya.'],
+          ['label' => 'Petani', 'icon' => 'ri-user-line', 'tip' => 'Pemilik lahan dan pencatat panen yang terhubung dengan kelompok tani.'],
+          ['label' => 'Kelompok', 'icon' => 'ri-team-line', 'tip' => 'Wadah petani untuk mencatat pasokan dan menyiapkan penawaran.'],
+          ['label' =>   'Prosesor', 'icon' => 'ri-flask-line', 'tip' => 'Mengolah Fine Robusta / Robusta 6.1, melakukan QC, dan menyimpan hasil olahan.'],
+          ['label' => 'Koperasi', 'icon' => 'ri-store-3-line', 'tip' => 'Menerima hasil olahan ke gudang, mengelola stok, dan administrasi transaksi.'],
+      ],  
       'journeyBranch' => [
           'label' => 'Distribusi / Konsumen',
           'items' => [
@@ -98,6 +98,86 @@
           {{ $products->links() }}
         </div>
       @endif
+    </div>
+  </section>
+  @php
+    // Logo resmi disimpan lokal di public/images/payment/ agar tidak hotlink.
+    $paymentGroups = [
+        [
+            'title' => 'E-wallet & QR',
+            'icon' => 'ri-qr-code-line',
+            'note' => 'Tergantung aktivasi/kelayakan akun Midtrans.',
+            'methods' => [
+                ['name' => 'GoPay', 'logo' => 'ewallet/gopay.svg'],
+                ['name' => 'QRIS', 'logo' => 'ewallet/qris.svg'],
+                ['name' => 'ShopeePay', 'logo' => 'ewallet/shopeepay.svg'],
+                ['name' => 'DANA', 'logo' => 'ewallet/dana.png'],
+                ['name' => 'OVO', 'logo' => 'ewallet/ovo.svg'],
+                ['name' => 'Google Pay', 'logo' => 'ewallet/google-pay.svg'],
+            ],
+        ],
+        [
+            'title' => 'Bank Transfer & Virtual Account',
+            'icon' => 'ri-bank-line',
+            'note' => 'Virtual account dan bill payment sesuai bank penerbit.',
+            'methods' => [
+                ['name' => 'BCA', 'logo' => 'banks/bca.svg'],
+                ['name' => 'BNI', 'logo' => 'banks/bni.svg'],
+                ['name' => 'BRI (BRIVA)', 'logo' => 'banks/bri.svg'],
+                ['name' => 'Mandiri', 'logo' => 'banks/mandiri.svg'],
+                ['name' => 'Permata', 'logo' => 'banks/permata.svg'],
+                ['name' => 'CIMB Niaga', 'logo' => 'banks/cimb-niaga.svg'],
+                ['name' => 'Danamon', 'logo' => 'banks/danamon.svg'],
+                ['name' => 'BSI', 'logo' => 'banks/bsi.svg'],
+                ['name' => 'SeaBank', 'logo' => 'banks/seabank.svg'],
+                ['name' => 'Bank Saqu', 'logo' => 'banks/bank-saqu.svg'],
+            ],
+        ],
+        [
+            'title' => 'Kartu Kredit & Debit',
+            'icon' => 'ri-bank-card-line',
+            'note' => 'Cicilan atau tokenisasi mengikuti ketentuan penerbit.',
+            'methods' => [
+                ['name' => 'Visa', 'logo' => 'cards/visa.svg'],
+                ['name' => 'Mastercard', 'logo' => 'cards/mastercard.svg'],
+                ['name' => 'JCB', 'logo' => 'cards/jcb.svg'],
+                ['name' => 'American Express', 'logo' => 'cards/american-express.svg'],
+                ['name' => 'UnionPay', 'logo' => 'cards/unionpay.svg'],
+            ],
+        ],
+    ];
+  @endphp
+
+  <section class="lp-section lp-payment-section" aria-labelledby="lpPaymentTitle">
+    <div class="container">
+      <div class="lp-section-head center">
+        <span class="lp-eyebrow">Pembayaran</span>
+        <h2 class="lp-title" id="lpPaymentTitle">Bayar dengan metode yang Anda kenal.</h2>
+        <p class="lp-lead">Pembayaran diproses aman oleh Midtrans. Metode yang tampil saat pembayaran mengikuti pengaturan dan kelayakan akun Midtrans Anda.</p>
+      </div>
+      <div class="row g-4">
+        @foreach ($paymentGroups as $group)
+          <div class="col-lg-4">
+            <div class="lp-payment-card">
+              <div class="lp-payment-head">
+                <span class="lp-payment-icon"><i class="{{ $group['icon'] }}" aria-hidden="true"></i></span>
+                <h3>{{ $group['title'] }}</h3>
+              </div>
+              <ul class="lp-payment-list">
+                @foreach ($group['methods'] as $method)
+                  <li class="lp-payment-method">
+                    <span class="lp-payment-logo">
+                      <img src="{{ asset('images/payment/' . $method['logo']) }}" alt="{{ $method['name'] }}" loading="lazy" decoding="async">
+                    </span>
+                  </li>
+                @endforeach
+              </ul>
+              <p class="lp-payment-note">{{ $group['note'] }}</p>
+            </div>
+          </div>
+        @endforeach
+      </div>
+      <p class="lp-note mt-4 mb-0"><strong>Catatan:</strong> Ketersediaan metode pembayaran dapat berbeda tergantung akun Midtrans, bank, dan jenis transaksi.</p>
     </div>
   </section>
 @endsection

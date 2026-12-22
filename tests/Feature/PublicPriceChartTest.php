@@ -188,8 +188,16 @@ test('public price chart skips rupiah conversion when no rate is stored', functi
         ->assertJsonPath('data.commodities.0.latest.priceIdr', null);
 });
 
-test('landing page renders the live price chart with all ranges', function () {
-    $response = $this->get('/');
+test('landing page hides the live price chart while the pricing page renders it', function () {
+    // Section Pergerakan Harga di beranda disembunyikan sementara.
+    $this->get('/')
+        ->assertOk()
+        ->assertDontSee('data-price-chart', false);
+
+    $commodity = CoffeeCommodity::create(['name' => 'Robusta']);
+    createPublicPrice($commodity);
+
+    $response = $this->get('/harga-acuan');
 
     $response->assertOk();
     $response->assertSee('data-price-chart', false);

@@ -23,6 +23,12 @@
 @section('og_type', 'article')
 
 @section('content')
+{{-- Hero traceability: tepat satu window desktop, tidak melewati lipatan. --}}
+<style>
+  @media (min-width: 992px) {
+    .public-landing .lp-page-hero-trace { height: 100vh; min-height: 0; }
+  }
+</style>
 @include('pages.public.partials.page-hero', [
     'class' => 'lp-page-hero-trace',
     'eyebrow' => 'Traceability',

@@ -142,7 +142,7 @@ body.public-landing > main { margin: 0 !important; padding: 0 !important; paddin
   .public-landing .lp-hero-slide:first-child { opacity:1; }
 }
 .public-landing .lp-hero-overlay,
-.public-landing .lp-page-hero-overlay { position:absolute; inset:0; z-index:1; background:linear-gradient(100deg, rgba(24,61,43,.8) 0%, rgba(24,61,43,.52) 55%, rgba(24,61,43,.38) 100%); }
+.public-landing .lp-page-hero-overlay { position:absolute; inset:0; z-index:1; background:linear-gradient(100deg, rgba(24,61,43,.88) 0%, rgba(24,61,43,.72) 55%, rgba(24,61,43,.6) 100%), linear-gradient(180deg, rgba(24,61,43,0) 45%, rgba(24,61,43,.32) 100%); }
 .public-landing .lp-hero::after { content:''; position:absolute; left:0; right:0; bottom:0; height:140px; background:linear-gradient(to top, rgba(20,47,34,.28), rgba(20,47,34,0)); z-index:1; pointer-events:none; }
 .public-landing .lp-hero .container { position:relative; z-index:2; }
 .public-landing .lp-hero-content { position:relative; max-width:760px; }
@@ -324,6 +324,13 @@ body.public-landing > main > #hero.lp-hero:first-child { margin-top: -100px !imp
 
 /* Page hero */
 .public-landing .lp-page-hero { position:relative; display:flex; align-items:center; min-height:600px; padding:168px 0 104px; color:#fff; overflow:hidden; background:var(--lp-forest); }
+@media (min-width:992px) { .public-landing .lp-page-hero { min-height:100vh; } }
+@media (min-width:992px) {
+  /* Hero dengan journey: rapatkan padding & tinggi langkah agar tetap pas satu window desktop. */
+  .public-landing .lp-page-hero--journey { padding-top:clamp(96px, 15vh, 168px); padding-bottom:clamp(40px, 8vh, 104px); }
+  .public-landing .lp-page-hero--journey .lp-hero-journey { margin-top:1.25rem; }
+  .public-landing .lp-page-hero--journey .lp-hero-journey-steps { height:160px; }
+}
 .public-landing .lp-page-hero-bg { position:absolute; inset:0; background-size:cover; background-position:center; background-repeat:no-repeat; }
 .public-landing .lp-page-hero-bg-gradient { background:linear-gradient(120deg, rgba(24,61,43,.96) 0%, rgba(36,84,61,.9) 55%, rgba(111,78,55,.78) 100%); }
 .public-landing .lp-page-hero-content { position:relative; z-index:2; max-width:800px; }
@@ -353,6 +360,15 @@ body.public-landing > main > #hero.lp-hero:first-child { margin-top: -100px !imp
 .public-landing .lp-hero-journey-node { position:absolute; left:50%; top:var(--journey-y, 75px); transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center; width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.12); border:1.5px solid rgba(255,255,255,.45); color:#fff; font-size:1.12rem; backdrop-filter:blur(4px); box-shadow:0 0 0 6px rgba(255,255,255,.05); transition:transform .25s ease, background .25s ease; }
 .public-landing .lp-hero-journey-index { position:absolute; top:-6px; right:-10px; display:inline-flex; align-items:center; justify-content:center; min-width:21px; height:21px; padding:0 5px; border-radius:999px; background:var(--lp-cream); color:var(--lp-forest); font-size:.54rem; font-weight:700; letter-spacing:.02em; }
 .public-landing .lp-hero-journey-label { position:absolute; left:50%; top:calc(var(--journey-y, 75px) + 34px); transform:translateX(-50%); width:100%; padding:0 .2rem; text-align:center; font-size:.7rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:rgba(255,255,255,.84); line-height:1.3; }
+
+/* Kartu penjelasan umum saat node di-hover / difokus */
+.public-landing .lp-hero-journey-steps li { outline:none; }
+.public-landing .lp-hero-journey-tip { position:absolute; left:50%; top:calc(var(--journey-y, 75px) + 58px); z-index:6; width:max-content; max-width:215px; padding:.55rem .65rem; border-radius:10px; background:rgba(20, 48, 34, .95); border:1px solid rgba(245,240,232,.28); box-shadow:0 14px 30px rgba(0,0,0,.3); color:#fff; text-align:left; font-size:.62rem; line-height:1.45; opacity:0; visibility:hidden; transform:translate(-50%, 6px); transition:opacity .18s ease, transform .18s ease, visibility .18s; pointer-events:none; backdrop-filter:blur(6px); }
+.public-landing .lp-hero-journey-tip strong { display:block; margin-bottom:.12rem; font-size:.58rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--lp-cream); }
+.public-landing .lp-hero-journey-tip span { display:block; color:rgba(255,255,255,.82); }
+.public-landing .lp-hero-journey-steps li:hover .lp-hero-journey-tip,
+.public-landing .lp-hero-journey-steps li:focus-within .lp-hero-journey-tip { opacity:1; visibility:visible; transform:translate(-50%, 0); }
+.public-landing .lp-hero-journey-steps li:focus-visible .lp-hero-journey-node { box-shadow:0 0 0 6px rgba(255,255,255,.28); }
 
 /* Downstream network setelah Koperasi: hub distribusi -> empat saluran konsumen */
 .public-landing .lp-hero-journey-tree { height:420px; }
@@ -386,6 +402,7 @@ body.public-landing > main > #hero.lp-hero:first-child { margin-top: -100px !imp
 @media (max-width:767.98px) {
   .public-landing .lp-hero-journey { margin-top:1.6rem; }
   .public-landing .lp-hero-journey-route { display:none; }
+  .public-landing .lp-hero-journey-tip { display:none; }
   .public-landing .lp-hero-journey-steps { flex-wrap:wrap; height:auto; gap:.8rem .25rem; }
   .public-landing .lp-hero-journey-steps li { flex:0 0 calc(33.333% - .25rem); display:flex; flex-direction:column; align-items:center; }
   .public-landing .lp-hero-journey-node { position:relative; left:auto; top:auto; transform:none; width:38px; height:38px; margin:0 auto; font-size:.85rem; }
@@ -754,6 +771,84 @@ body.public-landing > main > #hero.lp-hero:first-child { margin-top: -100px !imp
 .public-landing .lp-pagination .page-link:hover { border-color:var(--lp-forest); }
 .public-landing .lp-pagination .page-link:focus { box-shadow:0 0 0 3px rgba(24,61,43,.12); }
 .public-landing .lp-catalog-teaser { background:var(--lp-offwhite); }
+
+/* Produk unggulan: editorial showcase satu produk satu baris */
+.public-landing .lp-featured-section { background:var(--lp-offwhite); }
+.public-landing .lp-featured-head { max-width:780px; margin-bottom:clamp(2rem, 4vw, 3rem); }
+.public-landing .lp-featured-head .lp-title { margin-bottom:.8rem; }
+.public-landing .lp-featured-head .lp-lead { margin-bottom:0; }
+.public-landing .lp-featured-rule { display:block; width:72px; height:2px; margin-top:1.25rem; border-radius:2px; background:linear-gradient(90deg, var(--lp-forest), var(--lp-coffee)); }
+.public-landing .lp-featured-list { display:flex; flex-direction:column; }
+.public-landing .lp-featured-row { display:grid; grid-template-columns:minmax(0, 55fr) minmax(0, 45fr); align-items:center; gap:clamp(1.5rem, 4vw, 3.5rem); }
+.public-landing .lp-featured-row + .lp-featured-row { margin-top:2rem; padding-top:2rem; border-top:1px solid var(--lp-line); }
+.public-landing .lp-featured-row.is-reversed .lp-featured-media { order:2; }
+.public-landing .lp-featured-row.is-reversed .lp-featured-body { order:1; }
+.public-landing .lp-featured-media { position:relative; display:block; aspect-ratio:4 / 3; overflow:hidden; border-radius:16px; background:linear-gradient(135deg, #eef3ea, #f7f3ec); box-shadow:0 22px 48px -30px rgba(24,61,43,.45); }
+.public-landing .lp-featured-media img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .6s ease; }
+.public-landing .lp-featured-row:hover .lp-featured-media img { transform:scale(1.04); }
+.public-landing .lp-featured-media .lp-product-tag { position:absolute; left:1rem; top:1rem; }
+.public-landing .lp-featured-body { display:flex; flex-direction:column; gap:.5rem; min-width:0; }
+.public-landing .lp-featured-kicker { display:flex; align-items:center; gap:.6rem; margin-bottom:.15rem; }
+.public-landing .lp-featured-index { font-family:'Cormorant Garamond',serif; font-size:1.35rem; font-weight:700; color:var(--lp-coffee); line-height:1; }
+.public-landing .lp-featured-kicker-line { width:34px; height:1px; background:var(--lp-line); }
+.public-landing .lp-featured-category { font-size:.66rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--lp-muted); }
+.public-landing .lp-featured-title { margin:0; font-family:'Cormorant Garamond',serif; font-size:clamp(1.7rem, 3vw, 2.35rem); font-weight:600; line-height:1.12; color:var(--lp-forest); }
+.public-landing .lp-featured-title a { color:inherit; text-decoration:none; }
+.public-landing .lp-featured-title a:hover { color:var(--lp-coffee); }
+.public-landing .lp-featured-desc { margin:0; max-width:56ch; font-size:.92rem; line-height:1.7; color:var(--lp-muted); }
+.public-landing .lp-featured-origin { display:flex; align-items:flex-start; gap:.4rem; margin:.15rem 0 0; font-size:.78rem; font-weight:500; color:var(--lp-charcoal); }
+.public-landing .lp-featured-origin i { margin-top:.1rem; color:var(--lp-coffee); }
+.public-landing .lp-featured-traits-wrap { margin-top:.35rem; }
+.public-landing .lp-featured-traits-label { display:block; margin-bottom:.4rem; font-size:.62rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--lp-muted); }
+.public-landing .lp-featured-traits { display:flex; flex-wrap:wrap; gap:.4rem; margin:0; padding:0; list-style:none; }
+.public-landing .lp-featured-traits li { padding:.28rem .6rem; border-radius:999px; background:var(--lp-cream); color:var(--lp-forest); font-size:.68rem; font-weight:600; }
+.public-landing .lp-featured-buy { display:flex; align-items:baseline; gap:.85rem; flex-wrap:wrap; margin-top:.8rem; padding-top:.85rem; border-top:1px dashed var(--lp-line); }
+.public-landing .lp-featured-price { font-family:'Cormorant Garamond',serif; font-size:1.8rem; font-weight:700; color:var(--lp-forest); line-height:1; }
+.public-landing .lp-featured-price span { font-family:'Inter',sans-serif; font-size:.74rem; font-weight:500; color:var(--lp-muted); }
+.public-landing .lp-featured-stock { display:inline-flex; align-items:center; gap:.3rem; padding:.24rem .6rem; border-radius:999px; font-size:.68rem; font-weight:600; }
+.public-landing .lp-featured-stock.is-available { background:rgba(24,61,43,.08); color:var(--lp-forest); }
+.public-landing .lp-featured-stock.is-empty { background:rgba(111,78,55,.1); color:var(--lp-coffee); }
+.public-landing .lp-featured-stock::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+.public-landing .lp-featured-actions { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; margin-top:.9rem; }
+.public-landing .lp-featured-add-form { display:inline-flex; }
+@media (max-width:991.98px) {
+  .public-landing .lp-featured-row { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:1.75rem; }
+  .public-landing .lp-featured-title { font-size:clamp(1.5rem, 3.4vw, 1.9rem); }
+  .public-landing .lp-featured-desc { font-size:.86rem; }
+}
+@media (max-width:767.98px) {
+  .public-landing .lp-featured-row,
+  .public-landing .lp-featured-row.is-reversed { grid-template-columns:1fr; gap:1.1rem; }
+  .public-landing .lp-featured-row.is-reversed .lp-featured-media,
+  .public-landing .lp-featured-row.is-reversed .lp-featured-body { order:initial; }
+  .public-landing .lp-featured-media { aspect-ratio:4 / 3; }
+  .public-landing .lp-featured-actions .lp-btn { flex:1 1 auto; justify-content:center; }
+  .public-landing .lp-featured-add-form { flex:1 1 auto; }
+  .public-landing .lp-featured-add-form .lp-btn { width:100%; justify-content:center; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .public-landing .lp-featured-row { animation:lpFeaturedUp .7s ease both; animation-timeline:view(); animation-range:entry 5% cover 28%; }
+    @keyframes lpFeaturedUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:none; } }
+  }
+}
+
+/* Metode pembayaran katalog */
+.public-landing .lp-payment-section { background:var(--lp-offwhite); }
+.public-landing .lp-payment-card { display:flex; flex-direction:column; height:100%; padding:1.4rem; background:#fff; border:1px solid var(--lp-line); border-radius:18px; box-shadow:var(--lp-shadow); }
+.public-landing .lp-payment-head { display:flex; align-items:center; gap:.75rem; margin-bottom:1rem; }
+.public-landing .lp-payment-head h3 { margin:0; font-family:'Inter',sans-serif; font-size:1rem; font-weight:700; color:var(--lp-forest); }
+.public-landing .lp-payment-icon { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; width:38px; height:38px; border-radius:10px; background:var(--lp-cream); color:var(--lp-coffee); font-size:1.1rem; }
+.public-landing .lp-payment-list { display:flex; flex-wrap:wrap; gap:.45rem; margin:0; padding:0; list-style:none; }
+.public-landing .lp-payment-method { display:inline-flex; align-items:center; gap:.45rem; min-height:36px; padding:.26rem .55rem; border:1px solid var(--lp-line); border-radius:8px; background:#fff; }
+.public-landing .lp-payment-logo { display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; height:24px; min-width:24px; }
+.public-landing .lp-payment-logo img { display:block; height:100%; width:auto; max-width:72px; object-fit:contain; }
+.public-landing .lp-payment-name { font-size:.74rem; font-weight:600; color:var(--lp-charcoal); white-space:nowrap; }
+.public-landing .lp-payment-note { margin:.9rem 0 0; font-size:.7rem; line-height:1.5; color:var(--lp-muted); }
+@media (max-width:575.98px) {
+  .public-landing .lp-payment-card { padding:1.1rem; }
+  .public-landing .lp-payment-name { font-size:.7rem; }
+}
 
 .public-landing .lp-product-card { display:flex; flex-direction:column; height:100%; background:#fff; border:1px solid var(--lp-line); border-radius:18px; overflow:hidden; transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
 .public-landing .lp-product-card:hover { transform:translateY(-4px); box-shadow:0 24px 46px -24px rgba(24,61,43,.35); border-color:#c9d4c4; }

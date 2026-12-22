@@ -50,12 +50,7 @@
       <h1 class="lp-hero-title">Dari Origin hingga <em>Perdagangan Global</em>.</h1>
       <p class="lp-hero-desc">COFTRACE menghubungkan petani, collector, kelompok, prosesor, koperasi, dan eksportir dalam satu ekosistem B2B yang menghadirkan transparansi harga acuan, verifikasi asal, pengolahan, standar kualitas, dan keterlacakan komoditas kopi.</p>
       <div class="lp-hero-actions">
-        @if($isAuth)
-          <a href="{{ route('public.ecosystem') }}" class="lp-btn lp-btn-outline-light">Penjamin Mutu <i class="ri-arrow-right-line"></i></a>
-        @else
-          <a href="{{ $registerUrl }}" class="lp-btn lp-btn-light">Mulai Bergabung <i class="ri-arrow-right-line"></i></a>
-          <a href="{{ route('public.ecosystem') }}" class="lp-btn lp-btn-outline-light">Penjamin Mutu</a>
-        @endif
+        <a href="{{ route('public.ecosystem') }}" class="lp-btn lp-btn-outline-light">Penjamin Mutu <i class="ri-arrow-right-line"></i></a>
       </div>
       <ul class="lp-hero-points">
         <li><i class="ri-line-chart-line"></i><span>Harga acuan transparan</span></li>
@@ -99,7 +94,105 @@
   </div>
 </section>
 
-{{-- PRICING TEASER --}}
+{{-- PRODUK UNGGULAN: editorial showcase, satu produk satu baris --}}
+@if ($featuredProducts->isNotEmpty())
+<section class="lp-section lp-featured-section" aria-labelledby="lpHomeFeaturedTitle">
+  <div class="container">
+    <header class="lp-featured-head">
+      <span class="lp-eyebrow">Produk Unggulan</span>
+      <h2 class="lp-title" id="lpHomeFeaturedTitle">Tiga pilihan terbaik dari ekosistem COFTRACE.</h2>
+      <p class="lp-lead">Temukan kopi pilihan dengan asal-usul yang jelas, kualitas terjaga, dan keterlacakan dari kebun hingga gudang koperasi.</p>
+      <span class="lp-featured-rule" aria-hidden="true"></span>
+    </header>
+
+    <div class="lp-featured-list">
+      @foreach ($featuredProducts->take(3) as $product)
+        @php
+          $traits = collect([
+              $product->processing?->process_type_label,
+              $product->processing?->method ? 'Proses ' . ucfirst($product->processing->method) : null,
+              $product->lot?->processing_method ? 'Proses ' . ucfirst($product->lot->processing_method) : null,
+              $product->lot?->grade?->name,
+              $product->category,
+          ])->filter()->unique()->values();
+
+          $originLine = collect([
+              $product->origin,
+              $product->cooperativeIntake?->location,
+          ])->filter()->unique()->implode(' · ');
+        @endphp
+        <article class="lp-featured-row{{ $loop->even ? ' is-reversed' : '' }}">
+          <a href="{{ route('public.catalog.show', $product->slug) }}" class="lp-featured-media" aria-label="Lihat detail {{ $product->name }}">
+            @if ($product->image_url)
+              <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy" decoding="async">
+            @else
+              <span class="lp-product-placeholder"><i class="ri-image-line"></i></span>
+            @endif
+            @if ($product->category)
+              <span class="lp-product-tag">{{ $product->category }}</span>
+            @endif
+          </a>
+
+          <div class="lp-featured-body">
+            <div class="lp-featured-kicker">
+              <span class="lp-featured-index">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+              <span class="lp-featured-kicker-line" aria-hidden="true"></span>
+              <span class="lp-featured-category">{{ $product->category ?: 'Kopi Robusta' }}</span>
+            </div>
+
+            <h3 class="lp-featured-title">
+              <a href="{{ route('public.catalog.show', $product->slug) }}">{{ $product->name }}</a>
+            </h3>
+
+            <p class="lp-featured-desc">{{ \Illuminate\Support\Str::limit($product->description, 190) }}</p>
+
+            <p class="lp-featured-origin">
+              <i class="ri-map-pin-line" aria-hidden="true"></i>
+              <span>Origin: {{ $originLine !== '' ? $originLine : 'Ekosistem COFTRACE' }}</span>
+            </p>
+
+            @if ($traits->isNotEmpty())
+              <div class="lp-featured-traits-wrap">
+                <span class="lp-featured-traits-label">Karakteristik</span>
+                <ul class="lp-featured-traits">
+                  @foreach ($traits as $trait)
+                    <li>{{ $trait }}</li>
+                  @endforeach
+                </ul>
+              </div>
+            @endif
+
+            <div class="lp-featured-buy">
+              <div class="lp-featured-price">{{ $product->formatted_price }} <span>/ {{ $product->unit }}</span></div>
+              <span class="lp-featured-stock {{ $product->quantity > 0 ? 'is-available' : 'is-empty' }}">
+                {{ $product->quantity > 0 ? 'Tersedia · ' . $product->quantity . ' ' . $product->unit : 'Stok habis' }}
+              </span>
+            </div>
+
+            <div class="lp-featured-actions">
+              <a href="{{ route('public.catalog.show', $product->slug) }}" class="lp-btn lp-btn-primary">
+                Lihat Detail Produk <i class="ri-arrow-right-line" aria-hidden="true"></i>
+              </a>
+              @if ($product->quantity > 0)
+                <form action="{{ route('public.cart.add', $product) }}" method="POST" class="lp-featured-add-form">
+                  @csrf
+                  <input type="hidden" name="quantity" value="1">
+                  <button type="submit" class="lp-btn lp-btn-outline">
+                    <i class="ri-shopping-bag-3-line" aria-hidden="true"></i> Tambah ke Keranjang
+                  </button>
+                </form>
+              @endif
+            </div>
+          </div>
+        </article>
+      @endforeach
+    </div>
+  </div>
+</section>
+@endif
+
+{{-- Disembunyikan sementara: Harga Acuan Global --}}
+{{--
 <section class="lp-section lp-section-alt" aria-labelledby="lpHomePricingTitle">
   <div class="container">
     <div class="row g-5 align-items-start">
@@ -137,8 +230,10 @@
     </div>
   </div>
 </section>
+--}}
 
-{{-- LIVE PRICE CHART --}}
+{{-- Disembunyikan sementara: Pergerakan Harga --}}
+{{--
 <section class="lp-section lp-section-chart" id="lpHomeChart" aria-labelledby="lpHomeChartTitle">
   <div class="container">
     <div class="lp-section-head center">
@@ -149,8 +244,10 @@
     <x-public.price-chart id="lpHomePriceChart" default-range="1m" :detail-url="route('public.pricing')" />
   </div>
 </section>
+--}}
 
-{{-- ECOSYSTEM TEASER --}}
+{{-- Disembunyikan sementara: Penjamin Mutu --}}
+{{--
 <section class="lp-section" aria-labelledby="lpHomeEcosystemTitle">
   <div class="container">
     <div class="lp-section-head center">
@@ -182,6 +279,7 @@
     <div class="lp-note mt-4"><strong>Catatan penting:</strong> Alur inti pasokan: Petani → Collector → Prosesor → Gudang Koperasi. Collector adalah petugas pengumpulan data dan verifikasi lapangan, bukan pelaku transaksi perdagangan.</div>
   </div>
 </section>
+--}}
 
 {{-- WORKFLOW TEASER --}}
 <section id="workflow" class="lp-section">

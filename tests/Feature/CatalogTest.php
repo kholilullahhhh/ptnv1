@@ -108,12 +108,20 @@ test('public catalog lists only active products and supports filters', function 
         ->assertSee('Alur rantai pasok kopi COFTRACE')
         ->assertSee('Prosesor')
         ->assertSee('Koperasi')
+        // Node rantai umum punya kartu penjelasan saat hover/fokus.
+        ->assertSee('lp-hero-journey-tip', false)
+        ->assertSee('Asal kebun kopi')
         // Setelah Koperasi bercabang ke empat saluran konsumen.
         ->assertSee('Konsumen')
         ->assertSee('Roastery')
         ->assertSee('Coffee Shop')
         ->assertSee('Ekspor')
-        ->assertSee('Retail');
+        ->assertSee('Retail')
+        // Penjelasan metode pembayaran Midtrans.
+        ->assertSee('E-wallet & QR')
+        ->assertSee('GoPay')
+        ->assertSee('BCA')
+        ->assertSee('Visa');
 
     $this->get(route('public.catalog.index', ['category' => 'Roasted']))
         ->assertOk()
@@ -135,6 +143,25 @@ test('public catalog lists only active products and supports filters', function 
     $this->get(route('public.catalog.show', $inactive->slug))->assertNotFound();
 
     expect($roasted)->not->toBeNull();
+});
+
+test('home shows three featured products as one-per-row cards', function () {
+    foreach (range(1, 4) as $i) {
+        makeCatalogTestProduct([
+            'name' => 'Unggulan ' . $i,
+            'sku' => 'FEAT-' . $i,
+            'is_featured' => true,
+        ]);
+    }
+
+    $response = $this->get('/');
+
+    $response->assertOk()
+        ->assertSee('Produk Unggulan')
+        ->assertSee('lp-featured-row', false)
+        ->assertSee('Unggulan 1');
+
+    expect(substr_count($response->getContent(), 'lp-featured-row'))->toBe(3);
 });
 
 test('guests can manage the cart and stock limits are enforced', function () {

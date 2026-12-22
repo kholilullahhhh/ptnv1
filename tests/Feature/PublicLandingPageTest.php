@@ -16,7 +16,11 @@ test('public landing page is accessible', function () {
     expect(substr_count($response->getContent(), 'class="lp-hero-slide"'))->toBe(5);
     $response->assertDontSee('<video', false);
     $response->assertDontSee('hero-coffee.mp4', false);
-    $response->assertSee('Harga Acuan Global');
+    // Section Harga Acuan Global, Pergerakan Harga, dan Penjamin Mutu
+    // sedang disembunyikan dari beranda.
+    $response->assertDontSee('Harga Acuan Global');
+    $response->assertDontSee('Pergerakan Harga');
+    $response->assertDontSee('Enam peran, satu alur perdagangan yang terhubung.');
 });
 
 test('landing page shows login link for guest', function () {
