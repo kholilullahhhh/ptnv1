@@ -46,8 +46,8 @@ class DemoLandSeeder extends Seeder
             $status = $statuses[$i - 1];
             $name = 'Lahan Demo ' . str_pad((string) $i, 2, '0', STR_PAD_LEFT);
 
-            // Sebar lahan ke berbagai wilayah Sumatra agar tidak menumpuk di satu titik.
-            $placement = $this->sumatraPlacement($i);
+            // Fokuskan lahan demo di sentra kopi Robusta Lampung.
+            $placement = $this->lampungPlacement($i);
             [$latitude, $longitude] = [$placement['lat'], $placement['lon']];
             $targetHectares = 1 + ($i % 5) * 0.75;
 
@@ -144,28 +144,28 @@ class DemoLandSeeder extends Seeder
     }
 
     /**
-     * Penempatan lahan demo tersebar di 12 wilayah Sumatra (Aceh s.d. Bangka
-     * Belitung), bukan menumpuk di satu grid. Lahan ke-n menempati wilayah
-     * ke-(n mod jumlah wilayah); lahan berikutnya di wilayah yang sama diberi
-     * offset ~4-6 km agar polygon tidak saling tumpang tindih.
+     * Penempatan lahan demo di 12 kabupaten/kota sentra kopi Robusta Lampung,
+     * bukan menumpuk di satu grid. Lahan ke-n menempati wilayah ke-(n mod
+     * jumlah wilayah); lahan berikutnya di wilayah yang sama diberi offset
+     * ~4-6 km agar polygon tidak saling tumpang tindih.
      *
      * @return array{label: string, lat: float, lon: float, altitude: int}
      */
-    private function sumatraPlacement(int $index): array
+    private function lampungPlacement(int $index): array
     {
         $regions = [
-            ['label' => 'Aceh Besar, Aceh', 'lat' => 5.5500, 'lon' => 95.3200, 'altitude' => 750],
-            ['label' => 'Lhokseumawe, Aceh', 'lat' => 5.1800, 'lon' => 97.1300, 'altitude' => 120],
-            ['label' => 'Deli Serdang, Sumatera Utara', 'lat' => 3.4500, 'lon' => 98.6700, 'altitude' => 650],
-            ['label' => 'Labuhanbatu, Sumatera Utara', 'lat' => 2.2400, 'lon' => 99.9500, 'altitude' => 150],
-            ['label' => 'Dharmasraya, Sumatera Barat', 'lat' => -1.0300, 'lon' => 101.3800, 'altitude' => 450],
-            ['label' => 'Kampar, Riau', 'lat' => 0.2800, 'lon' => 101.0300, 'altitude' => 180],
-            ['label' => 'Merangin, Jambi', 'lat' => -2.4300, 'lon' => 102.2600, 'altitude' => 700],
-            ['label' => 'Muara Enim, Sumatera Selatan', 'lat' => -3.6400, 'lon' => 103.7800, 'altitude' => 350],
-            ['label' => 'Rejang Lebong, Bengkulu', 'lat' => -3.4700, 'lon' => 102.5600, 'altitude' => 950],
-            ['label' => 'Tanggamus, Lampung', 'lat' => -5.5500, 'lon' => 104.6500, 'altitude' => 800],
-            ['label' => 'Way Kanan, Lampung', 'lat' => -4.4500, 'lon' => 104.3500, 'altitude' => 250],
-            ['label' => 'Bangka, Kepulauan Bangka Belitung', 'lat' => -2.1300, 'lon' => 106.1100, 'altitude' => 60],
+            ['label' => 'Tanggamus, Lampung', 'lat' => -5.4300, 'lon' => 104.6800, 'altitude' => 800],
+            ['label' => 'Lampung Barat, Lampung', 'lat' => -5.0200, 'lon' => 104.1200, 'altitude' => 900],
+            ['label' => 'Way Kanan, Lampung', 'lat' => -4.5000, 'lon' => 104.5000, 'altitude' => 250],
+            ['label' => 'Pringsewu, Lampung', 'lat' => -5.3600, 'lon' => 104.9700, 'altitude' => 400],
+            ['label' => 'Pesawaran, Lampung', 'lat' => -5.4000, 'lon' => 105.0200, 'altitude' => 350],
+            ['label' => 'Bandar Lampung, Lampung', 'lat' => -5.4000, 'lon' => 105.2200, 'altitude' => 100],
+            ['label' => 'Metro, Lampung', 'lat' => -5.1100, 'lon' => 105.3000, 'altitude' => 80],
+            ['label' => 'Lampung Tengah, Lampung', 'lat' => -4.9500, 'lon' => 105.0500, 'altitude' => 180],
+            ['label' => 'Lampung Timur, Lampung', 'lat' => -5.1000, 'lon' => 105.5500, 'altitude' => 200],
+            ['label' => 'Lampung Selatan, Lampung', 'lat' => -5.6500, 'lon' => 105.4500, 'altitude' => 300],
+            ['label' => 'Tulang Bawang, Lampung', 'lat' => -4.4500, 'lon' => 105.2000, 'altitude' => 150],
+            ['label' => 'Pesisir Barat, Lampung', 'lat' => -5.1200, 'lon' => 104.0200, 'altitude' => 600],
         ];
 
         $regionIndex = ($index - 1) % count($regions);

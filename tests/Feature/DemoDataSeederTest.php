@@ -60,19 +60,22 @@ it('seeds demo data idempotently for all roles', function () {
             ->toBe($group->id);
     }
 
-    // Lahan demo tersebar di Sumatra: rentang koordinat luas, banyak provinsi,
-    // dan tidak ada dua centroid yang berdekatan (< 5 km).
+    // Lahan demo terkonsentrasi di sentra Robusta Lampung, semua centroid
+    // berada dalam wilayah Lampung, dan tidak ada dua titik berdekatan (< 5 km).
     $lands = FarmerLand::where('name', 'like', 'Lahan Demo %')->get();
     expect($lands)->toHaveCount(25);
-    expect((float) $lands->max('centroid_latitude') - (float) $lands->min('centroid_latitude'))->toBeGreaterThan(10.0);
-    expect((float) $lands->max('centroid_longitude') - (float) $lands->min('centroid_longitude'))->toBeGreaterThan(10.0);
 
     $provinces = $lands->map(function ($land) {
         $parts = array_map('trim', explode(',', (string) $land->address));
 
         return end($parts);
-    })->unique();
-    expect($provinces->count())->toBeGreaterThanOrEqual(8);
+    })->unique()->values();
+    expect($provinces->all())->toBe(['Lampung']);
+
+    foreach ($lands as $land) {
+        expect((float) $land->centroid_latitude)->toBeBetween(-6.0, -3.7)
+            ->and((float) $land->centroid_longitude)->toBeBetween(103.5, 106.2);
+    }
 
     $points = $lands->map(fn ($l) => [(float) $l->centroid_latitude, (float) $l->centroid_longitude])->all();
     $minDistanceKm = PHP_FLOAT_MAX;
