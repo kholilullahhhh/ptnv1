@@ -9,6 +9,8 @@ document.addEventListener('DOMContentLoaded', function () {
   document.body.classList.add('lp-js');
   initPriceCharts();
   initLiveRates();
+  initMiniTraceability();
+  initFeaturedCarousel();
 
   const onScroll = () => {
     if (!nav) {
@@ -846,6 +848,139 @@ function initPriceCharts() {
         load();
       }
     });
+  });
+}
+
+/* ------------------------------------------------------------------
+ * Mini supply-chain traceability journey (Produk Unggulan)
+ * ------------------------------------------------------------------ */
+
+function initMiniTraceability() {
+  const journeys = document.querySelectorAll('.supply-chain-journey.scj-mini');
+  if (!journeys.length) {
+    return;
+  }
+
+  const closeStep = (step) => {
+    if (!step) {
+      return;
+    }
+    step.classList.remove('is-open');
+    const button = step.querySelector('.scj-mini-node');
+    if (button) {
+      button.setAttribute('aria-expanded', 'false');
+    }
+  };
+
+  const closeAll = (except = null) => {
+    document.querySelectorAll('.supply-chain-journey.scj-mini .scj-mini-step.is-open').forEach((step) => {
+      if (step !== except) {
+        closeStep(step);
+      }
+    });
+  };
+
+  journeys.forEach((journey) => {
+    journey.querySelectorAll('.scj-mini-node').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        const step = button.closest('.scj-mini-step');
+        if (!step) {
+          return;
+        }
+        const willOpen = !step.classList.contains('is-open');
+        closeAll(step);
+        step.classList.toggle('is-open', willOpen);
+        button.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    });
+  });
+
+  document.addEventListener('click', (event) => {
+    if (event.target.closest?.('.supply-chain-journey.scj-mini .scj-mini-step')) {
+      return;
+    }
+    closeAll();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeAll();
+    }
+  });
+}
+
+/* ------------------------------------------------------------------
+ * Single product showcase carousel (Produk Unggulan)
+ * ------------------------------------------------------------------ */
+
+function initFeaturedCarousel() {
+  document.querySelectorAll('[data-featured-carousel]').forEach((carousel) => {
+    const track = carousel.querySelector('[data-featured-track]');
+    const slides = track ? Array.from(track.querySelectorAll('[data-featured-slide]')) : [];
+    if (!track || slides.length === 0) {
+      return;
+    }
+
+    const total = slides.length;
+    const viewport = carousel.querySelector('.lp-featured-viewport');
+    const prev = carousel.querySelector('[data-featured-prev]');
+    const next = carousel.querySelector('[data-featured-next]');
+    const counter = carousel.querySelector('[data-featured-counter]');
+    const progress = carousel.querySelector('[data-featured-progress]');
+    const pad = (value) => String(value).padStart(2, '0');
+    let index = 0;
+
+    const render = () => {
+      track.style.transform = `translateX(-${index * 100}%)`;
+
+      // overflow:hidden masih bisa tergeser oleh fokus/anchor; pastikan selalu kembali ke awal.
+      if (viewport) {
+        viewport.scrollLeft = 0;
+        viewport.scrollTop = 0;
+      }
+
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.classList.toggle('is-active', active);
+        slide.toggleAttribute('inert', !active);
+        slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+      });
+
+      if (counter) {
+        counter.textContent = `${pad(index + 1)} / ${pad(total)}`;
+      }
+      if (progress) {
+        progress.style.width = `${((index + 1) / total) * 100}%`;
+      }
+
+      const disabled = total < 2;
+      [prev, next].forEach((button) => {
+        if (button) {
+          button.disabled = disabled;
+        }
+      });
+    };
+
+    const go = (direction) => {
+      index = (index + direction + total) % total;
+      render();
+    };
+
+    prev?.addEventListener('click', () => go(-1));
+    next?.addEventListener('click', () => go(1));
+
+    carousel.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        go(-1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        go(1);
+      }
+    });
+
+    render();
   });
 }
 

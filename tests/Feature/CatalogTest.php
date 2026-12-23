@@ -103,20 +103,10 @@ test('public catalog lists only active products and supports filters', function 
         ->assertDontSee('Robusta Nonaktif')
         ->assertSee('lp-product-card', false)
         ->assertSee($active->slug, false)
-        // Hero menampilkan gambaran umum rantai pasok (bukan detail produk).
-        ->assertSee('lp-hero-journey', false)
-        ->assertSee('Alur rantai pasok kopi COFTRACE')
-        ->assertSee('Prosesor')
-        ->assertSee('Koperasi')
-        // Node rantai umum punya kartu penjelasan saat hover/fokus.
-        ->assertSee('lp-hero-journey-tip', false)
-        ->assertSee('Asal kebun kopi')
-        // Setelah Koperasi bercabang ke empat saluran konsumen.
-        ->assertSee('Konsumen')
-        ->assertSee('Roastery')
-        ->assertSee('Coffee Shop')
-        ->assertSee('Ekspor')
-        ->assertSee('Retail')
+        // Hero katalog kini ringkas tanpa diagram rantai pasok.
+        ->assertDontSee('lp-hero-journey', false)
+        ->assertDontSee('Alur rantai pasok kopi COFTRACE')
+        ->assertDontSee('Distribusi / Konsumen')
         // Penjelasan metode pembayaran Midtrans.
         ->assertSee('E-wallet & QR')
         ->assertSee('GoPay')
@@ -145,7 +135,7 @@ test('public catalog lists only active products and supports filters', function 
     expect($roasted)->not->toBeNull();
 });
 
-test('home shows three featured products as one-per-row cards', function () {
+test('home shows three featured products as a single-product carousel', function () {
     foreach (range(1, 4) as $i) {
         makeCatalogTestProduct([
             'name' => 'Unggulan ' . $i,
@@ -159,7 +149,13 @@ test('home shows three featured products as one-per-row cards', function () {
     $response->assertOk()
         ->assertSee('Produk Unggulan')
         ->assertSee('lp-featured-row', false)
-        ->assertSee('Unggulan 1');
+        ->assertSee('data-featured-carousel', false)
+        ->assertSee('data-featured-prev', false)
+        ->assertSee('data-featured-next', false)
+        ->assertSee('Unggulan 1')
+        ->assertSee('Unggulan 2')
+        ->assertSee('Unggulan 3')
+        ->assertDontSee('Unggulan 4');
 
     expect(substr_count($response->getContent(), 'lp-featured-row'))->toBe(3);
 });

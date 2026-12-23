@@ -17,22 +17,6 @@
       'lead' => 'Pilih green bean, roasted bean, hingga paket sampel cupping. Setiap produk memiliki asal dan stok yang jelas, langsung dari ekosistem COFTRACE.',
       'image' => asset('images/landing/quality-green-beans.jpg'),
       'imageAlt' => 'Biji kopi hijau Robusta siap diproses',
-      'journey' => [
-          ['label' => 'Lahan', 'icon' => 'ri-map-pin-line', 'tip' => 'Asal kebun kopi: batas lahan, luas terhitung, dan status verifikasinya.'],
-          ['label' => 'Petani', 'icon' => 'ri-user-line', 'tip' => 'Pemilik lahan dan pencatat panen yang terhubung dengan kelompok tani.'],
-          ['label' => 'Kelompok', 'icon' => 'ri-team-line', 'tip' => 'Wadah petani untuk mencatat pasokan dan menyiapkan penawaran.'],
-          ['label' =>   'Prosesor', 'icon' => 'ri-flask-line', 'tip' => 'Mengolah Fine Robusta / Robusta 6.1, melakukan QC, dan menyimpan hasil olahan.'],
-          ['label' => 'Koperasi', 'icon' => 'ri-store-3-line', 'tip' => 'Menerima hasil olahan ke gudang, mengelola stok, dan administrasi transaksi.'],
-      ],  
-      'journeyBranch' => [
-          'label' => 'Distribusi / Konsumen',
-          'items' => [
-              ['label' => 'Roastery', 'icon' => 'ri-fire-line', 'description' => 'Pengolahan dan penyangraian biji kopi.'],
-              ['label' => 'Coffee Shop', 'icon' => 'ri-cup-line', 'description' => 'Penyajian dan penjualan kopi kepada pelanggan.'],
-              ['label' => 'Ekspor', 'icon' => 'ri-ship-2-line', 'description' => 'Distribusi kopi ke pasar internasional.'],
-              ['label' => 'Retail', 'icon' => 'ri-shopping-bag-3-line', 'description' => 'Penjualan produk kopi kepada konsumen.'],
-          ],
-      ],
       'meta' => [
           ['label' => 'Produk', 'value' => $products->total() . ' tersedia'],
           ['label' => 'Pembayaran', 'value' => 'Midtrans'],

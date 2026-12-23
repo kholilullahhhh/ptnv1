@@ -102,6 +102,8 @@
     </div>
   </section>
 
+  @include('pages.public.catalog._land-map', ['landMap' => $landMap ?? null, 'product' => $product])
+
   @if ($product->lot || $product->processing || $product->cooperativeIntake)
     <section class="lp-section">
       <div class="container">

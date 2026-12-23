@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Catalog;
 
 use App\Http\Controllers\Controller;
+use App\Services\LandService;
 use App\Services\ProductsService;
 use Illuminate\Http\Request;
 
 class PublicCatalogController extends Controller
 {
-    public function __construct(protected ProductsService $productsService) {}
+    public function __construct(
+        protected ProductsService $productsService,
+        protected LandService $landService
+    ) {}
 
     public function index(Request $request)
     {
@@ -28,6 +32,12 @@ class PublicCatalogController extends Controller
             'per_page' => 5,
         ])->getCollection()->where('id', '!=', $product->id)->take(4)->values();
 
-        return view('pages.public.catalog.show', compact('product', 'related'));
+        // Peta polygon lahan asal produk (jika lahan memiliki batas koordinat).
+        $originLand = $product->lot?->originLand ?? $product->processing?->sourceLot?->originLand;
+        $landMap = $originLand && $originLand->hasBoundary()
+            ? $this->landService->mapData($originLand)
+            : null;
+
+        return view('pages.public.catalog.show', compact('product', 'related', 'originLand', 'landMap'));
     }
 }

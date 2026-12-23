@@ -47,6 +47,20 @@ test('landing page renders workflow and benefits sections', function () {
     $response->assertSee('Batas peran jelas: verifikasi, bukan transaksi.');
 });
 
+test('landing page renders customer reviews with clear simulation label', function () {
+    $response = $this->get('/');
+
+    $response->assertOk()
+        ->assertSee('Cerita dari Mitra Kami')
+        ->assertSee('Kepercayaan tumbuh dari setiap transaksi.')
+        ->assertSee('lp-review-featured', false)
+        ->assertSee('ri-star-fill', false)
+        ->assertSee('Roastery Partner')
+        ->assertSee('Robusta Lampung Green Bean Grade 1')
+        ->assertSee('Simulasi')
+        ->assertSee('bukan testimoni pelanggan aktual');
+});
+
 test('public landing pages expose the requested seven routes', function () {
     $routes = [
         ['/', 'Beranda', 'Dari Origin hingga'],

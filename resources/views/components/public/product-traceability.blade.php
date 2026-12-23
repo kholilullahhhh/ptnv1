@@ -46,7 +46,10 @@
           'label' => 'Prosesor',
           'icon' => 'ri-flask-line',
           'value' => $processing?->processor?->name ?? '-',
-          'meta' => [$processing ? $processing->process_type_label . ' · ' . ucfirst((string) $processing->method) : null],
+          'meta' => [$processing ? collect([
+              $processing->process_type_label,
+              $processing->method ? ucfirst(str_replace('-', ' ', (string) $processing->method)) : null,
+          ])->filter()->implode(' · ') : null],
           'status' => $processing?->status_label,
           'side' => 'bottom',
       ],
@@ -55,17 +58,23 @@
           'label' => 'Gudang Koperasi',
           'icon' => 'ri-store-3-line',
           'value' => $cooperative?->name ?? $warehouseLocation ?? '-',
-          'meta' => [$intake?->received_at?->format('d M Y'), $warehouseLocation],
+          'meta' => [$warehouseLocation, $intake?->received_at?->format('d M Y')],
           'status' => $intake ? 'Diterima' : null,
           'side' => 'top',
       ],
   ];
 
+  $latestInspection = $lot?->inspections?->sortByDesc('inspected_at')->first();
+  $gradeName = $lot?->grade?->name
+      ?? $processing?->qcGrade?->name
+      ?? $latestInspection?->grade?->name;
+
   $summaryItems = array_values(array_filter([
-      $processing?->code ? ['icon' => 'ri-flask-line', 'label' => 'Kode Proses', 'value' => $processing->code] : null,
-      $processing?->qc_score !== null ? ['icon' => 'ri-shield-check-line', 'label' => 'Skor QC', 'value' => number_format((float) $processing->qc_score, 2) . ' (' . ($processing->qcGrade->code ?? '-') . ')'] : null,
-      $intake?->code ? ['icon' => 'ri-inbox-archive-line', 'label' => 'Penerimaan Gudang', 'value' => $intake->code] : null,
-      $lot?->code ? ['icon' => 'ri-archive-2-line', 'label' => 'Lot Hasil Olahan', 'value' => $lot->code] : null,
+      $lot?->code ? ['icon' => 'ri-archive-2-line', 'label' => 'Lot Hasil Olahan', 'short' => 'Lot', 'value' => $lot->code] : null,
+      $processing?->code ? ['icon' => 'ri-flask-line', 'label' => 'Kode Proses', 'short' => 'Proses', 'value' => $processing->code] : null,
+      $processing?->qc_score !== null ? ['icon' => 'ri-shield-check-line', 'label' => 'Skor QC', 'short' => 'QC', 'value' => number_format((float) $processing->qc_score, 2) . ($processing->qcGrade?->code ? ' (' . $processing->qcGrade->code . ')' : '')] : null,
+      $gradeName ? ['icon' => 'ri-award-line', 'label' => 'Grade Kualitas', 'short' => 'Mutu', 'value' => $gradeName] : null,
+      $intake?->code ? ['icon' => 'ri-inbox-archive-line', 'label' => 'Nomor Penerimaan Gudang', 'short' => 'Penerimaan', 'value' => $intake->code] : null,
   ]));
 
   $metaFilter = fn ($value) => filled($value) && $value !== '-';
@@ -80,9 +89,45 @@
       $mid = $x - 100;
       $miniPath .= ' C ' . $mid . ' ' . $miniYs[$i - 1] . ', ' . $mid . ' ' . $miniYs[$i] . ', ' . $x . ' ' . $miniYs[$i];
   }
+
+  // Ikon Lucide untuk mini journey (inline agar tidak menambah dependency).
+  $miniIcons = [
+      '01' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>',
+      '02' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+      '03' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      '04' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg>',
+      '05' => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"/><path d="M6 18h12"/><path d="M6 14h12"/><path d="M10 22v-6h4v6"/></svg>',
+  ];
+
+  // Status milestone dihitung dari ketersediaan data nyata produk ini.
+  $miniPresence = [
+      filled($originLand?->name) || filled($originLand?->land_code) || filled($originLand?->address),
+      filled($farmer?->name),
+      filled($group?->name),
+      filled($processing?->processor?->name) || filled($processing?->code),
+      filled($cooperative?->name) || filled($warehouseLocation) || $intake !== null,
+  ];
+  $miniActiveIndex = -1;
+  foreach ($miniPresence as $i => $present) {
+      if ($present) {
+          $miniActiveIndex = $i;
+      }
+  }
+  $miniSteps = [];
+  foreach ($steps as $i => $step) {
+      if (! $miniPresence[$i]) {
+          $step['state'] = 'pending';
+      } elseif ($i === $miniActiveIndex) {
+          $step['state'] = 'active';
+      } else {
+          $step['state'] = 'completed';
+      }
+      $step['display_value'] = $metaFilter($step['value']) ? $step['value'] : 'Informasi belum tersedia';
+      $miniSteps[] = $step;
+  }
 @endphp
 
-@if ($hasChain)
+@if ($hasChain || $mini)
   @once
   <style>
     .supply-chain-journey {
@@ -228,9 +273,12 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .supply-chain-journey .scj-route-dots,
-      .supply-chain-journey .scj-m-rail-dots { animation: none; }
+      .supply-chain-journey .scj-m-rail-dots,
+      .supply-chain-journey.scj-mini .scj-mini-dots { animation: none; }
       .supply-chain-journey .scj-card,
-      .supply-chain-journey .scj-node { transition: none; }
+      .supply-chain-journey .scj-node,
+      .supply-chain-journey.scj-mini .scj-mini-node,
+      .supply-chain-journey.scj-mini .scj-mini-detail { transition: none; }
     }
 
     /* ============ Compact variant (embedded beside product detail) ============ */
@@ -261,44 +309,68 @@
     }
 
     /* ============ Mini journey (showcase produk unggulan) ============ */
-    .supply-chain-journey.scj-mini { margin: 1.1rem 0 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
-    .supply-chain-journey.scj-mini .scj-mini-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .25rem; }
-    .supply-chain-journey.scj-mini .scj-mini-title { display: inline-flex; align-items: center; gap: .35rem; font-size: .58rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--scj-muted); }
-    .supply-chain-journey.scj-mini .scj-mini-title i { color: var(--scj-coffee); font-size: .8rem; }
-    .supply-chain-journey.scj-mini .scj-mini-lot { max-width: 52%; overflow: hidden; padding: .15rem .45rem; border-radius: 999px; background: var(--scj-cream); color: var(--scj-forest); font-size: .52rem; font-weight: 700; letter-spacing: .02em; text-overflow: ellipsis; white-space: nowrap; }
+    .supply-chain-journey.scj-mini { margin: 1.15rem 0 0; padding: .9rem .95rem .85rem; border: 1px solid rgba(24, 61, 43, .1); border-radius: 16px; background: linear-gradient(180deg, rgba(245, 240, 232, .72) 0%, rgba(255, 255, 255, .72) 100%); overflow: visible; }
+    .supply-chain-journey.scj-mini .scj-mini-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .45rem; }
+    .supply-chain-journey.scj-mini .scj-mini-heading { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; min-width: 0; }
+    .supply-chain-journey.scj-mini .scj-mini-title { display: inline-flex; align-items: center; gap: .4rem; font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--scj-forest); }
+    .supply-chain-journey.scj-mini .scj-mini-title i { color: var(--scj-coffee); font-size: 1rem; }
+    .supply-chain-journey.scj-mini .scj-mini-hint { display: none; font-size: .68rem; color: var(--scj-muted); }
+    .supply-chain-journey.scj-mini .scj-mini-lot { max-width: 48%; overflow: hidden; padding: .2rem .6rem; border: 1px solid rgba(111, 78, 55, .16); border-radius: 999px; background: #fff; color: var(--scj-coffee); font-size: .68rem; font-weight: 700; letter-spacing: .02em; text-overflow: ellipsis; white-space: nowrap; }
     .supply-chain-journey.scj-mini .scj-mini-stage { position: relative; }
-    .supply-chain-journey.scj-mini .scj-mini-route { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 90px; overflow: visible; pointer-events: none; }
-    .supply-chain-journey.scj-mini .scj-mini-line { fill: none; stroke: url(#scjMiniGrad); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .8; }
-    .supply-chain-journey.scj-mini .scj-mini-dots { fill: none; stroke: rgba(111, 78, 55, .65); stroke-width: 2.5; stroke-dasharray: .1 12; stroke-linecap: round; vector-effect: non-scaling-stroke; animation: scj-flow 3.8s linear infinite; }
-    .supply-chain-journey.scj-mini .scj-mini-steps { position: relative; display: flex; height: 128px; margin: 0; padding: 0; list-style: none; }
-    .supply-chain-journey.scj-mini .scj-mini-steps li { position: relative; flex: 1 1 0; min-width: 0; text-align: center; outline: none; }
-    .supply-chain-journey.scj-mini .scj-mini-node { position: absolute; left: 50%; top: var(--scj-mini-y, 45px); z-index: 2; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; transform: translate(-50%, -50%); border: 1.5px solid var(--scj-forest); border-radius: 50%; background: #fff; color: var(--scj-forest); font-size: .78rem; box-shadow: 0 0 0 4px rgba(24, 61, 43, .06); transition: background .2s ease, color .2s ease, transform .2s ease; }
-    .supply-chain-journey.scj-mini .scj-mini-steps li:last-child .scj-mini-node { border-color: var(--scj-coffee); color: var(--scj-coffee); }
-    .supply-chain-journey.scj-mini .scj-mini-index { position: absolute; top: -5px; right: -7px; display: inline-flex; align-items: center; justify-content: center; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px; background: var(--scj-forest); color: #fff; font-size: .42rem; font-weight: 700; }
-    .supply-chain-journey.scj-mini .scj-mini-steps li:last-child .scj-mini-index { background: var(--scj-coffee); }
-    .supply-chain-journey.scj-mini .scj-mini-label { position: absolute; left: 50%; top: calc(var(--scj-mini-y, 45px) + 22px); width: 100%; padding: 0 .15rem; transform: translateX(-50%); font-size: .5rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--scj-muted); line-height: 1.25; }
-    .supply-chain-journey.scj-mini .scj-mini-value { position: absolute; left: 50%; top: calc(var(--scj-mini-y, 45px) + 36px); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; width: 100%; padding: 0 .15rem; transform: translateX(-50%); font-size: .56rem; font-weight: 600; line-height: 1.3; color: var(--scj-forest); }
-    .supply-chain-journey.scj-mini .scj-mini-tip { position: absolute; left: 50%; bottom: -2px; z-index: 6; display: block; width: max-content; max-width: 172px; padding: .4rem .5rem; transform: translate(-50%, 4px); border-radius: 8px; background: rgba(20, 48, 34, .96); color: #fff; font-size: .52rem; line-height: 1.4; text-align: left; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .16s ease, transform .16s ease; box-shadow: 0 10px 24px rgba(0, 0, 0, .22); }
-    .supply-chain-journey.scj-mini .scj-mini-tip span { display: block; }
-    .supply-chain-journey.scj-mini .scj-mini-tip em { display: block; margin-top: .15rem; font-style: normal; color: #cfe3d4; }
-    .supply-chain-journey.scj-mini .scj-mini-steps li:hover .scj-mini-tip,
-    .supply-chain-journey.scj-mini .scj-mini-steps li:focus-within .scj-mini-tip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-    .supply-chain-journey.scj-mini .scj-mini-steps li:hover .scj-mini-node { background: var(--scj-forest); color: #fff; transform: translate(-50%, -50%) scale(1.08); }
-    .supply-chain-journey.scj-mini .scj-mini-steps li:last-child:hover .scj-mini-node { background: var(--scj-coffee); }
-    .supply-chain-journey.scj-mini .scj-mini-steps li:focus-visible .scj-mini-node { box-shadow: 0 0 0 5px rgba(24, 61, 43, .25); }
-    .supply-chain-journey.scj-mini .scj-mini-meta { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
-    .supply-chain-journey.scj-mini .scj-mini-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .5rem; border: 1px solid var(--scj-line); border-radius: 999px; background: #fff; font-size: .52rem; color: var(--scj-muted); }
-    .supply-chain-journey.scj-mini .scj-mini-chip i { color: var(--scj-coffee); font-size: .6rem; }
-    .supply-chain-journey.scj-mini .scj-mini-chip strong { font-weight: 700; color: var(--scj-forest); }
+    .supply-chain-journey.scj-mini .scj-mini-route { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 92px; overflow: visible; pointer-events: none; }
+    .supply-chain-journey.scj-mini .scj-mini-shadow { fill: none; stroke: rgba(24, 61, 43, .07); stroke-width: 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .supply-chain-journey.scj-mini .scj-mini-line { fill: none; stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .85; }
+    .supply-chain-journey.scj-mini .scj-mini-dots { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 2.5; stroke-dasharray: .1 12; stroke-linecap: round; vector-effect: non-scaling-stroke; animation: scj-flow 3.8s linear infinite; }
+    .supply-chain-journey.scj-mini .scj-mini-steps { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .2rem; margin: 0; padding: 0; list-style: none; }
+    .supply-chain-journey.scj-mini .scj-mini-step { position: relative; min-width: 0; padding-top: 92px; text-align: center; }
+    .supply-chain-journey.scj-mini .scj-mini-node { position: absolute; left: 50%; top: var(--scj-mini-y, 45px); z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; transform: translate(-50%, -50%); border: 1.5px solid var(--scj-forest); border-radius: 50%; background: #fff; color: var(--scj-forest); cursor: pointer; box-shadow: 0 0 0 5px rgba(24, 61, 43, .06), 0 6px 14px rgba(24, 61, 43, .1); transition: background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+    .supply-chain-journey.scj-mini .scj-mini-node svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .supply-chain-journey.scj-mini .scj-mini-index { position: absolute; top: -5px; right: -7px; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--scj-forest); color: #fff; font-size: .52rem; font-weight: 700; letter-spacing: .02em; box-shadow: 0 2px 5px rgba(24, 61, 43, .2); }
+    .supply-chain-journey.scj-mini .scj-mini-step.is-completed .scj-mini-node { border-color: var(--scj-coffee); background: var(--scj-cream); color: var(--scj-coffee); box-shadow: 0 0 0 4px rgba(111, 78, 55, .08), 0 5px 12px rgba(111, 78, 55, .1); }
+    .supply-chain-journey.scj-mini .scj-mini-step.is-completed .scj-mini-index { background: var(--scj-coffee); }
+    .supply-chain-journey.scj-mini .scj-mini-step.is-active .scj-mini-node { border-color: var(--scj-forest); background: var(--scj-forest); color: #fff; box-shadow: 0 0 0 6px rgba(24, 61, 43, .12), 0 9px 18px rgba(24, 61, 43, .2); }
+    .supply-chain-journey.scj-mini .scj-mini-step.is-active .scj-mini-index { background: var(--scj-coffee); }
+    .supply-chain-journey.scj-mini .scj-mini-step.is-pending .scj-mini-node { border-style: dashed; border-color: rgba(24, 61, 43, .35); background: #fff; color: var(--scj-muted); box-shadow: none; }
+    .supply-chain-journey.scj-mini .scj-mini-step.is-pending .scj-mini-index { background: #9aa79a; }
+    .supply-chain-journey.scj-mini .scj-mini-node:focus-visible { outline: none; box-shadow: 0 0 0 5px rgba(24, 61, 43, .28), 0 6px 14px rgba(24, 61, 43, .12); }
+    .supply-chain-journey.scj-mini .scj-mini-label { display: flex; align-items: flex-end; justify-content: center; min-height: 2.35em; padding: 0 .1rem; font-size: .68rem; font-weight: 700; letter-spacing: .07em; line-height: 1.25; text-transform: uppercase; color: var(--scj-muted); }
+    .supply-chain-journey.scj-mini .scj-mini-value { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.8em; margin-top: .14rem; padding: 0 .25rem; font-size: .8rem; font-weight: 600; line-height: 1.4; color: var(--scj-forest); }
+    .supply-chain-journey.scj-mini .scj-mini-step.is-pending .scj-mini-value { color: var(--scj-muted); font-weight: 500; }
+    .supply-chain-journey.scj-mini .scj-mini-detail { position: absolute; left: 50%; top: calc(100% + .5rem); z-index: 20; display: flex; flex-direction: column; gap: .2rem; width: max-content; max-width: 228px; padding: .65rem .75rem; transform: translate(-50%, 4px); border-radius: 12px; background: rgba(20, 48, 34, .98); color: #fff; font-size: .76rem; line-height: 1.45; text-align: left; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .16s ease, transform .16s ease; box-shadow: 0 14px 30px rgba(0, 0, 0, .25); }
+    .supply-chain-journey.scj-mini .scj-mini-detail-label { font-size: .62rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #bfd4c3; }
+    .supply-chain-journey.scj-mini .scj-mini-detail strong { font-size: .82rem; font-weight: 700; }
+    .supply-chain-journey.scj-mini .scj-mini-detail > span:not(.scj-mini-detail-label) { color: #e4ece5; }
+    .supply-chain-journey.scj-mini .scj-mini-detail em { align-self: flex-start; margin-top: .14rem; padding: .14rem .45rem; border-radius: 999px; background: rgba(245, 240, 232, .16); color: #f5f0e8; font-style: normal; font-size: .68rem; font-weight: 600; }
+    .supply-chain-journey.scj-mini .scj-mini-meta { display: flex; flex-wrap: wrap; gap: .38rem; margin-top: .65rem; padding-top: .6rem; border-top: 1px dashed rgba(24, 61, 43, .14); }
+    .supply-chain-journey.scj-mini .scj-mini-chip { display: inline-flex; align-items: center; gap: .3rem; max-width: 100%; padding: .24rem .55rem; border: 1px solid rgba(24, 61, 43, .12); border-radius: 999px; background: rgba(255, 255, 255, .88); font-size: .68rem; line-height: 1.25; color: var(--scj-muted); }
+    .supply-chain-journey.scj-mini .scj-mini-chip i { flex: 0 0 auto; color: var(--scj-coffee); font-size: .8rem; }
+    .supply-chain-journey.scj-mini .scj-mini-chip-label { font-size: .58rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--scj-muted); white-space: nowrap; }
+    .supply-chain-journey.scj-mini .scj-mini-chip strong { min-width: 0; overflow: hidden; font-size: .68rem; font-weight: 700; color: var(--scj-forest); text-overflow: ellipsis; white-space: nowrap; }
+    .supply-chain-journey.scj-mini .scj-mini-empty { display: flex; align-items: center; gap: .35rem; margin: .6rem 0 0; font-size: .72rem; line-height: 1.5; color: var(--scj-muted); }
+    .supply-chain-journey.scj-mini .scj-mini-empty i { color: var(--scj-coffee); }
+    @media (min-width: 768px) {
+      .supply-chain-journey.scj-mini .scj-mini-step:hover .scj-mini-detail,
+      .supply-chain-journey.scj-mini .scj-mini-step:focus-within .scj-mini-detail,
+      .supply-chain-journey.scj-mini .scj-mini-step.is-open .scj-mini-detail { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+      .supply-chain-journey.scj-mini .scj-mini-step:hover .scj-mini-node,
+      .supply-chain-journey.scj-mini .scj-mini-step.is-open .scj-mini-node { transform: translate(-50%, -50%) scale(1.08); }
+    }
     @media (max-width: 767.98px) {
+      .supply-chain-journey.scj-mini { padding: .85rem .8rem; }
+      .supply-chain-journey.scj-mini .scj-mini-hint { display: inline; }
       .supply-chain-journey.scj-mini .scj-mini-route { display: none; }
-      .supply-chain-journey.scj-mini .scj-mini-steps { height: auto; flex-direction: column; gap: .55rem; }
-      .supply-chain-journey.scj-mini .scj-mini-steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .55rem; align-items: center; text-align: left; }
-      .supply-chain-journey.scj-mini .scj-mini-node { position: relative; left: auto; top: auto; grid-row: 1 / span 2; width: 28px; height: 28px; margin: 0 auto; transform: none; font-size: .7rem; }
-      .supply-chain-journey.scj-mini .scj-mini-steps li:hover .scj-mini-node { transform: none; }
-      .supply-chain-journey.scj-mini .scj-mini-label { position: static; width: auto; padding: 0; transform: none; align-self: end; font-size: .5rem; }
-      .supply-chain-journey.scj-mini .scj-mini-value { position: static; display: block; width: auto; padding: 0; transform: none; align-self: start; font-size: .58rem; }
-      .supply-chain-journey.scj-mini .scj-mini-tip { display: none; }
+      .supply-chain-journey.scj-mini .scj-mini-steps { display: flex; flex-direction: column; gap: 0; }
+      .supply-chain-journey.scj-mini .scj-mini-steps::before { content: ""; position: absolute; left: 18px; top: 22px; bottom: 24px; width: 2px; border-radius: 2px; background: linear-gradient(180deg, rgba(24, 61, 43, .35), rgba(111, 78, 55, .4)); }
+      .supply-chain-journey.scj-mini .scj-mini-step { display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: .7rem; align-items: center; padding: 0 0 .7rem; text-align: left; }
+      .supply-chain-journey.scj-mini .scj-mini-step:last-child { padding-bottom: 0; }
+      .supply-chain-journey.scj-mini .scj-mini-node { position: relative; left: auto; top: auto; grid-column: 1; grid-row: 1 / span 2; margin: 0 auto; transform: none; }
+      .supply-chain-journey.scj-mini .scj-mini-node { width: 38px; height: 38px; }
+      .supply-chain-journey.scj-mini .scj-mini-node svg { width: 18px; height: 18px; }
+      .supply-chain-journey.scj-mini .scj-mini-label { display: block; grid-column: 2; grid-row: 1; min-height: 0; padding: 0; font-size: .68rem; text-align: left; }
+      .supply-chain-journey.scj-mini .scj-mini-value { display: block; grid-column: 2; grid-row: 2; min-height: 0; margin-top: .06rem; padding: 0; font-size: .82rem; -webkit-line-clamp: unset; }
+      .supply-chain-journey.scj-mini .scj-mini-detail { position: static; display: none; grid-column: 2; grid-row: 3; width: auto; max-width: none; margin-top: .35rem; padding: .5rem .55rem; transform: none; }
+      .supply-chain-journey.scj-mini .scj-mini-step.is-open .scj-mini-detail { display: flex; opacity: 1; visibility: visible; transform: none; }
+      .supply-chain-journey.scj-mini .scj-mini-meta { margin-top: .7rem; padding-top: .65rem; }
     }
   </style>
   @endonce
@@ -306,53 +378,68 @@
   <div class="supply-chain-journey{{ $compact ? ' scj-compact' : '' }}{{ $mini ? ' scj-mini' : '' }}">
     @if ($mini)
       <div class="scj-mini-head">
-        <span class="scj-mini-title"><i class="ri-git-merge-line" aria-hidden="true"></i> Rantai Pasok Produk</span>
+        <div class="scj-mini-heading">
+          <span class="scj-mini-title"><i class="ri-git-merge-line" aria-hidden="true"></i> Rantai Pasok Produk</span>
+          <span class="scj-mini-hint">Ketuk tahap untuk detail</span>
+        </div>
         @if ($lot?->code)
           <span class="scj-mini-lot">{{ $lot->code }}</span>
         @endif
       </div>
 
       <div class="scj-mini-stage">
-        <svg class="scj-mini-route" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <svg class="scj-mini-route" viewBox="0 0 1000 92" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <defs>
-            <linearGradient id="scjMiniGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <linearGradient id="{{ $uid }}-mini-grad" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#183D2B" />
               <stop offset="100%" stop-color="#6F4E37" />
             </linearGradient>
           </defs>
-          <path class="scj-mini-line" d="{{ $miniPath }}" />
+          <path class="scj-mini-shadow" d="{{ $miniPath }}" />
+          <path class="scj-mini-line" d="{{ $miniPath }}" stroke="url(#{{ $uid }}-mini-grad)" />
           <path class="scj-mini-dots" d="{{ $miniPath }}" />
         </svg>
         <ol class="scj-mini-steps" aria-label="Perjalanan produk dari lahan hingga gudang koperasi">
-          @foreach ($steps as $step)
-            @php $tipLines = array_filter($step['meta'], $metaFilter); @endphp
-            <li style="--scj-mini-y: {{ $miniYs[$loop->index] }}px;" @if ($tipLines || $step['status']) tabindex="0" @endif>
-              <span class="scj-mini-node" aria-hidden="true">
-                <i class="{{ $step['icon'] }}"></i>
+          @foreach ($miniSteps as $step)
+            @php
+              $tipLines = array_values(array_filter($step['meta'], $metaFilter));
+              $detailId = $uid . '-step-' . $step['step'];
+            @endphp
+            <li class="scj-mini-step is-{{ $step['state'] }}" style="--scj-mini-y: {{ $miniYs[$loop->index] }}px;" data-step="{{ $step['step'] }}">
+              <button type="button" class="scj-mini-node" aria-expanded="false" aria-controls="{{ $detailId }}" aria-label="Tahap {{ $step['step'] }} {{ $step['label'] }}: {{ $step['display_value'] }}. Klik untuk detail.">
+                {!! $miniIcons[$step['step']] ?? '' !!}
                 <span class="scj-mini-index">{{ $step['step'] }}</span>
-              </span>
+              </button>
               <span class="scj-mini-label">{{ $step['label'] }}</span>
-              <span class="scj-mini-value">{{ $step['value'] }}</span>
-              @if ($tipLines || $step['status'])
-                <span class="scj-mini-tip" role="tooltip">
-                  @foreach ($tipLines as $line)
-                    <span>{{ $line }}</span>
-                  @endforeach
-                  @if ($step['status'])
-                    <em>{{ $step['status'] }}</em>
-                  @endif
-                </span>
-              @endif
+              <span class="scj-mini-value">{{ $step['display_value'] }}</span>
+              <div class="scj-mini-detail" id="{{ $detailId }}" role="tooltip">
+                <span class="scj-mini-detail-label">{{ $step['label'] }}</span>
+                <strong>{{ $step['display_value'] }}</strong>
+                @foreach ($tipLines as $line)
+                  <span>{{ $line }}</span>
+                @endforeach
+                @if ($step['status'])
+                  <em>{{ $step['status'] }}</em>
+                @endif
+              </div>
             </li>
           @endforeach
         </ol>
       </div>
 
+      @unless ($hasChain)
+        <p class="scj-mini-empty">
+          <i class="ri-information-line" aria-hidden="true"></i>
+          Data rantai pasok belum tersedia untuk produk ini.
+        </p>
+      @endunless
+
       @if ($summaryItems !== [])
-        <div class="scj-mini-meta" aria-label="Metadata proses dan QC">
+        <div class="scj-mini-meta" aria-label="Metadata traceability produk">
           @foreach ($summaryItems as $item)
-            <span class="scj-mini-chip" title="{{ $item['label'] }}: {{ $item['value'] }}">
+            <span class="scj-mini-chip" title="{{ $item['label'] }}: {{ $item['value'] }}" aria-label="{{ $item['label'] }}: {{ $item['value'] }}">
               <i class="{{ $item['icon'] }}" aria-hidden="true"></i>
+              <span class="scj-mini-chip-label">{{ $item['short'] ?? $item['label'] }}</span>
               <strong>{{ $item['value'] }}</strong>
             </span>
           @endforeach

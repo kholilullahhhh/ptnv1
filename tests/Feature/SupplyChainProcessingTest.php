@@ -253,6 +253,15 @@ test('catalog product linked to chain shows lahan petani kelompok prosesor koper
         'address' => 'Desa Uji',
         'area_hectares' => 2,
         'status' => 'verified',
+        'boundary_geojson' => [
+            'type' => 'Polygon',
+            'coordinates' => [[
+                [105.2, -5.1], [105.201, -5.1], [105.201, -5.101], [105.2, -5.101], [105.2, -5.1],
+            ]],
+        ],
+        'centroid_latitude' => -5.1005,
+        'centroid_longitude' => 105.2005,
+        'calculated_area_hectare' => 1.25,
     ]);
 
     $source = chainSourceLot($farmer);
@@ -285,6 +294,8 @@ test('catalog product linked to chain shows lahan petani kelompok prosesor koper
         'processing_id' => $processing->id,
     ]);
 
+    $this->withoutVite();
+
     $this->get(route('public.catalog.show', $product->slug))
         ->assertOk()
         ->assertSee('Rantai Pasok Produk')
@@ -293,7 +304,15 @@ test('catalog product linked to chain shows lahan petani kelompok prosesor koper
         ->assertSee('Kelompok Rantai')
         ->assertSee('Prosesor Rantai')
         ->assertSee('Koperasi Rantai')
-        ->assertSee('Robusta 6.1');
+        ->assertSee('Robusta 6.1')
+        // Peta polygon lahan asal produk ikut tampil.
+        ->assertSee('Peta Lahan')
+        ->assertSee('lp-land-map-card', false)
+        ->assertSee('land-detail-map', false)
+        ->assertSee('land-map-data', false)
+        ->assertSee('Polygon')
+        ->assertSee('105.2')
+        ->assertSee('1,2500 ha');
 
     $adminRole = Role::firstOrCreate(['slug' => 'super-admin'], ['name' => 'Super Admin']);
     $admin = User::factory()->create(['name' => 'Admin Rantai', 'role_id' => $adminRole->id]);
