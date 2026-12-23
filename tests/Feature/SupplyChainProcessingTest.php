@@ -309,4 +309,14 @@ test('catalog product linked to chain shows lahan petani kelompok prosesor koper
         ->get(route('products.create'))
         ->assertOk()
         ->assertSee('Proses Prosesor');
+
+    // Produk unggulan di beranda menampilkan mini rantai pasok miliknya sendiri.
+    $product->update(['is_featured' => true]);
+    $this->get(route('public.landing'))
+        ->assertOk()
+        ->assertSee('scj-mini', false)
+        ->assertSee('Rantai Pasok Produk')
+        ->assertSee('Petani Rantai')
+        ->assertSee('Kelompok Rantai')
+        ->assertSee($processing->code);
 });

@@ -5,24 +5,11 @@
 @section('og_title', $product->name . ' — COFTRACE')
 @section('og_description', $product->description)
 @section('og_image', $product->image_url ?? asset('images/landing/quality-green-beans.jpg'))
-@section('og_type', 'product')
+@section('og_type', 'website')
+
+@section('body_class', 'lp-top-green')
 
 @section('content')
-  @include('pages.public.partials.page-hero', [
-      'eyebrow' => 'Katalog Produk',
-      'eyebrowIcon' => 'ri-store-2-line',
-      'eyebrowStyle' => 'light',
-      'title' => $product->name,
-      'lead' => $product->description,
-      'image' => $product->image_url ?? asset('images/landing/quality-green-beans.jpg'),
-      'imageAlt' => $product->name,
-      'meta' => array_values(array_filter([
-          $product->category ? ['label' => 'Kategori', 'value' => $product->category] : null,
-          $product->origin ? ['label' => 'Origin', 'value' => $product->origin] : null,
-          ['label' => 'Harga', 'value' => $product->formatted_price . ' / ' . $product->unit],
-      ])),
-  ])
-
   <section class="lp-section lp-product-detail-section">
     <div class="container">
       <nav class="lp-breadcrumb" aria-label="Breadcrumb">

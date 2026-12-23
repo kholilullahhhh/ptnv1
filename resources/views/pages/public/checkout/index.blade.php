@@ -7,26 +7,16 @@
 @section('og_image', asset('images/landing/hero-slide-warehouse.jpg'))
 @section('og_type', 'website')
 
+@section('body_class', 'lp-top-green')
+
 @section('content')
   @php
     $midtrans = app(\App\Services\Catalog\MidtransService::class);
   @endphp
-  @include('pages.public.partials.page-hero', [
-      'eyebrow' => 'Checkout',
-      'eyebrowIcon' => 'ri-secure-payment-line',
-      'eyebrowStyle' => 'light',
-      'title' => 'Lengkapi data pengiriman.',
-      'lead' => 'Isi data penerima, lalu lanjutkan pembayaran melalui Midtrans Snap yang aman.',
-      'image' => asset('images/landing/supply-chain-warehouse.jpg'),
-      'imageAlt' => 'Gudang dan logistik kopi',
-      'meta' => [
-          ['label' => 'Total', 'value' => 'Rp ' . number_format($subtotal, 0, ',', '.')],
-          ['label' => 'Pembayaran', 'value' => $midtrans->isConfigured() ? 'Midtrans Snap' : ($midtrans->isSimulation() ? 'Simulasi lokal' : 'Belum tersedia')],
-      ],
-  ])
 
   <section class="lp-section">
     <div class="container">
+      <h1 class="lp-sr-only">Checkout - lengkapi data pengiriman.</h1>
       @if (! $midtrans->isConfigured() && $midtrans->isSimulation())
         <div class="lp-note mb-4">
           <strong>Mode simulasi pembayaran:</strong> Server Key Midtrans belum diisi, sehingga setelah checkout Anda akan

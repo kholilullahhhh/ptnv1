@@ -1,5 +1,6 @@
 @php
   $compact = $compact ?? false;
+  $mini = $mini ?? false;
   $lot = $product->lot ?? null;
   $processing = $product->processing ?? null;
   $sourceLot = $processing?->sourceLot ?? null;
@@ -70,9 +71,19 @@
   $metaFilter = fn ($value) => filled($value) && $value !== '-';
   $uid = 'scj' . substr(md5((string) $product->id), 0, 6);
   $routePath = 'M 100 208 C 170 208, 230 312, 300 312 C 370 312, 430 208, 500 208 C 570 208, 630 312, 700 312 C 770 312, 830 208, 900 208';
+
+  // Mini journey: lima milestone dalam satu jalur horizontal bergelombang.
+  $miniYs = [45, 30, 48, 30, 45];
+  $miniPath = 'M 100 ' . $miniYs[0];
+  for ($i = 1; $i < count($miniYs); $i++) {
+      $x = 100 + $i * 200;
+      $mid = $x - 100;
+      $miniPath .= ' C ' . $mid . ' ' . $miniYs[$i - 1] . ', ' . $mid . ' ' . $miniYs[$i] . ', ' . $x . ' ' . $miniYs[$i];
+  }
 @endphp
 
 @if ($hasChain)
+  @once
   <style>
     .supply-chain-journey {
       --scj-forest: #183D2B;
@@ -248,9 +259,106 @@
     @media (max-width: 575.98px) {
       .supply-chain-journey.scj-compact .scj-summary { grid-template-columns: 1fr; }
     }
-  </style>
 
-  <div class="supply-chain-journey{{ $compact ? ' scj-compact' : '' }}">
+    /* ============ Mini journey (showcase produk unggulan) ============ */
+    .supply-chain-journey.scj-mini { margin: 1.1rem 0 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+    .supply-chain-journey.scj-mini .scj-mini-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .25rem; }
+    .supply-chain-journey.scj-mini .scj-mini-title { display: inline-flex; align-items: center; gap: .35rem; font-size: .58rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--scj-muted); }
+    .supply-chain-journey.scj-mini .scj-mini-title i { color: var(--scj-coffee); font-size: .8rem; }
+    .supply-chain-journey.scj-mini .scj-mini-lot { max-width: 52%; overflow: hidden; padding: .15rem .45rem; border-radius: 999px; background: var(--scj-cream); color: var(--scj-forest); font-size: .52rem; font-weight: 700; letter-spacing: .02em; text-overflow: ellipsis; white-space: nowrap; }
+    .supply-chain-journey.scj-mini .scj-mini-stage { position: relative; }
+    .supply-chain-journey.scj-mini .scj-mini-route { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 90px; overflow: visible; pointer-events: none; }
+    .supply-chain-journey.scj-mini .scj-mini-line { fill: none; stroke: url(#scjMiniGrad); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .8; }
+    .supply-chain-journey.scj-mini .scj-mini-dots { fill: none; stroke: rgba(111, 78, 55, .65); stroke-width: 2.5; stroke-dasharray: .1 12; stroke-linecap: round; vector-effect: non-scaling-stroke; animation: scj-flow 3.8s linear infinite; }
+    .supply-chain-journey.scj-mini .scj-mini-steps { position: relative; display: flex; height: 128px; margin: 0; padding: 0; list-style: none; }
+    .supply-chain-journey.scj-mini .scj-mini-steps li { position: relative; flex: 1 1 0; min-width: 0; text-align: center; outline: none; }
+    .supply-chain-journey.scj-mini .scj-mini-node { position: absolute; left: 50%; top: var(--scj-mini-y, 45px); z-index: 2; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; transform: translate(-50%, -50%); border: 1.5px solid var(--scj-forest); border-radius: 50%; background: #fff; color: var(--scj-forest); font-size: .78rem; box-shadow: 0 0 0 4px rgba(24, 61, 43, .06); transition: background .2s ease, color .2s ease, transform .2s ease; }
+    .supply-chain-journey.scj-mini .scj-mini-steps li:last-child .scj-mini-node { border-color: var(--scj-coffee); color: var(--scj-coffee); }
+    .supply-chain-journey.scj-mini .scj-mini-index { position: absolute; top: -5px; right: -7px; display: inline-flex; align-items: center; justify-content: center; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px; background: var(--scj-forest); color: #fff; font-size: .42rem; font-weight: 700; }
+    .supply-chain-journey.scj-mini .scj-mini-steps li:last-child .scj-mini-index { background: var(--scj-coffee); }
+    .supply-chain-journey.scj-mini .scj-mini-label { position: absolute; left: 50%; top: calc(var(--scj-mini-y, 45px) + 22px); width: 100%; padding: 0 .15rem; transform: translateX(-50%); font-size: .5rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--scj-muted); line-height: 1.25; }
+    .supply-chain-journey.scj-mini .scj-mini-value { position: absolute; left: 50%; top: calc(var(--scj-mini-y, 45px) + 36px); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; width: 100%; padding: 0 .15rem; transform: translateX(-50%); font-size: .56rem; font-weight: 600; line-height: 1.3; color: var(--scj-forest); }
+    .supply-chain-journey.scj-mini .scj-mini-tip { position: absolute; left: 50%; bottom: -2px; z-index: 6; display: block; width: max-content; max-width: 172px; padding: .4rem .5rem; transform: translate(-50%, 4px); border-radius: 8px; background: rgba(20, 48, 34, .96); color: #fff; font-size: .52rem; line-height: 1.4; text-align: left; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .16s ease, transform .16s ease; box-shadow: 0 10px 24px rgba(0, 0, 0, .22); }
+    .supply-chain-journey.scj-mini .scj-mini-tip span { display: block; }
+    .supply-chain-journey.scj-mini .scj-mini-tip em { display: block; margin-top: .15rem; font-style: normal; color: #cfe3d4; }
+    .supply-chain-journey.scj-mini .scj-mini-steps li:hover .scj-mini-tip,
+    .supply-chain-journey.scj-mini .scj-mini-steps li:focus-within .scj-mini-tip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+    .supply-chain-journey.scj-mini .scj-mini-steps li:hover .scj-mini-node { background: var(--scj-forest); color: #fff; transform: translate(-50%, -50%) scale(1.08); }
+    .supply-chain-journey.scj-mini .scj-mini-steps li:last-child:hover .scj-mini-node { background: var(--scj-coffee); }
+    .supply-chain-journey.scj-mini .scj-mini-steps li:focus-visible .scj-mini-node { box-shadow: 0 0 0 5px rgba(24, 61, 43, .25); }
+    .supply-chain-journey.scj-mini .scj-mini-meta { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
+    .supply-chain-journey.scj-mini .scj-mini-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .5rem; border: 1px solid var(--scj-line); border-radius: 999px; background: #fff; font-size: .52rem; color: var(--scj-muted); }
+    .supply-chain-journey.scj-mini .scj-mini-chip i { color: var(--scj-coffee); font-size: .6rem; }
+    .supply-chain-journey.scj-mini .scj-mini-chip strong { font-weight: 700; color: var(--scj-forest); }
+    @media (max-width: 767.98px) {
+      .supply-chain-journey.scj-mini .scj-mini-route { display: none; }
+      .supply-chain-journey.scj-mini .scj-mini-steps { height: auto; flex-direction: column; gap: .55rem; }
+      .supply-chain-journey.scj-mini .scj-mini-steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: .55rem; align-items: center; text-align: left; }
+      .supply-chain-journey.scj-mini .scj-mini-node { position: relative; left: auto; top: auto; grid-row: 1 / span 2; width: 28px; height: 28px; margin: 0 auto; transform: none; font-size: .7rem; }
+      .supply-chain-journey.scj-mini .scj-mini-steps li:hover .scj-mini-node { transform: none; }
+      .supply-chain-journey.scj-mini .scj-mini-label { position: static; width: auto; padding: 0; transform: none; align-self: end; font-size: .5rem; }
+      .supply-chain-journey.scj-mini .scj-mini-value { position: static; display: block; width: auto; padding: 0; transform: none; align-self: start; font-size: .58rem; }
+      .supply-chain-journey.scj-mini .scj-mini-tip { display: none; }
+    }
+  </style>
+  @endonce
+
+  <div class="supply-chain-journey{{ $compact ? ' scj-compact' : '' }}{{ $mini ? ' scj-mini' : '' }}">
+    @if ($mini)
+      <div class="scj-mini-head">
+        <span class="scj-mini-title"><i class="ri-git-merge-line" aria-hidden="true"></i> Rantai Pasok Produk</span>
+        @if ($lot?->code)
+          <span class="scj-mini-lot">{{ $lot->code }}</span>
+        @endif
+      </div>
+
+      <div class="scj-mini-stage">
+        <svg class="scj-mini-route" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="scjMiniGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#183D2B" />
+              <stop offset="100%" stop-color="#6F4E37" />
+            </linearGradient>
+          </defs>
+          <path class="scj-mini-line" d="{{ $miniPath }}" />
+          <path class="scj-mini-dots" d="{{ $miniPath }}" />
+        </svg>
+        <ol class="scj-mini-steps" aria-label="Perjalanan produk dari lahan hingga gudang koperasi">
+          @foreach ($steps as $step)
+            @php $tipLines = array_filter($step['meta'], $metaFilter); @endphp
+            <li style="--scj-mini-y: {{ $miniYs[$loop->index] }}px;" @if ($tipLines || $step['status']) tabindex="0" @endif>
+              <span class="scj-mini-node" aria-hidden="true">
+                <i class="{{ $step['icon'] }}"></i>
+                <span class="scj-mini-index">{{ $step['step'] }}</span>
+              </span>
+              <span class="scj-mini-label">{{ $step['label'] }}</span>
+              <span class="scj-mini-value">{{ $step['value'] }}</span>
+              @if ($tipLines || $step['status'])
+                <span class="scj-mini-tip" role="tooltip">
+                  @foreach ($tipLines as $line)
+                    <span>{{ $line }}</span>
+                  @endforeach
+                  @if ($step['status'])
+                    <em>{{ $step['status'] }}</em>
+                  @endif
+                </span>
+              @endif
+            </li>
+          @endforeach
+        </ol>
+      </div>
+
+      @if ($summaryItems !== [])
+        <div class="scj-mini-meta" aria-label="Metadata proses dan QC">
+          @foreach ($summaryItems as $item)
+            <span class="scj-mini-chip" title="{{ $item['label'] }}: {{ $item['value'] }}">
+              <i class="{{ $item['icon'] }}" aria-hidden="true"></i>
+              <strong>{{ $item['value'] }}</strong>
+            </span>
+          @endforeach
+        </div>
+      @endif
+    @else
     <div class="scj-head">
       <div>
         <h2 class="scj-title">
@@ -353,6 +461,7 @@
           </div>
         @endforeach
       </div>
+    @endif
     @endif
   </div>
 @endif

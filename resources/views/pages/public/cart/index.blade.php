@@ -7,23 +7,12 @@
 @section('og_image', asset('images/landing/hero-slide-warehouse.jpg'))
 @section('og_type', 'website')
 
-@section('content')
-  @include('pages.public.partials.page-hero', [
-      'eyebrow' => 'Keranjang',
-      'eyebrowIcon' => 'ri-shopping-bag-3-line',
-      'eyebrowStyle' => 'light',
-      'title' => 'Keranjang belanja Anda.',
-      'lead' => 'Periksa kembali produk dan jumlahnya sebelum melanjutkan ke pembayaran.',
-      'image' => asset('images/landing/hero-slide-warehouse.jpg'),
-      'imageAlt' => 'Karung kopi di gudang',
-      'meta' => [
-          ['label' => 'Item', 'value' => count($items) . ' produk'],
-          ['label' => 'Subtotal', 'value' => 'Rp ' . number_format($subtotal, 0, ',', '.')],
-      ],
-  ])
+@section('body_class', 'lp-top-green')
 
+@section('content')
   <section class="lp-section">
     <div class="container">
+      <h1 class="lp-sr-only">Keranjang belanja Anda.</h1>
       @if ($items === [])
         <div class="lp-empty-state">
           <i class="ri-shopping-bag-3-line"></i>

@@ -1,4 +1,4 @@
-﻿/* COFTRACE Public Landing - namespaced, isolated from Sneat dashboard */
+/* COFTRACE Public Landing - namespaced, isolated from Sneat dashboard */
 .public-landing {
   --lp-forest: #183D2B;
   --lp-forest-2: #24543d;
@@ -787,6 +787,7 @@ body.public-landing > main > #hero.lp-hero:first-child { margin-top: -100px !imp
 .public-landing .lp-featured-media img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .6s ease; }
 .public-landing .lp-featured-row:hover .lp-featured-media img { transform:scale(1.04); }
 .public-landing .lp-featured-media .lp-product-tag { position:absolute; left:1rem; top:1rem; }
+.public-landing .lp-featured-media-index { position:absolute; right:1rem; top:1rem; display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:26px; padding:0 .5rem; border-radius:999px; background:rgba(245,240,232,.94); color:var(--lp-forest); font-family:'Cormorant Garamond',serif; font-size:.9rem; font-weight:700; letter-spacing:.04em; }
 .public-landing .lp-featured-body { display:flex; flex-direction:column; gap:.5rem; min-width:0; }
 .public-landing .lp-featured-kicker { display:flex; align-items:center; gap:.6rem; margin-bottom:.15rem; }
 .public-landing .lp-featured-index { font-family:'Cormorant Garamond',serif; font-size:1.35rem; font-weight:700; color:var(--lp-coffee); line-height:1; }
@@ -982,3 +983,6 @@ body.public-landing > main > #hero.lp-hero:first-child { margin-top: -100px !imp
   .public-landing .lp-order-meta dd { text-align:left; max-width:none; }
   .public-landing .lp-flash-wrap { top:76px; }
 }
+/* Halaman transaksional: latar hijau hanya di paling atas window, navbar tetap transparan */
+.public-landing.lp-top-green #main-content { position:relative; }
+.public-landing.lp-top-green #main-content::before { content:''; position:absolute; top:0; left:0; right:0; height:64px; background:var(--lp-forest); z-index:0; }

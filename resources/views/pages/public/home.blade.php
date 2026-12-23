@@ -96,7 +96,7 @@
 
 {{-- PRODUK UNGGULAN: editorial showcase, satu produk satu baris --}}
 @if ($featuredProducts->isNotEmpty())
-<section class="lp-section lp-featured-section" aria-labelledby="lpHomeFeaturedTitle">
+<section class="lp-section lp-featured-section pt-0 pb-5" aria-labelledby="lpHomeFeaturedTitle">
   <div class="container">
     <header class="lp-featured-head">
       <span class="lp-eyebrow">Produk Unggulan</span>
@@ -131,6 +131,7 @@
             @if ($product->category)
               <span class="lp-product-tag">{{ $product->category }}</span>
             @endif
+            <span class="lp-featured-media-index">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
           </a>
 
           <div class="lp-featured-body">
@@ -183,6 +184,8 @@
                 </form>
               @endif
             </div>
+
+            @include('components.public.product-traceability', ['product' => $product, 'mini' => true])
           </div>
         </article>
       @endforeach
@@ -281,8 +284,8 @@
 </section>
 --}}
 
-{{-- WORKFLOW TEASER --}}
-<section id="workflow" class="lp-section">
+{{-- WORKFLOW + TRACEABILITY (satu section) --}}
+<section id="workflow" class="lp-section pt-4">
   <div class="container">
     <div class="row g-5">
       <div class="col-lg-5">
@@ -310,28 +313,6 @@
           </li>
           @endforeach
         </ol>
-      </div>
-    </div>
-  </div>
-</section>
-
-{{-- TRACEABILITY TEASER --}}
-<section class="lp-section lp-section-alt">
-  <div class="container">
-    <div class="row g-5 align-items-center">
-      <div class="col-lg-6">
-        <img src="{{ asset('images/landing/traceability-coffee-cherries.jpg') }}" alt="Ceri kopi di perkebunan sebagai awal keterlacakan komoditas" class="lp-story-img" style="min-height:360px;" loading="lazy">
-      </div>
-      <div class="col-lg-6">
-        <div class="lp-story-card">
-          <h3 style="font-size:1.15rem;margin-bottom:1rem;"><i class="ri-file-list-3-line me-1"></i> Data yang dapat ditelusuri</h3>
-          <div class="row g-2">
-            @foreach(['Asal lahan','Identitas pemasok','Hasil panen','Kode lot/batch','Hasil pemeriksaan kualitas','Grade kopi','Riwayat perpindahan stok','Informasi transaksi'] as $point)
-              <div class="col-sm-6"><div class="d-flex gap-2 align-items-start"><i class="ri-checkbox-circle-fill" style="color:var(--lp-forest);margin-top:.15rem;"></i><span style="font-size:.9rem;color:var(--lp-muted);">{{ $point }}</span></div></div>
-            @endforeach
-          </div>
-          <p class="mt-3 mb-0" style="font-size:.82rem;color:var(--lp-muted);">Keterlacakan didasarkan pada data yang dicatat dalam sistem. Klaim teknologi tambahan hanya ditampilkan jika diimplementasikan.</p>
-        </div>
       </div>
     </div>
   </div>
