@@ -1,6 +1,9 @@
 @php
   $compact = $compact ?? false;
   $mini = $mini ?? false;
+  $headEyebrow = $headEyebrow ?? null;
+  $headTitle = $headTitle ?? 'Rantai Pasok Produk';
+  $headDescription = $headDescription ?? null;
   $lot = $product->lot ?? null;
   $processing = $product->processing ?? null;
   $sourceLot = $processing?->sourceLot ?? null;
@@ -153,6 +156,7 @@
     .supply-chain-journey .scj-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
     .supply-chain-journey .scj-title { display: flex; align-items: center; gap: .5rem; margin: 0 0 .35rem; font-size: 1.05rem; font-weight: 700; color: var(--scj-forest); letter-spacing: -.01em; }
     .supply-chain-journey .scj-title i { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--scj-cream); color: var(--scj-coffee); font-size: 1rem; }
+    .supply-chain-journey .scj-head-eyebrow { display: inline-block; margin-bottom: .4rem; font-size: .64rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--scj-coffee); }
     .supply-chain-journey .scj-subtitle { max-width: 68ch; margin: 0; font-size: .855rem; line-height: 1.5; color: var(--scj-muted); }
     .supply-chain-journey .scj-subtitle strong { color: var(--scj-forest); font-weight: 600; }
     .supply-chain-journey .scj-legend { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .65rem; border: 1px solid var(--scj-line); border-radius: 999px; background: #fff; font-size: .68rem; font-weight: 600; color: var(--scj-forest); white-space: nowrap; }
@@ -448,15 +452,22 @@
     @else
     <div class="scj-head">
       <div>
+        @if ($headEyebrow)
+          <span class="scj-head-eyebrow">{{ $headEyebrow }}</span>
+        @endif
         <h2 class="scj-title">
-          <i class="ri-git-merge-line" aria-hidden="true"></i> Rantai Pasok Produk
+          <i class="ri-git-merge-line" aria-hidden="true"></i> {{ $headTitle }}
         </h2>
-        <p class="scj-subtitle">
-          Jejak perjalanan stok produk ini: <strong>Lahan → Petani → Kelompok → Prosesor → Gudang Koperasi</strong>.
-          @if ($lot)
-            Lot hasil olahan: <strong>{{ $lot->code }}</strong>.
-          @endif
-        </p>
+        @if ($headDescription)
+          <p class="scj-subtitle">{{ $headDescription }}</p>
+        @else
+          <p class="scj-subtitle">
+            Jejak perjalanan stok produk ini: <strong>Lahan → Petani → Kelompok → Prosesor → Gudang Koperasi</strong>.
+            @if ($lot)
+              Lot hasil olahan: <strong>{{ $lot->code }}</strong>.
+            @endif
+          </p>
+        @endif
       </div>
       @unless ($compact)
         <span class="scj-legend"><span class="scj-legend-dot"></span> Terlacak</span>

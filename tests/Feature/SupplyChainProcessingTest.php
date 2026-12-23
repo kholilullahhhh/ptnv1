@@ -298,7 +298,8 @@ test('catalog product linked to chain shows lahan petani kelompok prosesor koper
 
     $this->get(route('public.catalog.show', $product->slug))
         ->assertOk()
-        ->assertSee('Rantai Pasok Produk')
+        ->assertSee('Perjalanan kopi dari kebun hingga ke gudang.')
+        ->assertSee('Transparansi Rantai Pasok')
         ->assertSee('Lahan Rantai')
         ->assertSee('Petani Rantai')
         ->assertSee('Kelompok Rantai')
@@ -306,8 +307,9 @@ test('catalog product linked to chain shows lahan petani kelompok prosesor koper
         ->assertSee('Koperasi Rantai')
         ->assertSee('Robusta 6.1')
         // Peta polygon lahan asal produk ikut tampil.
-        ->assertSee('Peta Lahan')
-        ->assertSee('lp-land-map-card', false)
+        ->assertSee('Asal-Usul Produk')
+        ->assertSee('Jejak kebun asal produk ini.')
+        ->assertSee('lp-land-map-layout', false)
         ->assertSee('land-detail-map', false)
         ->assertSee('land-map-data', false)
         ->assertSee('Polygon')

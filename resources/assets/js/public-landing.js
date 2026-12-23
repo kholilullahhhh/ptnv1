@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
   initLiveRates();
   initMiniTraceability();
   initFeaturedCarousel();
+  initQuantitySteppers();
 
   const onScroll = () => {
     if (!nav) {
@@ -911,6 +912,32 @@ function initMiniTraceability() {
 }
 
 /* ------------------------------------------------------------------
+ * Quantity stepper (detail produk)
+ * ------------------------------------------------------------------ */
+
+function initQuantitySteppers() {
+  document.querySelectorAll('[data-qty-step]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const control = button.closest('.lp-product-qty-control');
+      const input = control?.querySelector('input[type="number"]');
+
+      if (!input) {
+        return;
+      }
+
+      const step = Number(button.dataset.qtyStep || 0);
+      const min = input.min !== '' ? Number(input.min) : 1;
+      const max = input.max !== '' ? Number(input.max) : Number.POSITIVE_INFINITY;
+      const current = Number(input.value) || min;
+      const next = Math.min(max, Math.max(min, current + step));
+
+      input.value = String(next);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
+}
+
+/* ------------------------------------------------------------------
  * Single product showcase carousel (Produk Unggulan)
  * ------------------------------------------------------------------ */
 
@@ -962,13 +989,56 @@ function initFeaturedCarousel() {
       });
     };
 
+    // Autoplay 6 detik; berhenti saat kursor/fokus berada di carousel
+    // atau tab tidak aktif, dan dihormati saat reduced motion.
+    const autoplayDelay = 6000;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let autoplayId = null;
+
+    const stopAutoplay = () => {
+      if (autoplayId !== null) {
+        window.clearInterval(autoplayId);
+        autoplayId = null;
+      }
+    };
+
+    const startAutoplay = () => {
+      stopAutoplay();
+
+      if (reduceMotion || total < 2 || document.hidden) {
+        return;
+      }
+
+      autoplayId = window.setInterval(() => {
+        index = (index + 1) % total;
+        render();
+      }, autoplayDelay);
+    };
+
     const go = (direction) => {
       index = (index + direction + total) % total;
       render();
+      startAutoplay();
     };
 
     prev?.addEventListener('click', () => go(-1));
     next?.addEventListener('click', () => go(1));
+
+    carousel.addEventListener('mouseenter', stopAutoplay);
+    carousel.addEventListener('mouseleave', startAutoplay);
+    carousel.addEventListener('focusin', stopAutoplay);
+    carousel.addEventListener('focusout', (event) => {
+      if (!carousel.contains(event.relatedTarget)) {
+        startAutoplay();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopAutoplay();
+      } else {
+        startAutoplay();
+      }
+    });
 
     carousel.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowLeft') {
@@ -981,6 +1051,7 @@ function initFeaturedCarousel() {
     });
 
     render();
+    startAutoplay();
   });
 }
 

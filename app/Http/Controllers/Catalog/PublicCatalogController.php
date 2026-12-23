@@ -35,7 +35,10 @@ class PublicCatalogController extends Controller
         // Peta polygon lahan asal produk (jika lahan memiliki batas koordinat).
         $originLand = $product->lot?->originLand ?? $product->processing?->sourceLot?->originLand;
         $landMap = $originLand && $originLand->hasBoundary()
-            ? $this->landService->mapData($originLand)
+            ? array_merge($this->landService->mapData($originLand), [
+                'address' => $originLand->address,
+                'altitude' => $originLand->altitude_label,
+            ])
             : null;
 
         return view('pages.public.catalog.show', compact('product', 'related', 'originLand', 'landMap'));
