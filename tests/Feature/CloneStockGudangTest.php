@@ -43,7 +43,7 @@ test('varieties table is renamed to clones with klon column', function () {
 });
 
 test('stok_gudang stores clone farmer group price and qty for warehouse', function () {
-    $gudangRole = Role::where('slug', 'gudang')->firstOrFail();
+    $gudangRole = Role::where('slug', 'cooperative')->firstOrFail();
     $gudang = User::factory()->create(['role_id' => $gudangRole->id, 'password' => Hash::make('password')]);
 
     $farmerRole = Role::where('slug', 'farmer')->firstOrFail();

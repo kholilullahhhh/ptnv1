@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Contracts\Repositories\InventoryStockRepository;
 use App\Models\StockGudang;
+use App\Models\WarehouseIntake;
 
 /**
  * Operasional gudang: pemantauan stok fisik.
@@ -30,6 +31,17 @@ class WarehouseService
     public function byCommodity(): array
     {
         return $this->repository->byCommodity();
+    }
+
+    /**
+     * Penerimaan hasil olahan prosesor ke gudang koperasi.
+     */
+    public function intakes(int $limit = 10)
+    {
+        return WarehouseIntake::with(['processing.processor', 'lot', 'cooperative', 'product'])
+            ->latest('id')
+            ->limit($limit)
+            ->get();
     }
 
     /**

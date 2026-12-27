@@ -89,7 +89,7 @@
                @if ($profile)
                   <div class="d-flex justify-content-between mb-4">
                      <span class="text-muted">NIK</span>
-                     <span class="fw-medium"><code>{{ $profile->nik ?? 'Belum diisi' }}</code></span>
+                     <span class="fw-medium"><code>{{ $profile->nik_display ?? 'Belum diisi' }}</code></span>
                   </div>
                   <div class="d-flex justify-content-between mb-4">
                      <span class="text-muted">Telepon</span>

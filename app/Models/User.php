@@ -77,6 +77,11 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(FarmerLand::class, 'farmer_id');
     }
 
+    public function organization()
+    {
+        return $this->hasOne(Organization::class, 'user_id');
+    }
+
     // ─────────────────────────────────────────────
     // Scope
     // ─────────────────────────────────────────────

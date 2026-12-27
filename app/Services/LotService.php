@@ -72,15 +72,15 @@ class LotService extends BaseService
     }
 
     /**
-     * Hak melihat detail lot. Petugas gudang boleh membaca semua lot
-     * (read-only) untuk keperluan pemantauan stok.
+     * Hak melihat detail lot. Koperasi (termasuk tugas gudang) boleh membaca
+     * semua lot (read-only) untuk keperluan pemantauan stok.
      */
     public function authorizeView(CoffeeLot $lot): void
     {
         $user = auth()->user();
         $slug = $user->role->slug ?? '';
 
-        if (in_array($slug, ['super-admin', 'admin', 'gudang'], true)) {
+        if (in_array($slug, ['super-admin', 'admin', 'cooperative'], true)) {
             return;
         }
 
@@ -99,7 +99,7 @@ class LotService extends BaseService
 
         $query = CoffeeLot::with(['owner', 'commodity', 'variety', 'grade']);
 
-        if (! in_array($slug, ['super-admin', 'admin'], true)) {
+        if (! in_array($slug, ['super-admin', 'admin', 'cooperative'], true)) {
             $query->where('owner_id', $user->id);
         }
 

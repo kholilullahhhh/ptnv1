@@ -30,6 +30,8 @@
           <li><a href="{{ $loginUrl }}">Masuk</a></li>
           @if($registrationEnabled && $registerUrl)<li><a href="{{ $registerUrl }}">Daftar</a></li>@endif
           <li><a href="{{ $dashboardUrl }}">Dashboard</a></li>
+          <li><a href="{{ route('public.catalog.index') }}">Katalog Produk</a></li>
+          <li><a href="{{ route('public.cart.index') }}">Keranjang</a></li>
           <li><a href="{{ route('public.faq') }}">FAQ</a></li>
           <li><a href="{{ route('public.pricing') }}">Harga Acuan</a></li>
           <li><a href="{{ route('public.about') }}">Tentang</a></li>

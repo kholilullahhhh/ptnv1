@@ -57,6 +57,8 @@
                               <span class="badge bg-label-warning">Kelompok</span>
                            @elseif ($organization->type === 'cooperative')
                               <span class="badge bg-label-success">Koperasi</span>
+                           @elseif ($organization->type === 'prosesor')
+                              <span class="badge bg-label-info">Prosesor</span>
                            @else
                               <span class="badge bg-label-primary">Eksportir</span>
                            @endif

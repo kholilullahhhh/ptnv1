@@ -73,7 +73,7 @@
                               <span class="badge bg-label-danger">Tanpa kelompok</span>
                            @endif
                         </td>
-                        <td><code>{{ $farmer->nik }}</code></td>
+                        <td><code>{{ $farmer->nik_display ?? '-' }}</code></td>
                         <td>{{ $farmer->phone ?? '-' }}</td>
                         <td>
                            @if ($farmer->is_complete)
@@ -89,7 +89,7 @@
                                  <i class="ri-pencil-line"></i>
                               </a>
                               <button type="button" class="btn btn-sm btn-outline-danger delete-record"
-                                 data-id="{{ $farmer->id }}" data-name="{{ $farmer->user->name ?? $farmer->nik }}">
+                                 data-id="{{ $farmer->id }}" data-name="{{ $farmer->user->name ?? $farmer->nik_display }}">
                                  <i class="ri-delete-bin-line"></i>
                               </button>
                            </div>

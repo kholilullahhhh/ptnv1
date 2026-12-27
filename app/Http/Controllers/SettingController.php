@@ -30,6 +30,11 @@ class SettingController extends Controller
     {
         $data = $request->except(['_token', 'app_logo', 'app_favicon']);
 
+        // Server Key Midtrans yang dikirim kosong berarti tidak diubah.
+        if (array_key_exists('midtrans_server_key', $data) && blank($data['midtrans_server_key'])) {
+            unset($data['midtrans_server_key']);
+        }
+
         // Handle image uploads
         if ($request->hasFile('app_logo')) {
             $media = $this->fileUploadService->replace($this->service->get('app_logo'), $request->file('app_logo'), 'settings', 'public');

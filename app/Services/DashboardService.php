@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\CoffeeCommodity;
 use App\Models\CoffeeHarvest;
 use App\Models\CoffeeLot;
+use App\Models\CoffeeProcessing;
 use App\Models\Contract;
 use App\Models\FarmerLand;
 use App\Models\FarmerProfile;
@@ -37,6 +38,37 @@ class DashboardService
             'stock_available_kg' => (float) InventoryStock::sum('quantity_kg'),
             'contracts_active' => Contract::whereIn('status', ['active', 'partially_fulfilled'])->count(),
         ];
+    }
+
+    /**
+     * Statistik aktor Prosesor: pengolahan, hasil olahan, QC, dan serah terima.
+     */
+    public function prosesorStats(int $userId): array
+    {
+        $base = CoffeeProcessing::query()->where('processor_id', $userId);
+
+        return [
+            'total' => (clone $base)->count(),
+            'processed_kg' => (float) (clone $base)->sum('input_kg'),
+            'output_kg' => (float) (clone $base)->sum('output_kg'),
+            'qc_passed' => (clone $base)->where('status', 'qc_passed')->count(),
+            'in_warehouse' => (clone $base)->where('status', 'in_warehouse')->count(),
+            'available_source_kg' => (float) InventoryStock::query()
+                ->where('owner_id', '!=', $userId)
+                ->sum('quantity_kg'),
+        ];
+    }
+
+    /**
+     * Proses pengolahan terbaru milik prosesor.
+     */
+    public function recentProcessings(int $userId, int $limit = 6)
+    {
+        return CoffeeProcessing::with(['sourceLot', 'outputLot', 'qcGrade'])
+            ->where('processor_id', $userId)
+            ->latest('id')
+            ->limit($limit)
+            ->get();
     }
 
     /**

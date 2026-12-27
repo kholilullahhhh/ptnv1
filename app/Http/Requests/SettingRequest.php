@@ -18,6 +18,11 @@ class SettingRequest extends BaseRequest
             'theme_color' => 'nullable|string|max:255',
             'maintenance_mode' => 'nullable|in:0,1',
             'allow_registration' => 'nullable|in:0,1',
+            'midtrans_merchant_id' => 'nullable|string|max:255',
+            'midtrans_client_key' => 'nullable|string|max:255',
+            'midtrans_server_key' => 'nullable|string|max:255',
+            'midtrans_is_production' => 'nullable|in:0,1',
+            'midtrans_simulation' => 'nullable|in:0,1',
         ];
     }
 }

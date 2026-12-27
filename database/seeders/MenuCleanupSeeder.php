@@ -8,19 +8,12 @@ use Illuminate\Support\Facades\DB;
 class MenuCleanupSeeder extends Seeder
 {
     /**
-     * Rapikan urutan sidebar dan sembunyikan menu katalog produk.
+     * Rapikan urutan sidebar modul kopi + katalog produk.
      * Idempoten: aman dijalankan berulang.
      */
     public function run(): void
     {
         $now = now();
-
-        // Hapus menu katalog produk dari sidebar (menu + grants).
-        $productMenuId = DB::table('menus')->where('slug', 'products.index')->value('id');
-        if ($productMenuId) {
-            DB::table('role_menu')->where('menu_id', $productMenuId)->delete();
-            DB::table('menus')->where('id', $productMenuId)->delete();
-        }
 
         $orders = [
             'dashboard' => 1,
@@ -28,11 +21,13 @@ class MenuCleanupSeeder extends Seeder
             'land-production' => 3,
             'pricing' => 4,
             'trading' => 5,
-            'warehouse' => 6,
-            'reports.index' => 7,
-            'activity-log.index' => 8,
-            'user-management' => 9,
-            'api-docs' => 10,
+            'processing' => 6,
+            'catalog' => 7,
+            'warehouse' => 8,
+            'reports.index' => 9,
+            'activity-log.index' => 10,
+            'user-management' => 11,
+            'api-docs' => 12,
             'profile.index' => 98,
             'settings.index' => 99,
             'system.health' => 100,

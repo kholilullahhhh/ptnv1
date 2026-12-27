@@ -35,7 +35,7 @@ class DemoUserSeeder extends Seeder
         }
         for ($i = 1; $i <= 2; $i++) {
             $n = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
-            $users[] = ['name' => "Gudang Demo {$n}", 'email' => "gudang{$n}@coftrace.test", 'role' => 'gudang'];
+            $users[] = ['name' => "Prosesor Demo {$n}", 'email' => "prosesor{$n}@coftrace.test", 'role' => 'prosesor'];
         }
         for ($i = 1; $i <= 3; $i++) {
             $n = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
@@ -49,6 +49,9 @@ class DemoUserSeeder extends Seeder
             $n = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
             $users[] = ['name' => "Pembeli Demo {$n}", 'email' => "buyer{$n}@coftrace.test", 'role' => 'buyer'];
         }
+
+        // Bersihkan akun demo lama ber-role gudang (tugasnya sudah digabung ke Koperasi).
+        User::where('email', 'like', 'gudang%@' . ltrim(self::DOMAIN, '@'))->delete();
 
         foreach ($users as $u) {
             $roleId = $roleIds[$u['role']] ?? null;

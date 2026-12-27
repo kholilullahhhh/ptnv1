@@ -6,11 +6,12 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Menu & grant aktor "Petugas Gudang" (gudang).
+ * Menu & grant aktor Koperasi untuk tugas gudang (hasil penggabungan
+ * tugas aktor Gudang ke Koperasi).
  *
- * Peran gudang: memantau stok fisik di gudang, pergerakan stok, lot,
- * panen masuk, dan hasil inspeksi kualitas. Stok tetap hanya berubah
- * melalui pergerakan sah (stock_movements), sehingga grant-nya read-only.
+ * Koperasi memantau stok fisik di gudang, pergerakan stok, lot, panen masuk,
+ * dan hasil inspeksi kualitas. Stok tetap hanya berubah melalui pergerakan
+ * sah (stock_movements), sehingga grant gudangnya read-only.
  *
  * Idempoten (updateOrInsert) — aman dijalankan berulang.
  */
@@ -25,10 +26,10 @@ class CoffeeWarehouseMenuSeeder extends Seeder
             ['slug' => 'warehouse'],
             [
                 'parent_id' => null,
-                'name' => 'Gudang',
+                'name' => 'Gudang & Persediaan',
                 'icon' => 'ri-store-3-line',
                 'path' => null,
-                'order_no' => 6,
+                'order_no' => 8,
                 'is_active' => true,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -83,16 +84,9 @@ class CoffeeWarehouseMenuSeeder extends Seeder
             $grant($roleSlug, 'warehouse.index', ...$full);
         }
 
-        // Gudang: dashboard + visibilitas menu induk.
-        $grant('gudang', 'dashboard', ...$read);
-        $grant('gudang', 'warehouse', ...$read);
-        $grant('gudang', 'warehouse.index', ...$read);
-        $grant('gudang', 'land-production', ...$read);
-        $grant('gudang', 'trading', ...$read);
-
-        // Gudang membaca data produksi & stok yang dibutuhkan untuk operasional.
-        foreach (['lots.index', 'harvests.index', 'inspections.index', 'stock.index'] as $menuSlug) {
-            $grant('gudang', $menuSlug, ...$read);
-        }
+        // Koperasi menggantikan Petugas Gudang: visibilitas menu induk + halaman stok.
+        $grant('cooperative', 'dashboard', ...$read);
+        $grant('cooperative', 'warehouse', ...$read);
+        $grant('cooperative', 'warehouse.index', ...$read);
     }
 }

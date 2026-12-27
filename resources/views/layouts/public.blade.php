@@ -44,6 +44,7 @@
   </div>
   @include('components.public.navbar')
   <main id="main-content">
+    @include('components.public.flash')
     @yield('content')
   </main>
   @include('components.public.footer')

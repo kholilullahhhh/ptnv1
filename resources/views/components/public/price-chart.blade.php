@@ -5,6 +5,8 @@
     'refreshSeconds' => 30,
     'title' => 'Harga acuan global',
     'subtitle' => 'Grafik diperbarui otomatis mengikuti data harga acuan terbaru yang tersimpan.',
+    'detailUrl' => null,
+    'detailLabel' => 'Harga Acuan',
 ])
 
 @php
@@ -33,6 +35,11 @@
             <p>{{ $subtitle }}</p>
         </div>
         <div class="lp-chart-actions">
+            @if ($detailUrl)
+                <a href="{{ $detailUrl }}" class="lp-chart-detail">
+                    {{ $detailLabel }} <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                </a>
+            @endif
             <span class="lp-chart-status" data-chart-status aria-live="polite">
                 <span class="lp-chart-dot" aria-hidden="true"></span>
                 <span data-chart-status-text>Memuat data…</span>

@@ -22,6 +22,8 @@
     'eyebrowStyle' => 'light',
     'title' => 'Pertanyaan yang sering diajukan.',
     'lead' => 'Jawaban singkat dan jelas seputar platform, harga acuan, verifikasi, traceability, transaksi, pembayaran, dan keamanan data.',
+    'image' => asset('images/landing/hero-coffee-plantation.jpg'),
+    'imageAlt' => 'Perkebunan kopi sebagai latar informasi platform COFTRACE',
 ])
 
 <section class="lp-section">

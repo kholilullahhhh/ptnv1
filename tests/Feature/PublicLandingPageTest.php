@@ -16,7 +16,11 @@ test('public landing page is accessible', function () {
     expect(substr_count($response->getContent(), 'class="lp-hero-slide"'))->toBe(5);
     $response->assertDontSee('<video', false);
     $response->assertDontSee('hero-coffee.mp4', false);
-    $response->assertSee('Harga Acuan Global');
+    // Section Harga Acuan Global, Pergerakan Harga, dan Penjamin Mutu
+    // sedang disembunyikan dari beranda.
+    $response->assertDontSee('Harga Acuan Global');
+    $response->assertDontSee('Pergerakan Harga');
+    $response->assertDontSee('Enam peran, satu alur perdagangan yang terhubung.');
 });
 
 test('landing page shows login link for guest', function () {
@@ -43,12 +47,26 @@ test('landing page renders workflow and benefits sections', function () {
     $response->assertSee('Batas peran jelas: verifikasi, bukan transaksi.');
 });
 
+test('landing page renders customer reviews with clear simulation label', function () {
+    $response = $this->get('/');
+
+    $response->assertOk()
+        ->assertSee('Cerita dari Mitra Kami')
+        ->assertSee('Kepercayaan tumbuh dari setiap transaksi.')
+        ->assertSee('lp-review-featured', false)
+        ->assertSee('ri-star-fill', false)
+        ->assertSee('Roastery Partner')
+        ->assertSee('Robusta Lampung Green Bean Grade 1')
+        ->assertSee('Simulasi')
+        ->assertSee('bukan testimoni pelanggan aktual');
+});
+
 test('public landing pages expose the requested seven routes', function () {
     $routes = [
         ['/', 'Beranda', 'Dari Origin hingga'],
         ['/tentang', 'Tentang', 'Kepercayaan'],
         ['/harga-acuan', 'Harga Acuan', 'Referensi pasar'],
-        ['/ekosistem', 'Ekosistem', 'enam aktor'],
+        ['/ekosistem', 'Penjamin Mutu', 'enam aktor'],
         ['/alur', 'Alur', 'Proses terstruktur'],
         ['/traceability', 'Traceability', 'cerita yang dapat ditelusuri'],
         ['/faq', 'FAQ', 'Pertanyaan yang sering diajukan'],

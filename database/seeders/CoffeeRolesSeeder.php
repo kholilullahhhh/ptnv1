@@ -18,8 +18,8 @@ class CoffeeRolesSeeder extends Seeder
             ['name' => 'Farmer', 'slug' => 'farmer'],
             ['name' => 'Kelompok', 'slug' => 'kelompok'],
             ['name' => 'Collector', 'slug' => 'collector'],
-            ['name' => 'Petugas Gudang', 'slug' => 'gudang'],
-            ['name' => 'Cooperative', 'slug' => 'cooperative'],
+            ['name' => 'Prosesor', 'slug' => 'prosesor'],
+            ['name' => 'Koperasi', 'slug' => 'cooperative'],
             ['name' => 'Exporter', 'slug' => 'exporter'],
             ['name' => 'Pembeli', 'slug' => 'buyer'],
         ];

@@ -140,6 +140,113 @@
          </div>
       </div>
 
+      <!-- Tugas Gudang (penggabungan aktor Gudang ke Koperasi) -->
+      <div class="col-12">
+         <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+               <div>
+                  <h5 class="mb-1">Persediaan Gudang Koperasi</h5>
+                  <p class="mb-0 card-subtitle">Stok fisik hasil olahan prosesor dan pergerakan stok yang sah</p>
+               </div>
+               <a href="{{ route('warehouse.index') }}" class="btn btn-sm btn-outline-primary">
+                  <i class="ri-inbox-archive-line me-1"></i>Buka Stok Gudang
+               </a>
+            </div>
+            <div class="card-body">
+               <div class="row g-4">
+                  <div class="col-md-3 col-sm-6">
+                     <div class="d-flex align-items-center">
+                        <div class="avatar me-3">
+                           <div class="avatar-initial bg-label-primary rounded">
+                              <i class="ri-inbox-archive-line ri-22px"></i>
+                           </div>
+                        </div>
+                        <div>
+                           <p class="mb-0 text-muted">Total Stok</p>
+                           <h5 class="mb-0">{{ number_format($warehouseStats['total_kg'], 2) }} kg</h5>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="col-md-3 col-sm-6">
+                     <div class="d-flex align-items-center">
+                        <div class="avatar me-3">
+                           <div class="avatar-initial bg-label-success rounded">
+                              <i class="ri-checkbox-circle-line ri-22px"></i>
+                           </div>
+                        </div>
+                        <div>
+                           <p class="mb-0 text-muted">Tersedia</p>
+                           <h5 class="mb-0">{{ number_format($warehouseStats['available_kg'], 2) }} kg</h5>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="col-md-3 col-sm-6">
+                     <div class="d-flex align-items-center">
+                        <div class="avatar me-3">
+                           <div class="avatar-initial bg-label-warning rounded">
+                              <i class="ri-time-line ri-22px"></i>
+                           </div>
+                        </div>
+                        <div>
+                           <p class="mb-0 text-muted">Dipesan</p>
+                           <h5 class="mb-0">{{ number_format($warehouseStats['reserved_kg'], 2) }} kg</h5>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="col-md-3 col-sm-6">
+                     <div class="d-flex align-items-center">
+                        <div class="avatar me-3">
+                           <div class="avatar-initial bg-label-info rounded">
+                              <i class="ri-exchange-line ri-22px"></i>
+                           </div>
+                        </div>
+                        <div>
+                           <p class="mb-0 text-muted">Pergerakan</p>
+                           <h5 class="mb-0">{{ $warehouseStats['movements_today'] }} hari ini</h5>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <div class="table-responsive border-top">
+               <table class="table table-sm mb-0">
+                  <thead>
+                     <tr>
+                        <th>Waktu</th>
+                        <th>Lot</th>
+                        <th>Tipe</th>
+                        <th class="text-end">Qty (kg)</th>
+                        <th>Dari → Ke</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     @forelse ($movements as $movement)
+                        <tr>
+                           <td>{{ $movement->created_at?->format('d M Y H:i') ?? '-' }}</td>
+                           <td>
+                              @if ($movement->lot)
+                                 <a href="{{ route('lots.show', $movement->lot->id) }}">{{ $movement->lot->code }}</a>
+                              @else
+                                 -
+                              @endif
+                           </td>
+                           <td><span class="badge bg-label-secondary">{{ $movement->movement_type }}</span></td>
+                           <td class="text-end">{{ number_format((float) $movement->quantity_kg, 2) }}</td>
+                           <td class="small">
+                              {{ $movement->fromOwner->name ?? '-' }} → {{ $movement->toOwner->name ?? '-' }}
+                           </td>
+                        </tr>
+                     @empty
+                        <tr>
+                           <td colspan="5" class="text-center py-4 text-muted">Belum ada pergerakan stok.</td>
+                        </tr>
+                     @endforelse
+                  </tbody>
+               </table>
+            </div>
+         </div>
+      </div>
+
       <!-- Profil Koperasi -->
       <div class="col-md-6">
          <div class="card h-100">

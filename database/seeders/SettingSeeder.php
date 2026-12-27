@@ -92,6 +92,43 @@ class SettingSeeder extends Seeder
                 'type' => 'color',
                 'label' => 'Warna Tema Utama',
             ],
+
+            // Payment (Midtrans)
+            [
+                'key' => 'midtrans_merchant_id',
+                'value' => '',
+                'group' => 'payment',
+                'type' => 'text',
+                'label' => 'Midtrans Merchant ID',
+            ],
+            [
+                'key' => 'midtrans_client_key',
+                'value' => '',
+                'group' => 'payment',
+                'type' => 'text',
+                'label' => 'Midtrans Client Key',
+            ],
+            [
+                'key' => 'midtrans_server_key',
+                'value' => '',
+                'group' => 'payment',
+                'type' => 'password',
+                'label' => 'Midtrans Server Key',
+            ],
+            [
+                'key' => 'midtrans_is_production',
+                'value' => '0',
+                'group' => 'payment',
+                'type' => 'boolean',
+                'label' => 'Gunakan Mode Produksi Midtrans',
+            ],
+            [
+                'key' => 'midtrans_simulation',
+                'value' => '1',
+                'group' => 'payment',
+                'type' => 'boolean',
+                'label' => 'Mode Simulasi Pembayaran (hanya berlaku di lokal/testing saat Server Key kosong)',
+            ],
         ];
 
         foreach ($settings as $setting) {

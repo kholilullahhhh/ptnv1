@@ -42,8 +42,8 @@ class CoffeeLotRepository extends BaseRepository implements CoffeeLotRepositoryC
         $user = auth()->user();
         $slug = $user->role->slug ?? '';
 
-        // Admin dan petugas gudang melihat seluruh lot; role lain hanya miliknya.
-        if (! in_array($slug, ['super-admin', 'admin', 'gudang'], true)) {
+        // Admin dan Koperasi (tugas gudang) melihat seluruh lot; role lain hanya miliknya.
+        if (! in_array($slug, ['super-admin', 'admin', 'cooperative'], true)) {
             $query->where('owner_id', $user->id);
         }
 

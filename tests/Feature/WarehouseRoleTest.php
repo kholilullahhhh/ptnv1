@@ -27,7 +27,7 @@ beforeEach(function () {
     $this->seed(CoffeeMasterSeeder::class);
 });
 
-function warehouseUser(string $roleSlug = 'gudang'): User
+function warehouseUser(string $roleSlug = 'cooperative'): User
 {
     $role = Role::firstOrCreate(
         ['slug' => $roleSlug],
@@ -57,20 +57,19 @@ function warehouseLot(User $owner, string $code = 'LOT-WH-001'): CoffeeLot
     ]);
 }
 
-test('gudang role gets read-only warehouse permissions', function () {
+test('koperasi role inherits read-only warehouse permissions from merged gudang role', function () {
     $gudang = warehouseUser();
 
     expect($gudang->hasPermission('dashboard', 'read'))->toBeTrue()
         ->and($gudang->hasPermission('warehouse.index', 'read'))->toBeTrue()
         ->and($gudang->hasPermission('warehouse.index', 'create'))->toBeFalse()
         ->and($gudang->hasPermission('lots.index', 'read'))->toBeTrue()
-        ->and($gudang->hasPermission('lots.index', 'update'))->toBeFalse()
         ->and($gudang->hasPermission('harvests.index', 'read'))->toBeTrue()
         ->and($gudang->hasPermission('inspections.index', 'read'))->toBeTrue()
         ->and($gudang->hasPermission('stock.index', 'read'))->toBeTrue();
 });
 
-test('gudang can monitor all stock on the warehouse page', function () {
+test('koperasi can monitor all stock on the warehouse page', function () {
     $gudang = warehouseUser();
     $otherFarmer = warehouseUser('farmer');
     $lot = warehouseLot($otherFarmer);
@@ -97,7 +96,7 @@ test('gudang can monitor all stock on the warehouse page', function () {
         ->assertSee('50.00');
 });
 
-test('gudang can read every lot, harvest, inspection and stock movement page', function () {
+test('koperasi can read every lot, harvest, inspection and stock movement page', function () {
     $gudang = warehouseUser();
     $otherFarmer = warehouseUser('farmer');
     $lot = warehouseLot($otherFarmer);
@@ -127,29 +126,15 @@ test('gudang can read every lot, harvest, inspection and stock movement page', f
         ->assertOk();
 });
 
-test('gudang cannot create or modify operational records', function () {
-    $gudang = warehouseUser();
-    $otherFarmer = warehouseUser('farmer');
-    $lot = warehouseLot($otherFarmer);
+test('koperasi remains restricted from creating harvest records it only monitors', function () {
+    $koperasi = warehouseUser();
 
-    $this->actingAs($gudang)
-        ->get(route('lots.create'))
-        ->assertForbidden();
-
-    $this->actingAs($gudang)
-        ->get(route('lots.edit', $lot->id))
-        ->assertForbidden();
-
-    $this->actingAs($gudang)
+    $this->actingAs($koperasi)
         ->get(route('harvests.create'))
-        ->assertForbidden();
-
-    $this->actingAs($gudang)
-        ->get(route('inspections.create'))
         ->assertForbidden();
 });
 
-test('gudang dashboard shows stock summary and warehouse menu', function () {
+test('koperasi dashboard shows merged stock summary and warehouse menu', function () {
     $gudang = warehouseUser();
     $otherFarmer = warehouseUser('farmer');
     $lot = warehouseLot($otherFarmer);
@@ -169,8 +154,9 @@ test('gudang dashboard shows stock summary and warehouse menu', function () {
     $this->actingAs($gudang)
         ->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('Dashboard Gudang')
+        ->assertSee('Dashboard Koperasi')
+        ->assertSee('Persediaan Gudang Koperasi')
         ->assertSee('Total Stok')
         ->assertSee('250.00 kg')
-        ->assertSee('Stok Gudang');
+        ->assertSee('Buka Stok Gudang');
 });

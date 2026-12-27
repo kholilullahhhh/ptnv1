@@ -85,6 +85,7 @@ class DemoOrganizationProfileSeeder extends Seeder
         // 3. Organisasi dagang (kelompok/koperasi/eksportir)
         $orgConfigs = [
             ['role' => 'kelompok', 'type' => 'kelompok', 'prefix' => 'Kelompok'],
+            ['role' => 'prosesor', 'type' => 'prosesor', 'prefix' => 'Prosesor'],
             ['role' => 'cooperative', 'type' => 'cooperative', 'prefix' => 'Koperasi'],
             ['role' => 'exporter', 'type' => 'exporter', 'prefix' => 'Eksportir'],
         ];
@@ -101,7 +102,7 @@ class DemoOrganizationProfileSeeder extends Seeder
                         'legal_name' => $cfg['prefix'] . ' Demo Legal ' . str_pad((string) $n, 2, '0', STR_PAD_LEFT),
                         'email' => $user->email,
                         'phone' => '0823000' . str_pad((string) ($n + ($cfg['type'] === 'exporter' ? 50 : 0)), 4, '0', STR_PAD_LEFT),
-                        'address' => 'Jl. Perdagangan Kopi Demo No. ' . $n . ', Indonesia',
+                        'address' => 'Jl. Perdagangan Kopi Demo No. ' . $n . ', Bandar Lampung, Lampung',
                         'npwp' => '99.000.' . str_pad((string) $n, 3, '0', STR_PAD_LEFT) . '.0-000.000',
                         'status' => 'active',
                     ]

@@ -23,7 +23,14 @@
 @section('og_type', 'article')
 
 @section('content')
+{{-- Hero traceability: tepat satu window desktop, tidak melewati lipatan. --}}
+<style>
+  @media (min-width: 992px) {
+    .public-landing .lp-page-hero-trace { height: 100vh; min-height: 0; }
+  }
+</style>
 @include('pages.public.partials.page-hero', [
+    'class' => 'lp-page-hero-trace',
     'eyebrow' => 'Traceability',
     'eyebrowIcon' => 'ri-route-line',
     'eyebrowStyle' => 'light',
@@ -31,6 +38,15 @@
     'lead' => 'Dari lahan petani hingga pengiriman dan pembayaran, COFTRACE menelusuri satu lot kopi melalui data yang dicatat secara berurutan.',
     'image' => asset('images/landing/traceability-coffee-cherries.jpg'),
     'imageAlt' => 'Ceri kopi di perkebunan sebagai awal keterlacakan komoditas',
+    'journey' => [
+        ['label' => 'Asal lahan', 'icon' => 'ri-map-pin-2-line'],
+        ['label' => 'Panen', 'icon' => 'ri-plant-line'],
+        ['label' => 'Coffee lot', 'icon' => 'ri-archive-2-line'],
+        ['label' => 'Kualitas', 'icon' => 'ri-flask-line'],
+        ['label' => 'Perpindahan stok', 'icon' => 'ri-exchange-box-line'],
+        ['label' => 'Perdagangan', 'icon' => 'ri-hand-coin-line'],
+        ['label' => 'Pembayaran', 'icon' => 'ri-secure-payment-line'],
+    ],
 ])
 
 <section class="lp-section lp-section-alt">
@@ -86,8 +102,10 @@
                     @endphp
                     <li class="lp-timeline-item">
                         <div class="lp-timeline-marker">
-                            <span class="lp-timeline-dot"><i class="{{ $stageDef['icon'] ?? 'ri-map-pin-line' }}" aria-hidden="true"></i></span>
-                            <span class="lp-timeline-number" aria-hidden="true">{{ $loop->index }}</span>
+                            <span class="lp-timeline-dot">
+                                <i class="{{ $stageDef['icon'] ?? 'ri-map-pin-line' }}" aria-hidden="true"></i>
+                                <span class="lp-timeline-number" aria-hidden="true">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                            </span>
                         </div>
                         <div class="lp-timeline-body">
                             <div class="lp-timeline-head">

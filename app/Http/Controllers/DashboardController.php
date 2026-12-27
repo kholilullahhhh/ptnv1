@@ -22,7 +22,7 @@ class DashboardController extends Controller
             'farmer' => 'pages.dashboard.farmer',
             'kelompok' => 'pages.dashboard.kelompok',
             'collector' => 'pages.dashboard.collector',
-            'gudang' => 'pages.dashboard.gudang',
+            'prosesor' => 'pages.dashboard.prosesor',
             'cooperative' => 'pages.dashboard.cooperative',
             'exporter' => 'pages.dashboard.exporter',
             default => 'pages.dashboard.user',
@@ -51,9 +51,18 @@ class DashboardController extends Controller
                 'menuCount' => $user->role->menus()->count(),
                 'activities' => $this->service->activitiesForUser($userId),
             ],
-            'kelompok', 'cooperative' => [
+            'kelompok' => [
                 'organization' => $this->service->organizationForUser($userId),
                 'stats' => $this->service->foundationStats(),
+                'menuCount' => $user->role->menus()->count(),
+                'activities' => $this->service->recentActivities(),
+            ],
+            'cooperative' => [
+                'organization' => $this->service->organizationForUser($userId),
+                'stats' => $this->service->foundationStats(),
+                'warehouseStats' => $this->service->warehouseStats(),
+                'movements' => $this->service->recentStockMovements(6),
+                'byCommodity' => $this->service->stockByCommodity(),
                 'menuCount' => $user->role->menus()->count(),
                 'activities' => $this->service->recentActivities(),
             ],
@@ -67,12 +76,11 @@ class DashboardController extends Controller
                 'menuCount' => $user->role->menus()->count(),
                 'activities' => $this->service->activitiesForUser($userId),
             ],
-            'gudang' => [
-                'stats' => $this->service->warehouseStats(),
-                'movements' => $this->service->recentStockMovements(8),
-                'byCommodity' => $this->service->stockByCommodity(),
+            'prosesor' => [
+                'stats' => $this->service->prosesorStats($userId),
+                'recentProcessings' => $this->service->recentProcessings($userId, 6),
                 'menuCount' => $user->role->menus()->count(),
-                'activities' => $this->service->recentActivities(6),
+                'activities' => $this->service->activitiesForUser($userId),
             ],
             default => [],
         };

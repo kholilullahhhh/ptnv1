@@ -23,6 +23,11 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\CheckMaintenanceMode::class,
         ]);
 
+        // Webhook pembayaran Midtrans tidak membawa token CSRF.
+        $middleware->validateCsrfTokens(except: [
+            'midtrans/notification',
+        ]);
+
         $middleware->redirectTo(
             guests: '/login',
             users: '/'
