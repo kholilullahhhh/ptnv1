@@ -30,10 +30,10 @@
                 @php
                     $total = max(1, (float) $h['selling_price_per_kg_gb']);
                     $parts = [
-                        ['label' => 'Bahan Baku', 'value' => $h['raw_material_per_kg_gb'], 'color' => '#183D2B'],
-                        ['label' => 'Proses Variabel', 'value' => $h['variable_processing_per_kg_gb'], 'color' => '#6F4E37'],
-                        ['label' => 'Overhead Tetap', 'value' => $h['overhead_per_kg_gb'], 'color' => '#B08D6A'],
-                        ['label' => 'Margin', 'value' => max(0, $h['margin_amount']), 'color' => '#D9B382'],
+                        ['label' => 'Bahan Baku', 'value' => $h['raw_material_per_kg_gb'], 'color' => '#696cff'],
+                        ['label' => 'Proses Variabel', 'value' => $h['variable_processing_per_kg_gb'], 'color' => '#03c3ec'],
+                        ['label' => 'Overhead Tetap', 'value' => $h['overhead_per_kg_gb'], 'color' => '#ffab00'],
+                        ['label' => 'Margin', 'value' => max(0, $h['margin_amount']), 'color' => '#71dd37'],
                     ];
                 @endphp
                 <div class="fw-semibold mb-2">Komposisi Harga Jual</div>
@@ -43,7 +43,7 @@
                             <span>{{ $part['label'] }}</span>
                             <span class="fw-semibold">{{ calc_rp($part['value']) }} · {{ calc_num(($part['value'] / $total) * 100, 1) }}%</span>
                         </div>
-                        <div class="progress" style="height: 10px; background: #F5F0E8;">
+                        <div class="progress" style="height: 10px; background: rgba(67, 89, 113, 0.1);">
                             <div class="progress-bar" role="progressbar" style="width: {{ max(0, min(100, ($part['value'] / $total) * 100)) }}%; background: {{ $part['color'] }};" aria-valuenow="{{ round(($part['value'] / $total) * 100) }}" aria-valuemin="0" aria-valuemax="100"></div>
                         </div>
                     </div>

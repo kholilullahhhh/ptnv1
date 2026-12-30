@@ -18,7 +18,7 @@
                 </div>
                 <div class="d-flex gap-2 flex-wrap">
                     @if($canSimulate)
-                        <a href="{{ route('calculator.cultivation.index') }}" class="btn btn-calc-primary"><i class="ri-add-line me-1"></i>Simulasi Baru</a>
+                        <a href="{{ route('calculator.cultivation.index') }}" class="btn btn-primary"><i class="ri-add-line me-1"></i>Simulasi Baru</a>
                     @endif
                 </div>
             </div>
@@ -54,8 +54,8 @@
                         </select>
                     </div>
                     <div class="col-md-2 d-flex gap-2">
-                        <button type="submit" class="btn btn-calc-primary w-100"><i class="ri-search-line me-1"></i>Cari</button>
-                        <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-calc-outline">Reset</a>
+                        <button type="submit" class="btn btn-primary w-100"><i class="ri-search-line me-1"></i>Cari</button>
+                        <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-outline-secondary">Reset</a>
                     </div>
                 </form>
             </div>
@@ -67,7 +67,7 @@
                 <div class="calc-serif fs-4 mt-2">Belum ada skenario tersimpan</div>
                 <p class="mb-3">Simpan hasil perhitungan dari salah satu modul kalkulator untuk membangun riwayat dan perbandingan.</p>
                 @if($canSimulate)
-                    <a href="{{ route('calculator.cultivation.index') }}" class="btn btn-calc-primary"><i class="ri-calculator-line me-1"></i>Mulai Simulasi</a>
+                    <a href="{{ route('calculator.cultivation.index') }}" class="btn btn-primary"><i class="ri-calculator-line me-1"></i>Mulai Simulasi</a>
                 @endif
             </div>
         @else
@@ -81,7 +81,7 @@
                     <h5><i class="ri-file-list-3-line me-1"></i>Daftar Skenario ({{ $scenarios->total() }})</h5>
                     <div class="d-flex gap-2 align-items-center flex-wrap">
                         <span class="calc-note">Centang 2–6 skenario untuk dibandingkan lalu</span>
-                        <button type="submit" form="calcCompareForm" class="btn btn-sm btn-calc-coffee" data-primary-submit>
+                        <button type="submit" form="calcCompareForm" class="btn btn-sm btn-primary" data-primary-submit>
                             <i class="ri-bar-chart-grouped-line me-1"></i>Bandingkan
                         </button>
                     </div>
@@ -107,7 +107,7 @@
                                         <input class="form-check-input" type="checkbox" name="scenario_ids[]" value="{{ $item->id }}" form="calcCompareForm" aria-label="Pilih {{ $item->code }}">
                                     </td>
                                     <td>
-                                        <a href="{{ route('calculator.scenarios.show', $item->id) }}" class="fw-semibold text-decoration-none" style="color: var(--calc-forest);">{{ $item->name }}</a>
+                                        <a href="{{ route('calculator.scenarios.show', $item->id) }}" class="fw-semibold text-decoration-none">{{ $item->name }}</a>
                                         <div class="calc-note">{{ $item->code }} · {{ $item->snapshots_count }} snapshot · {{ $item->module }}</div>
                                         @if($item->lot || $item->commodity)
                                             <div class="calc-note">
@@ -124,11 +124,11 @@
                                     <td class="calc-note">{{ $item->last_calculated_at?->format('d/m/Y H:i') ?? $item->created_at?->format('d/m/Y H:i') }}</td>
                                     <td class="text-end">
                                         <div class="d-inline-flex gap-1">
-                                            <a href="{{ route('calculator.scenarios.show', $item->id) }}" class="btn btn-sm btn-calc-outline" title="Detail"><i class="ri-eye-line"></i></a>
+                                            <a href="{{ route('calculator.scenarios.show', $item->id) }}" class="btn btn-sm btn-outline-secondary" title="Detail"><i class="ri-eye-line"></i></a>
                                             @if($canSimulate)
                                                 <form method="POST" action="{{ route('calculator.scenarios.duplicate', $item->id) }}" class="d-inline">
                                                     @csrf
-                                                    <button type="submit" class="btn btn-sm btn-calc-outline" title="Duplikat"><i class="ri-file-copy-line"></i></button>
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Duplikat"><i class="ri-file-copy-line"></i></button>
                                                 </form>
                                             @endif
                                             @if($canDeleteSimulation)
@@ -168,7 +168,7 @@
                                     <td>{{ count($comparison->scenario_ids ?? []) }} skenario</td>
                                     <td class="calc-note">{{ $comparison->created_at?->format('d/m/Y H:i') }} · {{ $comparison->creator?->name }}</td>
                                     <td class="text-end">
-                                        <a href="{{ route('calculator.comparisons.show', $comparison->id) }}" class="btn btn-sm btn-calc-outline"><i class="ri-eye-line me-1"></i>Lihat</a>
+                                        <a href="{{ route('calculator.comparisons.show', $comparison->id) }}" class="btn btn-sm btn-outline-secondary"><i class="ri-eye-line me-1"></i>Lihat</a>
                                     </td>
                                 </tr>
                             @endforeach

@@ -18,7 +18,7 @@
                 </div>
                 <div class="d-flex gap-2 flex-wrap">
                     @if($canManageParameters)
-                        <a href="{{ route('calculator.parameters.create') }}" class="btn btn-calc-primary"><i class="ri-add-line me-1"></i>Tambah Parameter</a>
+                        <a href="{{ route('calculator.parameters.create') }}" class="btn btn-primary"><i class="ri-add-line me-1"></i>Tambah Parameter</a>
                     @endif
                 </div>
             </div>
@@ -53,8 +53,8 @@
                         </select>
                     </div>
                     <div class="col-md-3 d-flex gap-2">
-                        <button type="submit" class="btn btn-calc-primary w-100"><i class="ri-search-line me-1"></i>Cari</button>
-                        <a href="{{ route('calculator.parameters.index') }}" class="btn btn-calc-outline">Reset</a>
+                        <button type="submit" class="btn btn-primary w-100"><i class="ri-search-line me-1"></i>Cari</button>
+                        <a href="{{ route('calculator.parameters.index') }}" class="btn btn-outline-secondary">Reset</a>
                     </div>
                 </form>
             </div>
@@ -110,7 +110,7 @@
                                     </td>
                                     <td class="text-end">
                                         <div class="d-inline-flex gap-1">
-                                            <a href="{{ route('calculator.parameters.edit', $parameter->id) }}" class="btn btn-sm btn-calc-outline" title="Lihat / Ubah">
+                                            <a href="{{ route('calculator.parameters.edit', $parameter->id) }}" class="btn btn-sm btn-outline-secondary" title="Lihat / Ubah">
                                                 <i class="ri-{{ $canManageParameters ? 'edit-2-line' : 'eye-line' }}"></i>
                                             </a>
                                             @if($canManageParameters && $canManageParameters)

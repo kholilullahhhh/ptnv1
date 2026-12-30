@@ -22,14 +22,14 @@
                     <p>{{ $pageSubtitle }}</p>
                 </div>
                 <div class="d-flex gap-2 flex-wrap">
-                    <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-calc-outline"><i class="ri-history-line me-1"></i>Riwayat</a>
-                    <a href="{{ route('calculator.cultivation.index') }}" class="btn btn-calc-outline"><i class="ri-add-line me-1"></i>Simulasi Baru</a>
+                    <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-outline-secondary"><i class="ri-history-line me-1"></i>Riwayat</a>
+                    <a href="{{ route('calculator.cultivation.index') }}" class="btn btn-outline-secondary"><i class="ri-add-line me-1"></i>Simulasi Baru</a>
                 </div>
             </div>
         </div>
 
         @if($savedComparison)
-            <div class="alert alert-light border mb-3" style="background: var(--calc-cream);">
+            <div class="alert alert-info border-0 mb-3">
                 <i class="ri-save-3-line me-1"></i>Perbandingan disimpan sebagai <strong>{{ $savedComparison->name }}</strong> pada {{ $savedComparison->created_at?->format('d/m/Y H:i') }}.
                 @if($savedComparison->notes) Catatan: {{ $savedComparison->notes }}@endif
             </div>
@@ -51,7 +51,7 @@
                                 <span class="calc-note">{{ $column['creator'] ?? '-' }}</span>
                             </div>
                             <div class="fw-semibold mb-2">
-                                <a href="{{ route('calculator.scenarios.show', $column['id']) }}" class="text-decoration-none" style="color: var(--calc-forest);">{{ $column['name'] }}</a>
+                                <a href="{{ route('calculator.scenarios.show', $column['id']) }}" class="text-decoration-none">{{ $column['name'] }}</a>
                             </div>
                             <div class="calc-kv"><span>HPP / kg GB</span><span>{{ calc_rp($column['values']['hpp_per_kg_gb']) }}</span></div>
                             <div class="calc-kv"><span>Harga Jual / kg GB</span><span>{{ calc_rp($column['values']['selling_price_per_kg_gb']) }}</span></div>

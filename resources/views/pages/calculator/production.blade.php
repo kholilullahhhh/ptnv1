@@ -24,9 +24,9 @@
                 </div>
                 <div class="d-flex gap-2 flex-wrap">
                     @if($scenario)
-                        <a href="{{ route('calculator.scenarios.show', $scenario->id) }}" class="btn btn-calc-outline"><i class="ri-file-list-3-line me-1"></i>Detail Skenario</a>
+                        <a href="{{ route('calculator.scenarios.show', $scenario->id) }}" class="btn btn-outline-secondary"><i class="ri-file-list-3-line me-1"></i>Detail Skenario</a>
                     @endif
-                    <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-calc-outline"><i class="ri-history-line me-1"></i>Riwayat</a>
+                    <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-outline-secondary"><i class="ri-history-line me-1"></i>Riwayat</a>
                 </div>
             </div>
         </div>
@@ -63,12 +63,12 @@
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="monthly_capacity_gb_kg">Kapasitas Produksi (kg GB/bulan)</label>
-                                <input type="number" step="1" min="0.0001" id="monthly_capacity_gb_kg" name="inputs[monthly_capacity_gb_kg]" class="form-control" value="{{ $val('monthly_capacity_gb_kg', $defaultInputs['monthly_capacity_gb_kg'] ?? 2000) }}">
+                                <input type="number" step="any" min="0.0001" id="monthly_capacity_gb_kg" name="inputs[monthly_capacity_gb_kg]" class="form-control" value="{{ $val('monthly_capacity_gb_kg', $defaultInputs['monthly_capacity_gb_kg'] ?? 2000) }}">
                                 <div class="calc-note">Dipakai untuk alokasi overhead tetap per kg.</div>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="area_ha">Luas Lahan (ha)</label>
-                                <input type="number" step="0.01" min="0.0001" id="area_ha" name="inputs[area_ha]" class="form-control" value="{{ $val('area_ha', $defaultInputs['area_ha'] ?? 1) }}">
+                                <input type="number" step="any" min="0.0001" id="area_ha" name="inputs[area_ha]" class="form-control" value="{{ $val('area_ha', $defaultInputs['area_ha'] ?? 1) }}">
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">Info Integrasi</label>
@@ -91,7 +91,7 @@
                                     <label class="form-check-label" for="save_scenario">Simpan sebagai skenario dan buat snapshot</label>
                                 </div>
                             @endif
-                            <button type="submit" class="btn btn-calc-primary" data-primary-submit data-loading-text="{{ $isEdit ? 'Menyimpan...' : 'Menghitung...' }}">
+                            <button type="submit" class="btn btn-primary" data-primary-submit data-loading-text="{{ $isEdit ? 'Menyimpan...' : 'Menghitung...' }}">
                                 <i class="ri-calculator-line me-1"></i>{{ $isEdit ? 'Perbarui & Hitung Ulang' : 'Hitung Produksi Green Bean' }}
                             </button>
                         @endif

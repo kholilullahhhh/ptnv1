@@ -2,6 +2,30 @@
    use Illuminate\Support\Facades\Route;
    $configData = Helper::appClasses();
 
+   // Kumpulkan seluruh path menu agar pencocokan wildcard tidak salah menandai
+   // item yang path-nya menjadi prefix menu lain (mis. "calculator" vs "calculator/harga-ceri").
+   if (!function_exists('collectMenuPaths')) {
+   function collectMenuPaths($items, &$paths = [])
+   {
+       foreach ($items as $item) {
+           if (isset($item->path) && $item->path !== null && $item->path !== '') {
+               $paths[] = trim($item->path, '/');
+           } elseif (isset($item->url) && $item->url !== null && $item->url !== '') {
+               $paths[] = trim($item->url, '/');
+           }
+
+           $children = $item->submenu ?? ($item->children ?? []);
+           if (is_array($children) || is_object($children)) {
+               foreach ($children as $child) {
+                   collectMenuPaths([$child], $paths);
+               }
+           }
+       }
+
+       return $paths;
+   }
+   }
+
    // Helper function to check if a menu item or any of its children is active (recursive)
    // Guard: compiled view can be included multiple times in one process (e.g. tests)
    if (!function_exists('isMenuItemActive')) {
@@ -18,7 +42,19 @@
 
        // Match by path - but handle root path "/" specially to avoid matching everything
        if ($itemPath !== null && $itemPath !== '') {
-           if (request()->is($itemPath) || request()->is($itemPath . '/*')) {
+           if (request()->is($itemPath)) {
+               return true;
+           }
+
+           $isPrefixOfOther = false;
+           foreach (($GLOBALS['sidebarMenuPaths'] ?? []) as $otherPath) {
+               if ($otherPath !== $itemPath && str_starts_with($otherPath, $itemPath . '/')) {
+                   $isPrefixOfOther = true;
+                   break;
+               }
+           }
+
+           if (!$isPrefixOfOther && request()->is($itemPath . '/*')) {
                return true;
            }
        } elseif ($itemPath === '' && $currentUrl === '/') {
@@ -28,7 +64,19 @@
 
        // Match by url
        if ($itemUrl !== null && $itemUrl !== '') {
-           if (request()->is($itemUrl) || request()->is($itemUrl . '/*')) {
+           if (request()->is($itemUrl)) {
+               return true;
+           }
+
+           $isUrlPrefixOfOther = false;
+           foreach (($GLOBALS['sidebarMenuPaths'] ?? []) as $otherPath) {
+               if ($otherPath !== $itemUrl && str_starts_with($otherPath, $itemUrl . '/')) {
+                   $isUrlPrefixOfOther = true;
+                   break;
+               }
+           }
+
+           if (!$isUrlPrefixOfOther && request()->is($itemUrl . '/*')) {
                return true;
            }
        } elseif ($itemUrl === '' && $currentUrl === '/') {
@@ -102,6 +150,8 @@
          if (isset($displayMenu->menu)) {
              $displayMenu = $displayMenu->menu;
          }
+
+         $GLOBALS['sidebarMenuPaths'] = collectMenuPaths($displayMenu);
       @endphp
 
       @foreach ($displayMenu as $menu)

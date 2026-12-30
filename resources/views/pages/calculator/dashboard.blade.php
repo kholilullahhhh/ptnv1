@@ -18,9 +18,9 @@
                 </div>
                 <div class="d-flex gap-2 flex-wrap">
                     @if($canSimulate)
-                        <a href="{{ route('calculator.cultivation.index') }}" class="btn btn-calc-primary"><i class="ri-calculator-line me-1"></i>Mulai Simulasi</a>
+                        <a href="{{ route('calculator.cultivation.index') }}" class="btn btn-primary"><i class="ri-calculator-line me-1"></i>Mulai Simulasi</a>
                     @endif
-                    <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-calc-outline"><i class="ri-history-line me-1"></i>Riwayat</a>
+                    <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-outline-secondary"><i class="ri-history-line me-1"></i>Riwayat</a>
                 </div>
             </div>
         </div>
@@ -62,7 +62,7 @@
                 <div class="calc-serif fs-4 mt-2">Belum ada data simulasi</div>
                 <p class="mb-3">Dashboard akan menampilkan grafik struktur biaya, harga ceri, HPP rendemen, dan distribusi nilai setelah Anda menyimpan skenario pertama.</p>
                 @if($canSimulate)
-                    <a href="{{ route('calculator.cultivation.index') }}" class="btn btn-calc-primary"><i class="ri-calculator-line me-1"></i>Buka Kalkulator Biaya Budidaya</a>
+                    <a href="{{ route('calculator.cultivation.index') }}" class="btn btn-primary"><i class="ri-calculator-line me-1"></i>Buka Kalkulator Biaya Budidaya</a>
                 @endif
             </div>
         @else
@@ -123,7 +123,7 @@
                     <div class="calc-card h-100 mb-0">
                         <div class="calc-card-header">
                             <h5><i class="ri-history-line me-1"></i>Skenario Terbaru</h5>
-                            <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-sm btn-calc-outline">Lihat semua</a>
+                            <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-sm btn-outline-secondary">Lihat semua</a>
                         </div>
                         <div class="calc-card-body p-0 table-responsive">
                             <table class="calc-table">
@@ -147,7 +147,7 @@
                                             <td class="num">{{ calc_rp($recent->result?->selling_price_per_kg_gb) }}</td>
                                             <td class="num">{{ calc_rp($recent->result?->profit_monthly) }}</td>
                                             <td class="num">
-                                                <a href="{{ route('calculator.scenarios.show', $recent->id) }}" class="btn btn-sm btn-calc-outline">Detail</a>
+                                                <a href="{{ route('calculator.scenarios.show', $recent->id) }}" class="btn btn-sm btn-outline-secondary">Detail</a>
                                             </td>
                                         </tr>
                                     @endforeach
@@ -207,7 +207,7 @@
         if (typeof Chart === 'undefined') return;
         const charts = @json($dashboard['charts']);
         const rp = (v) => 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(v || 0);
-        const palette = ['#183D2B', '#6F4E37', '#B08D6A', '#D9B382', '#8C7A6B', '#4F6F52'];
+        const palette = ['#696cff', '#03c3ec', '#71dd37', '#ffab00', '#8592a3', '#ff3e1d'];
         const baseOptions = {
             responsive: true,
             maintainAspectRatio: false,
@@ -237,8 +237,8 @@
             data: {
                 labels: charts.selling_prices.labels,
                 datasets: [
-                    { label: 'HPP', data: charts.selling_prices.hpp, backgroundColor: '#6F4E37', borderRadius: 5 },
-                    { label: 'Harga Jual', data: charts.selling_prices.selling, backgroundColor: '#183D2B', borderRadius: 5 }
+                    { label: 'HPP', data: charts.selling_prices.hpp, backgroundColor: '#ffab00', borderRadius: 5 },
+                    { label: 'Harga Jual', data: charts.selling_prices.selling, backgroundColor: '#696cff', borderRadius: 5 }
                 ]
             },
             options: baseOptions
@@ -249,9 +249,9 @@
             data: {
                 labels: charts.ceri_prices.labels,
                 datasets: [
-                    { label: 'Asalan', data: charts.ceri_prices.asalan, borderColor: '#B08D6A', backgroundColor: 'rgba(176,141,106,0.15)', fill: true, tension: 0.3 },
-                    { label: 'Ceri Merah', data: charts.ceri_prices.merah, borderColor: '#183D2B', backgroundColor: 'rgba(24,61,43,0.12)', fill: true, tension: 0.3 },
-                    { label: 'Reject', data: charts.ceri_prices.reject, borderColor: '#6F4E37', backgroundColor: 'rgba(111,78,55,0.10)', fill: true, tension: 0.3 }
+                    { label: 'Asalan', data: charts.ceri_prices.asalan, borderColor: '#8592a3', backgroundColor: 'rgba(133,146,163,0.15)', fill: true, tension: 0.3 },
+                    { label: 'Ceri Merah', data: charts.ceri_prices.merah, borderColor: '#696cff', backgroundColor: 'rgba(105,108,255,0.12)', fill: true, tension: 0.3 },
+                    { label: 'Reject', data: charts.ceri_prices.reject, borderColor: '#ffab00', backgroundColor: 'rgba(255,171,0,0.12)', fill: true, tension: 0.3 }
                 ]
             },
             options: baseOptions
@@ -262,8 +262,8 @@
             data: {
                 labels: charts.hpp_rendemen.labels,
                 datasets: [
-                    { label: 'Ideal', data: charts.hpp_rendemen.ideal, backgroundColor: '#183D2B', borderRadius: 5 },
-                    { label: 'Konservatif', data: charts.hpp_rendemen.conservative, backgroundColor: '#D9B382', borderRadius: 5 }
+                    { label: 'Ideal', data: charts.hpp_rendemen.ideal, backgroundColor: '#696cff', borderRadius: 5 },
+                    { label: 'Konservatif', data: charts.hpp_rendemen.conservative, backgroundColor: '#ffab00', borderRadius: 5 }
                 ]
             },
             options: baseOptions

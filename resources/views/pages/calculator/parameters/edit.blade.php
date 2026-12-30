@@ -30,9 +30,9 @@
                                 @include('pages.calculator.parameters.partials.form', ['parameter' => $parameter])
                             </fieldset>
                             <div class="calc-form-actions">
-                                <a href="{{ route('calculator.parameters.index') }}" class="btn btn-calc-outline">Kembali</a>
+                                <a href="{{ route('calculator.parameters.index') }}" class="btn btn-outline-secondary">Kembali</a>
                                 @if($canManageParameters)
-                                    <button type="submit" class="btn btn-calc-primary" data-primary-submit data-loading-text="Menyimpan...">
+                                    <button type="submit" class="btn btn-primary" data-primary-submit data-loading-text="Menyimpan...">
                                         <i class="ri-save-3-line me-1"></i>Simpan Perubahan
                                     </button>
                                 @else

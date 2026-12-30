@@ -24,9 +24,9 @@
                 </div>
                 <div class="d-flex gap-2 flex-wrap">
                     @if($scenario)
-                        <a href="{{ route('calculator.scenarios.show', $scenario->id) }}" class="btn btn-calc-outline"><i class="ri-file-list-3-line me-1"></i>Detail Skenario</a>
+                        <a href="{{ route('calculator.scenarios.show', $scenario->id) }}" class="btn btn-outline-secondary"><i class="ri-file-list-3-line me-1"></i>Detail Skenario</a>
                     @endif
-                    <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-calc-outline"><i class="ri-history-line me-1"></i>Riwayat</a>
+                    <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-outline-secondary"><i class="ri-history-line me-1"></i>Riwayat</a>
                 </div>
             </div>
         </div>
@@ -49,7 +49,7 @@
                         <div class="row g-3">
                             <div class="col-md-3">
                                 <label class="form-label" for="area_ha">Luas Lahan (ha)</label>
-                                <input type="number" step="0.01" min="0.0001" id="area_ha" name="inputs[area_ha]" class="form-control @error('inputs.area_ha') is-invalid @enderror" value="{{ $val('area_ha', $defaultInputs['area_ha'] ?? 1) }}" required>
+                                <input type="number" step="any" min="0.0001" id="area_ha" name="inputs[area_ha]" class="form-control @error('inputs.area_ha') is-invalid @enderror" value="{{ $val('area_ha', $defaultInputs['area_ha'] ?? 1) }}" required>
                                 @error('inputs.area_ha')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-3">
@@ -59,7 +59,7 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label" for="ceri_per_tree_kg">Produksi Ceri / Pohon (kg)</label>
-                                <input type="number" step="0.01" min="0.0001" id="ceri_per_tree_kg" name="inputs[ceri_per_tree_kg]" class="form-control @error('inputs.ceri_per_tree_kg') is-invalid @enderror" value="{{ $val('ceri_per_tree_kg', $defaultInputs['ceri_per_tree_kg'] ?? 3.75) }}" required>
+                                <input type="number" step="any" min="0.0001" id="ceri_per_tree_kg" name="inputs[ceri_per_tree_kg]" class="form-control @error('inputs.ceri_per_tree_kg') is-invalid @enderror" value="{{ $val('ceri_per_tree_kg', $defaultInputs['ceri_per_tree_kg'] ?? 3.75) }}" required>
                                 @error('inputs.ceri_per_tree_kg')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="col-md-3">
@@ -83,7 +83,7 @@
                                     <label class="form-check-label" for="save_scenario">Simpan sebagai skenario dan buat snapshot</label>
                                 </div>
                             @endif
-                            <button type="submit" class="btn btn-calc-primary" data-primary-submit data-loading-text="{{ $isEdit ? 'Menyimpan...' : 'Menghitung...' }}">
+                            <button type="submit" class="btn btn-primary" data-primary-submit data-loading-text="{{ $isEdit ? 'Menyimpan...' : 'Menghitung...' }}">
                                 <i class="ri-calculator-line me-1"></i>{{ $isEdit ? 'Perbarui & Hitung Ulang' : 'Hitung Biaya Budidaya' }}
                             </button>
                         @endif

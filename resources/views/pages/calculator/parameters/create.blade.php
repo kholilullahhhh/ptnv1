@@ -24,8 +24,8 @@
                 <div class="calc-card-body">
                     @include('pages.calculator.parameters.partials.form', ['parameter' => $parameter])
                     <div class="calc-form-actions">
-                        <a href="{{ route('calculator.parameters.index') }}" class="btn btn-calc-outline">Batal</a>
-                        <button type="submit" class="btn btn-calc-primary" data-primary-submit data-loading-text="Menyimpan...">
+                        <a href="{{ route('calculator.parameters.index') }}" class="btn btn-outline-secondary">Batal</a>
+                        <button type="submit" class="btn btn-primary" data-primary-submit data-loading-text="Menyimpan...">
                             <i class="ri-save-3-line me-1"></i>Simpan Parameter
                         </button>
                     </div>

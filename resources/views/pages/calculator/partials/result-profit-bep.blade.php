@@ -34,7 +34,7 @@
                 </div>
             </div>
             <div class="col-lg-5">
-                <div class="calc-card mb-0" style="background: var(--calc-bg);">
+                <div class="calc-card mb-0">
                     <div class="calc-card-body">
                         <div class="fw-semibold mb-2">Validasi Model Biaya</div>
                         <div class="calc-kv"><span>Biaya tetap (fixed cost)</span><span>{{ calc_rp($pb['fixed_cost_per_month']) }}/bln</span></div>

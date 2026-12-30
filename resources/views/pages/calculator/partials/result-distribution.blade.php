@@ -1,6 +1,6 @@
 @php
     $d = $result['sections']['distribution'];
-    $colors = ['petani' => '#183D2B', 'kolektor' => '#6F4E37', 'prosesor' => '#B08D6A', 'koperasi' => '#D9B382'];
+    $colors = ['petani' => '#696cff', 'kolektor' => '#03c3ec', 'prosesor' => '#ffab00', 'koperasi' => '#71dd37'];
 @endphp
 <div class="calc-card">
     <div class="calc-card-header">
@@ -8,7 +8,7 @@
         <span class="calc-badge forest">Total {{ calc_rp($d['total_value_per_kg_gb']) }}/kg GB</span>
     </div>
     <div class="calc-card-body">
-        <div class="alert alert-light border mb-3" style="background: var(--calc-cream);">
+        <div class="alert alert-info border-0 mb-3">
             <i class="ri-information-line me-1"></i><strong>Basis:</strong> {{ $d['basis'] }}
         </div>
         <div class="row g-4">
@@ -43,8 +43,8 @@
                             <span class="fw-semibold">{{ $component['label'] }}</span>
                             <span class="fw-semibold">{{ calc_num($component['percent'], 1) }}%</span>
                         </div>
-                        <div class="progress" style="height: 12px; background: #F5F0E8;">
-                            <div class="progress-bar" role="progressbar" style="width: {{ max(0, min(100, $component['percent'])) }}%; background: {{ $colors[$key] ?? '#6F4E37' }};"></div>
+                        <div class="progress" style="height: 12px; background: rgba(67, 89, 113, 0.1);">
+                            <div class="progress-bar" role="progressbar" style="width: {{ max(0, min(100, $component['percent'])) }}%; background: {{ $colors[$key] ?? '#696cff' }};"></div>
                         </div>
                         <div class="calc-note mt-1">{{ calc_rp($component['amount'], 2) }} / kg GB</div>
                     </div>

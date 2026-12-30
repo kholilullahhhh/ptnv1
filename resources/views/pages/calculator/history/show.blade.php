@@ -31,12 +31,12 @@
                 </div>
                 <div class="d-flex gap-2 flex-wrap">
                     @if($canSimulate)
-                        <a href="{{ route($editRoute, ['scenario' => $scenario->id]) }}" class="btn btn-calc-primary"><i class="ri-edit-2-line me-1"></i>Buka & Ubah</a>
+                        <a href="{{ route($editRoute, ['scenario' => $scenario->id]) }}" class="btn btn-primary"><i class="ri-edit-2-line me-1"></i>Buka & Ubah</a>
                     @endif
                     @if($canExport)
-                        <a href="{{ route('calculator.scenarios.export.pdf', array_filter(['scenario' => $scenario->id, 'snapshot' => $selectedSnapshot?->id])) }}" class="btn btn-calc-outline"><i class="ri-file-pdf-line me-1"></i>PDF</a>
-                        <a href="{{ route('calculator.scenarios.export.excel', array_filter(['scenario' => $scenario->id, 'snapshot' => $selectedSnapshot?->id])) }}" class="btn btn-calc-outline"><i class="ri-file-excel-line me-1"></i>Excel</a>
-                        <a href="{{ route('calculator.scenarios.print', array_filter(['scenario' => $scenario->id, 'snapshot' => $selectedSnapshot?->id])) }}" target="_blank" class="btn btn-calc-outline"><i class="ri-printer-line me-1"></i>Cetak</a>
+                        <a href="{{ route('calculator.scenarios.export.pdf', array_filter(['scenario' => $scenario->id, 'snapshot' => $selectedSnapshot?->id])) }}" class="btn btn-outline-secondary"><i class="ri-file-pdf-line me-1"></i>PDF</a>
+                        <a href="{{ route('calculator.scenarios.export.excel', array_filter(['scenario' => $scenario->id, 'snapshot' => $selectedSnapshot?->id])) }}" class="btn btn-outline-secondary"><i class="ri-file-excel-line me-1"></i>Excel</a>
+                        <a href="{{ route('calculator.scenarios.print', array_filter(['scenario' => $scenario->id, 'snapshot' => $selectedSnapshot?->id])) }}" target="_blank" class="btn btn-outline-secondary"><i class="ri-printer-line me-1"></i>Cetak</a>
                     @endif
                     @if($canDeleteSimulation)
                         <form method="POST" action="{{ route('calculator.scenarios.destroy', $scenario->id) }}" onsubmit="return confirm('Hapus skenario {{ $scenario->code }}?');">
@@ -103,7 +103,7 @@
                                         @if($selectedSnapshot && $selectedSnapshot->id === $snapshot->id)
                                             <span class="calc-badge forest">Ditampilkan</span>
                                         @else
-                                            <a href="{{ route('calculator.scenarios.show', ['scenario' => $scenario->id, 'snapshot' => $snapshot->id]) }}" class="btn btn-sm btn-calc-outline">Lihat versi</a>
+                                            <a href="{{ route('calculator.scenarios.show', ['scenario' => $scenario->id, 'snapshot' => $snapshot->id]) }}" class="btn btn-sm btn-outline-secondary">Lihat versi</a>
                                         @endif
                                     </td>
                                 </tr>
@@ -122,7 +122,7 @@
             </div>
         @else
             @if($selectedSnapshot)
-                <div class="alert alert-light border mb-3" style="background: var(--calc-cream);">
+                <div class="alert alert-info border-0 mb-3">
                     <i class="ri-git-commit-line me-1"></i>Menampilkan <strong>Snapshot v{{ $selectedSnapshot->version }}</strong> — {{ $selectedSnapshot->label }} ({{ $selectedSnapshot->created_at?->format('d/m/Y H:i') }}), formula {{ $selectedSnapshot->formula_version }}.
                 </div>
             @endif
@@ -226,7 +226,7 @@
                                 </div>
                             </div>
                             <div class="calc-form-actions">
-                                <button type="submit" class="btn btn-calc-primary" data-primary-submit data-loading-text="Membuat penawaran...">
+                                <button type="submit" class="btn btn-primary" data-primary-submit data-loading-text="Membuat penawaran...">
                                     <i class="ri-file-transfer-line me-1"></i>Buat Penawaran dari Snapshot
                                 </button>
                             </div>
@@ -245,16 +245,16 @@
                     @if($canSimulate)
                         <form method="POST" action="{{ route('calculator.scenarios.duplicate', $scenario->id) }}">
                             @csrf
-                            <button type="submit" class="btn btn-calc-outline"><i class="ri-file-copy-line me-1"></i>Duplikat Skenario</button>
+                            <button type="submit" class="btn btn-outline-secondary"><i class="ri-file-copy-line me-1"></i>Duplikat Skenario</button>
                         </form>
                     @endif
                     @if($canEdit)
                         <form method="POST" action="{{ route('calculator.scenarios.recalculate', $scenario->id) }}" onsubmit="return confirm('Hitung ulang dengan parameter master terbaru? Snapshot baru akan dibuat tanpa menimpa snapshot lama.');">
                             @csrf
-                            <button type="submit" class="btn btn-calc-outline"><i class="ri-refresh-line me-1"></i>Hitung Ulang dengan Parameter Terbaru</button>
+                            <button type="submit" class="btn btn-outline-secondary"><i class="ri-refresh-line me-1"></i>Hitung Ulang dengan Parameter Terbaru</button>
                         </form>
                     @endif
-                    <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-calc-outline"><i class="ri-arrow-left-line me-1"></i>Kembali ke Riwayat</a>
+                    <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-outline-secondary"><i class="ri-arrow-left-line me-1"></i>Kembali ke Riwayat</a>
                 </div>
             </div>
         </div>
