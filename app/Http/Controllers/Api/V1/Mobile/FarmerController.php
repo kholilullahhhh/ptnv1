@@ -4,10 +4,15 @@ namespace App\Http\Controllers\Api\V1\Mobile;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Mobile\FarmerResource;
+use App\Models\FarmerProfile;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class FarmerController extends Controller
 {
@@ -38,6 +43,82 @@ class FarmerController extends Controller
                 'message' => 'Semua petani berhasil diambil.',
             ])
             ->response();
+    }
+
+    /**
+     * POST /api/v1/mobile/farmers
+     * Tambah petani baru (user role farmer + profil petani).
+     */
+    public function store(Request $request): JsonResponse
+    {
+        Auth::shouldUse('collector');
+
+        $validated = $request->validate([
+            // Data User
+            'name'      => ['required', 'string', 'max:255'],
+            'email'     => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password'  => ['required', 'string', 'min:8'],
+            'avatar'    => ['nullable', 'string'],
+
+            // Data FarmerProfile
+            'farmer_group_id' => ['nullable', 'exists:farmer_groups,id'],
+            'joined_at'       => ['nullable', 'date'],
+            'nik'             => [
+                'nullable',
+                'string',
+                'max:20',
+                Rule::unique('farmer_profiles', 'nik')->whereNull('deleted_at'),
+            ],
+            'birth_date'      => ['nullable', 'date'],
+            'address'         => ['nullable', 'string'],
+            'phone'           => ['nullable', 'string', 'max:30'],
+            'bank_account'    => ['nullable', 'string', 'max:100'],
+            'is_complete'     => ['nullable', 'boolean'],
+        ]);
+
+        $farmerRole = Role::where('slug', 'farmer')->first();
+
+        if (! $farmerRole) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Role "farmer" belum tersedia di sistem.',
+            ], 500);
+        }
+
+        $farmer = DB::transaction(function () use ($validated, $farmerRole) {
+            // 1. Buat User
+            $user = User::create([
+                'name'     => $validated['name'],
+                'email'    => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role_id'  => $farmerRole->id,
+                'avatar'   => $validated['avatar'] ?? null,
+            ]);
+
+            // 2. Buat FarmerProfile
+            $user->farmerProfile()->create([
+                'farmer_group_id' => $validated['farmer_group_id'] ?? null,
+                'joined_at'       => $validated['joined_at'] ?? null,
+                'nik'             => $validated['nik'] ?? null,
+                'birth_date'      => $validated['birth_date'] ?? null,
+                'address'         => $validated['address'] ?? null,
+                'phone'           => $validated['phone'] ?? null,
+                'bank_account'    => $validated['bank_account'] ?? null,
+                'is_complete'     => $validated['is_complete'] ?? false,
+            ]);
+
+            return $user;
+        });
+
+        $farmer->load(['role', 'farmerProfile.group'])->loadCount('lands');
+
+        return (new FarmerResource($farmer))
+            ->additional([
+                'success' => true,
+                'message' => 'Petani berhasil ditambahkan.',
+            ])
+            ->response()
+            ->setStatusCode(201);
     }
 
     /**

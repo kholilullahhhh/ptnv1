@@ -8,6 +8,7 @@ use App\Models\FarmerGroup;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class FarmerGroupController extends Controller
 {
@@ -40,6 +41,45 @@ class FarmerGroupController extends Controller
                 'message' => 'Daftar kelompok tani berhasil diambil.',
             ])
             ->response();
+    }
+
+    /**
+     * POST /api/v1/mobile/farmer-groups
+     * Tambah kelompok tani baru.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        Auth::shouldUse('collector');
+
+        $validated = $request->validate([
+            'name'           => ['required', 'string', 'max:150'],
+            'leader_user_id' => [
+                'nullable',
+                'integer',
+                'exists:users,id',
+                Rule::unique('farmer_groups', 'leader_user_id')->whereNull('deleted_at'),
+            ],
+            'address'        => ['nullable', 'string'],
+            'village'        => ['nullable', 'string', 'max:100'],
+            'district'       => ['nullable', 'string', 'max:100'],
+            'phone'          => ['nullable', 'string', 'max:30'],
+            'founded_at'     => ['nullable', 'date'],
+            'status'         => ['nullable', Rule::in(['active', 'inactive'])],
+            'notes'          => ['nullable', 'string'],
+        ]);
+
+        // Default status active jika tidak dikirim
+        $validated['status'] = $validated['status'] ?? 'active';
+
+        $group = FarmerGroup::create($validated);
+
+        return (new FarmerGroupResource($group->load('leader')->loadCount('members')))
+            ->additional([
+                'success' => true,
+                'message' => 'Kelompok tani berhasil ditambahkan.',
+            ])
+            ->response()
+            ->setStatusCode(201);
     }
 
     /**

@@ -45,6 +45,63 @@ class FarmerLandController extends Controller
     }
 
     /**
+     * POST /api/v1/mobile/farmer-lands
+     * Tambah lahan petani baru.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        Auth::shouldUse('collector');
+
+        $validated = $request->validate([
+            'farmer_id'               => ['required', 'integer', 'exists:users,id'],
+            'name'                    => ['required', 'string', 'max:255'],
+            'address'                 => ['nullable', 'string'],
+            'description'             => ['nullable', 'string'],
+            'latitude'                => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude'               => ['nullable', 'numeric', 'between:-180,180'],
+            'area_hectares'           => ['required', 'numeric', 'min:0'],
+            'boundary_geojson'        => ['nullable', 'array'],
+            'centroid_latitude'       => ['nullable', 'numeric', 'between:-90,90'],
+            'centroid_longitude'      => ['nullable', 'numeric', 'between:-180,180'],
+            'calculated_area_sqm'     => ['nullable', 'numeric', 'min:0'],
+            'calculated_area_hectare' => ['nullable', 'numeric', 'min:0'],
+            'plant_count'             => ['nullable', 'integer', 'min:0'],
+            'detail_geojson'          => ['nullable', 'array'],
+            'variety_id'              => ['nullable', 'exists:clones,id'], // ✅ diperbaiki
+            'planting_year'           => ['nullable', 'integer', 'min:1900', 'max:' . (date('Y') + 1)],
+            'photos'                  => ['nullable', 'array'],
+            'photos.*'                => ['string'],
+        ]);
+
+        // Pastikan farmer_id adalah user dengan role farmer
+        $farmer = User::farmers()->find($validated['farmer_id']);
+        if (! $farmer) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Petani tidak ditemukan atau user bukan ber-role farmer.',
+            ], 422);
+        }
+
+        // Default status draft
+        $validated['status'] = 'draft';
+
+        // Set boundary_updated_at jika boundary_geojson dikirim
+        if ($request->has('boundary_geojson')) {
+            $validated['boundary_updated_at'] = now();
+        }
+
+        $land = FarmerLand::create($validated);
+
+        return (new FarmerLandResource($land->fresh()->load(['farmer', 'variety'])))
+            ->additional([
+                'success' => true,
+                'message' => 'Lahan petani berhasil ditambahkan.',
+            ])
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    /**
      * GET /api/v1/mobile/farmer-lands/by-farmer/{farmerId}
      * Semua lahan milik satu petani.
      */
@@ -138,24 +195,23 @@ class FarmerLandController extends Controller
         }
 
         $validated = $request->validate([
-            'name'                => ['sometimes', 'string', 'max:255'],
-            'address'             => ['nullable', 'string'],
-            'description'         => ['nullable', 'string'],
-            'latitude'            => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude'           => ['nullable', 'numeric', 'between:-180,180'],
-            'area_hectares'       => ['sometimes', 'numeric', 'min:0'],
-            'boundary_geojson'    => ['nullable', 'array'],
-            'centroid_latitude'   => ['nullable', 'numeric', 'between:-90,90'],
-            'centroid_longitude'  => ['nullable', 'numeric', 'between:-180,180'],
-            'calculated_area_sqm' => ['nullable', 'numeric', 'min:0'],
+            'name'                    => ['sometimes', 'string', 'max:255'],
+            'address'                 => ['nullable', 'string'],
+            'description'             => ['nullable', 'string'],
+            'latitude'                => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude'               => ['nullable', 'numeric', 'between:-180,180'],
+            'area_hectares'           => ['sometimes', 'numeric', 'min:0'],
+            'boundary_geojson'        => ['nullable', 'array'],
+            'centroid_latitude'       => ['nullable', 'numeric', 'between:-90,90'],
+            'centroid_longitude'      => ['nullable', 'numeric', 'between:-180,180'],
+            'calculated_area_sqm'     => ['nullable', 'numeric', 'min:0'],
             'calculated_area_hectare' => ['nullable', 'numeric', 'min:0'],
-            'plant_count'         => ['nullable', 'integer', 'min:0'],
-            'detail_geojson'      => ['nullable', 'array'],
-            'variety_id'          => ['nullable', 'exists:clones,id'],
-            'planting_year'       => ['nullable', 'integer', 'min:1900', 'max:' . (date('Y') + 1)],
-            'altitude_mdpl'       => ['nullable', 'numeric', 'min:0', 'max:5000'],
-            'photos'              => ['nullable', 'array'],
-            'photos.*'            => ['string'],
+            'plant_count'             => ['nullable', 'integer', 'min:0'],
+            'detail_geojson'          => ['nullable', 'array'],
+            'variety_id'              => ['nullable', 'exists:clones,id'], // ✅ diperbaiki
+            'planting_year'           => ['nullable', 'integer', 'min:1900', 'max:' . (date('Y') + 1)],
+            'photos'                  => ['nullable', 'array'],
+            'photos.*'                => ['string'],
         ]);
 
         // Jika boundary_geojson diubah, update boundary_updated_at
@@ -270,7 +326,7 @@ class FarmerLandController extends Controller
                 'land_id'      => $land->id,
                 'status'       => $newStatus,
                 'notes'        => $validated['notes'],
-                'collector_id' => auth('collector')->id(), // <-- Diperbaiki: verified_by menjadi collector_id
+                'collector_id' => auth('collector')->id(),
             ]);
         }
 
@@ -312,10 +368,10 @@ class FarmerLandController extends Controller
             'message' => 'Statistik status lahan berhasil diambil.',
             'data'    => [
                 'total_lands'     => $totalLands,
-                'total_verified'  => $verifiedCount,  // Total Terverifikasi
-                'total_pending'   => $pendingCount,   // Total Pending (draft + submitted)
-                'total_rejected'  => $rejectedCount,  // Total Ditolak
-                'total_revision'  => $revisionCount,  // Total Perlu Revisi
+                'total_verified'  => $verifiedCount,
+                'total_pending'   => $pendingCount,
+                'total_rejected'  => $rejectedCount,
+                'total_revision'  => $revisionCount,
                 'breakdown'       => [
                     'draft'     => $counts['draft'] ?? 0,
                     'submitted' => $counts['submitted'] ?? 0,

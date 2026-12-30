@@ -269,10 +269,12 @@ Route::prefix('v1')->group(function () {
             // Route Farmer
             Route::get('/farmers/by-group/{groupId}', [App\Http\Controllers\Api\V1\Mobile\FarmerController::class, 'byGroup']);
             Route::get('/farmers/all', [App\Http\Controllers\Api\V1\Mobile\FarmerController::class, 'all']);
+            Route::post('/farmers', [App\Http\Controllers\Api\V1\Mobile\FarmerController::class, 'store']);
             Route::get('/farmers/{id}', [App\Http\Controllers\Api\V1\Mobile\FarmerController::class, 'show']);
 
             // Route Farmer Group
             Route::get('/farmer-groups', [App\Http\Controllers\Api\V1\Mobile\FarmerGroupController::class, 'index']);
+            Route::post('/farmer-groups', [App\Http\Controllers\Api\V1\Mobile\FarmerGroupController::class, 'store']);
             Route::get('/farmer-groups/{id}', [App\Http\Controllers\Api\V1\Mobile\FarmerGroupController::class, 'show']);
 
             // Route Clone (daftar klon untuk form survei collector)
@@ -281,6 +283,7 @@ Route::prefix('v1')->group(function () {
             // Route Farmer Land
             Route::get('/farmer-lands/stats', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'stats']);
             Route::get('/farmer-lands/by-farmer/{farmerId}', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'byFarmer']);
+            Route::post('/farmer-lands', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'store']);
             Route::get('/farmer-lands/{id}', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'show']);
             Route::get('/farmer-lands', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'index']);
             Route::post('/farmer-lands/{id}/confirm', [App\Http\Controllers\Api\V1\Mobile\FarmerLandController::class, 'confirm']);
