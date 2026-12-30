@@ -13,7 +13,7 @@ class CheckPermission
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next, string $menuSlug): Response
+    public function handle(Request $request, Closure $next, string $menuSlug, ?string $forcedAction = null): Response
     {
         $actionMap = [
             'index' => 'read',
@@ -59,7 +59,7 @@ class CheckPermission
         $routeParts = explode('.', $routeName);
         $method = end($routeParts);
 
-        $action = $routeNameMap[$routeName] ?? $actionMap[$method] ?? null;
+        $action = $forcedAction ?: ($routeNameMap[$routeName] ?? $actionMap[$method] ?? null);
 
         // Fail closed: unknown routes are denied instead of defaulting to read
         if ($action === null) {

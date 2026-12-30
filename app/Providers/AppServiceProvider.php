@@ -117,6 +117,24 @@ class AppServiceProvider extends ServiceProvider
         );
         $this->app->bind(\App\Contracts\Repositories\ContractRepository::class, \App\Repositories\ContractRepository::class);
         $this->app->bind(\App\Contracts\Repositories\PaymentRepository::class, \App\Repositories\PaymentRepository::class);
+
+        // Kalkulator Perdagangan Kopi
+        $this->app->bind(
+            \App\Contracts\Repositories\CalculatorParameterRepository::class,
+            \App\Repositories\CalculatorParameterRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\CalculatorScenarioRepository::class,
+            \App\Repositories\CalculatorScenarioRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\CalculatorSnapshotRepository::class,
+            \App\Repositories\CalculatorSnapshotRepository::class
+        );
+        $this->app->bind(
+            \App\Contracts\Repositories\CalculatorComparisonRepository::class,
+            \App\Repositories\CalculatorComparisonRepository::class
+        );
     }
 
     /**
@@ -157,12 +175,14 @@ class AppServiceProvider extends ServiceProvider
 
             if ($role) {
                 $menus = $role->menus()
-                    ->whereNull('parent_id')
+                    ->where('menus.is_active', true)
+                    ->whereNull('menus.parent_id')
                     ->wherePivot('can_read', true)
                     ->with(['children' => function ($q) use ($role) {
-                        $q->whereHas('roles', function ($rq) use ($role) {
-                            $rq->where('roles.id', $role->id)->where('can_read', true);
-                        })->orderBy('order_no');
+                        $q->where('menus.is_active', true)
+                            ->whereHas('roles', function ($rq) use ($role) {
+                                $rq->where('roles.id', $role->id)->where('can_read', true);
+                            })->orderBy('menus.order_no');
                     }])
                     ->orderBy('order_no')
                     ->get();

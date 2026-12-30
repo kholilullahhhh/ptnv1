@@ -80,3 +80,4 @@ require __DIR__ . '/modules/trading.php';
 require __DIR__ . '/modules/processing.php';
 require __DIR__ . '/modules/reporting.php';
 require __DIR__ . '/modules/catalog.php';
+require __DIR__ . '/modules/calculator.php';

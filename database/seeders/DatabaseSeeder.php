@@ -25,6 +25,9 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             SettingSeeder::class,
             ExtraMenuSeeder::class,
+            CalculatorMenuSeeder::class,
+            CalculatorParameterSeeder::class,
+            \Database\Seeders\Demo\DemoDataSeeder::class,
         ]);
     }
 }

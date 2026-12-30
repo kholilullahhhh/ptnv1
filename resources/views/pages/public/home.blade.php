@@ -47,15 +47,16 @@
   <div class="container">
     <div class="lp-hero-content">
       <span class="lp-eyebrow">Platform Perdagangan Kopi Premium</span>
-      <h1 class="lp-hero-title">Dari Origin hingga <em>Perdagangan Global</em>.</h1>
-      <p class="lp-hero-desc">COFTRACE menghubungkan petani, collector, kelompok, prosesor, koperasi, dan eksportir dalam satu ekosistem B2B yang menghadirkan transparansi harga acuan, verifikasi asal, pengolahan, standar kualitas, dan keterlacakan komoditas kopi.</p>
+      <h1 class="lp-hero-title">Prakarsa Inovatif <em>Produksi Fine Robusta</em>.</h1>
+      <p class="lp-hero-desc">Kami menghubungkan petani dan pelaku usaha Fine Robusta Tanggamus dalam rantai pasok yang inklusif dan transparan.</p>
       <div class="lp-hero-actions">
         <a href="{{ route('public.ecosystem') }}" class="lp-btn lp-btn-outline-light">Penjamin Mutu <i class="ri-arrow-right-line"></i></a>
       </div>
       <ul class="lp-hero-points">
-        <li><i class="ri-line-chart-line"></i><span>Harga acuan transparan</span></li>
-        <li><i class="ri-verified-badge-line"></i><span>Asal terverifikasi</span></li>
-        <li><i class="ri-route-line"></i><span>Keterlacakan menyeluruh</span></li>
+        <li><i class="ri-cup-line"></i><span>Kualitas Fine Robusta</span></li>
+        <li><i class="ri-node-tree"></i><span>Ketertelusuran produksi</span></li>
+        <li><i class="ri-price-tag-3-line"></i><span>Transparansi harga</span></li>
+        <li><i class="ri-hand-heart-line"></i><span>Model bisnis inklusif</span></li>
       </ul>
     </div>
   </div>
@@ -91,6 +92,113 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+{{-- REFERENSI HARGA FINE ROBUSTA --}}
+<section id="referensi-harga" class="lp-section lp-price-ref" aria-labelledby="lpPriceRefTitle">
+  <div class="container">
+    <header class="lp-price-ref-head">
+      <div>
+        <span class="lp-eyebrow">Referensi Harga</span>
+        <h2 class="lp-title" id="lpPriceRefTitle">Referensi Harga Fine Robusta</h2>
+      </div>
+      <p class="lp-lead">Gambaran harga acuan dan struktur biaya budidaya Fine Robusta musim panen 2026, sebagai referensi transparan bagi pelaku rantai pasok kopi.</p>
+    </header>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <article class="lp-price-card">
+          <div class="lp-price-card-head">
+            <span class="lp-price-card-icon" aria-hidden="true"><i class="ri-global-line"></i></span>
+            <div>
+              <h3>Skema Bursa London</h3>
+              <p>Harga apresiasi musim panen 2026</p>
+            </div>
+            <span class="lp-badge">US$/kg · Rp</span>
+          </div>
+          <div class="lp-price-card-body">
+            <div class="lp-price-metrics">
+              <div class="lp-price-metric">
+                <span>Harga kontrak London (US$/kg)</span>
+                <strong>2.666</strong>
+              </div>
+              <div class="lp-price-metric">
+                <span>Kurs BI (Rp)</span>
+                <strong>18.433</strong>
+              </div>
+              <div class="lp-price-metric">
+                <span>Harga asalan Robusta (Rp/kg)</span>
+                <strong>49.145</strong>
+              </div>
+            </div>
+
+            <div class="lp-price-range">
+              <p class="lp-price-range-title"><i class="ri-arrow-up-down-line" aria-hidden="true"></i> Rentang harga apresiasi</p>
+              <div class="lp-price-range-grid">
+                <div class="lp-price-range-item">
+                  <span>Batas bawah harga apresiasi (+US$0,80)</span>
+                  <strong>Rp 63.833<small>/kg</small></strong>
+                </div>
+                <span class="lp-price-range-arrow" aria-hidden="true"><i class="ri-arrow-right-line"></i></span>
+                <div class="lp-price-range-item">
+                  <span>Batas atas harga apresiasi (+US$1,50)</span>
+                  <strong>Rp 76.725<small>/kg</small></strong>
+                </div>
+              </div>
+              <div class="lp-price-range-bar" aria-hidden="true"><span></span></div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="col-lg-6">
+        <article class="lp-price-card">
+          <div class="lp-price-card-head">
+            <span class="lp-price-card-icon" aria-hidden="true"><i class="ri-calculator-line"></i></span>
+            <div>
+              <h3>Skema Biaya Tetap Harga Domestik</h3>
+              <p>Musim panen 2026</p>
+            </div>
+            <span class="lp-badge">Rp</span>
+          </div>
+          <div class="lp-price-card-body">
+            <ol class="lp-price-list">
+              <li>
+                <span class="lp-price-list-num" aria-hidden="true">01</span>
+                <span class="lp-price-list-label">Total biaya budidaya pra panen per hektar (Rp)</span>
+                <strong class="lp-price-list-value">21.000.000</strong>
+              </li>
+              <li>
+                <span class="lp-price-list-num" aria-hidden="true">02</span>
+                <span class="lp-price-list-label">Total biaya panen per hektar (Rp)</span>
+                <strong class="lp-price-list-value">33.000.000</strong>
+              </li>
+              <li>
+                <span class="lp-price-list-num" aria-hidden="true">03</span>
+                <span class="lp-price-list-label">Harga jual ceri merah per kg (Rp)</span>
+                <strong class="lp-price-list-value is-highlight">13.500</strong>
+              </li>
+              <li>
+                <span class="lp-price-list-num" aria-hidden="true">04</span>
+                <span class="lp-price-list-label">Total biaya paska panen per hektar (Rp)</span>
+                <strong class="lp-price-list-value">15.600.000</strong>
+              </li>
+              <li>
+                <span class="lp-price-list-num" aria-hidden="true">05</span>
+                <span class="lp-price-list-label">Harga jual greenbean fine robusta per kg (Rp)</span>
+                <strong class="lp-price-list-value is-highlight">80.500</strong>
+              </li>
+            </ol>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <p class="lp-price-ref-note">
+      <i class="ri-information-line" aria-hidden="true"></i>
+      <span>Angka referensi di atas bersifat indikatif untuk musim panen 2026 dan dapat berubah mengikuti pergerakan harga kontrak London, kurs BI, serta kondisi biaya di lapangan.</span>
+    </p>
   </div>
 </section>
 

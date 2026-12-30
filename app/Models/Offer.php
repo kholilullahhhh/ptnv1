@@ -16,6 +16,7 @@ class Offer extends Model
         'code', 'direction', 'offerer_id', 'receiver_id', 'lot_id', 'commodity_id',
         'variety_id', 'grade_id', 'quantity_kg', 'unit_price', 'currency', 'total_amount',
         'status', 'valid_until', 'notes', 'accepted_at', 'transaction_id',
+        'calculator_scenario_id', 'calculator_snapshot_id',
     ];
 
     protected $casts = [
@@ -59,5 +60,15 @@ class Offer extends Model
     public function transaction()
     {
         return $this->belongsTo(Transaction::class, 'transaction_id');
+    }
+
+    public function calculatorScenario()
+    {
+        return $this->belongsTo(CalculatorScenario::class, 'calculator_scenario_id');
+    }
+
+    public function calculatorSnapshot()
+    {
+        return $this->belongsTo(CalculatorResultSnapshot::class, 'calculator_snapshot_id');
     }
 }
