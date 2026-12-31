@@ -73,7 +73,7 @@
                     <span class="calc-note">Nilai di sini menjadi default seluruh kalkulator dan tercatat riwayat versinya.</span>
                 </div>
                 <div class="calc-card-body p-0 table-responsive">
-                    <table class="calc-table">
+                    <table class="calc-table calc-table-stack">
                         <thead>
                             <tr>
                                 <th>Kode / Nama</th>
@@ -89,31 +89,35 @@
                         <tbody>
                             @foreach($parameters as $parameter)
                                 <tr>
-                                    <td>
-                                        <div class="fw-semibold">{{ $parameter->name }}</div>
-                                        <div class="calc-note"><code>{{ $parameter->code }}</code> · v{{ $parameter->versions_count }} riwayat</div>
+                                    <td data-label="Parameter">
+                                        <div>
+                                            <div class="fw-semibold">{{ $parameter->name }}</div>
+                                            <div class="calc-note"><code>{{ $parameter->code }}</code> · v{{ $parameter->versions_count }} riwayat</div>
+                                        </div>
                                     </td>
-                                    <td><span class="calc-badge">{{ $categories[$parameter->category] ?? $parameter->category }}</span></td>
-                                    <td><span class="calc-badge forest">{{ $parameter->basis }}</span></td>
-                                    <td class="num fw-semibold">
-                                        {{ calc_num($parameter->current_value, 2) }}
-                                        <div class="calc-note">{{ $parameter->unit }}</div>
+                                    <td data-label="Kategori"><span class="calc-badge">{{ $categories[$parameter->category] ?? $parameter->category }}</span></td>
+                                    <td data-label="Basis"><span class="calc-badge forest">{{ $parameter->basis }}</span></td>
+                                    <td class="num fw-semibold" data-label="Nilai">
+                                        <div>
+                                            {{ calc_num($parameter->current_value, 2) }}
+                                            <div class="calc-note">{{ $parameter->unit }}</div>
+                                        </div>
                                     </td>
-                                    <td class="calc-note" style="max-width: 180px;">{{ $parameter->source ?: '—' }}</td>
-                                    <td class="calc-note">{{ $parameter->effective_date?->format('d/m/Y') ?? '—' }}</td>
-                                    <td>
+                                    <td class="calc-note" style="max-width: 180px;" data-label="Sumber">{{ $parameter->source ?: '—' }}</td>
+                                    <td class="calc-note" data-label="Efektif">{{ $parameter->effective_date?->format('d/m/Y') ?? '—' }}</td>
+                                    <td data-label="Status">
                                         @if($parameter->is_active)
                                             <span class="calc-badge forest">Aktif</span>
                                         @else
                                             <span class="calc-badge danger">Nonaktif</span>
                                         @endif
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end" data-label="Aksi">
                                         <div class="d-inline-flex gap-1">
                                             <a href="{{ route('calculator.parameters.edit', $parameter->id) }}" class="btn btn-sm btn-outline-secondary" title="Lihat / Ubah">
                                                 <i class="ri-{{ $canManageParameters ? 'edit-2-line' : 'eye-line' }}"></i>
                                             </a>
-                                            @if($canManageParameters && $canManageParameters)
+                                            @if($canManageParameters)
                                                 <form method="POST" action="{{ route('calculator.parameters.destroy', $parameter->id) }}" onsubmit="return confirm('Hapus/nonaktifkan parameter {{ $parameter->code }}?');">
                                                     @csrf
                                                     @method('DELETE')

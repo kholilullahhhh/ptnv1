@@ -12,24 +12,11 @@
     $isEdit = $scenario && $canEditParameter;
     $canSubmit = $scenario ? $canEditParameter : $canSimulate;
     $formAction = $isEdit ? route('calculator.scenarios.update', $scenario->id) : route("calculator.{$module}.calculate");
+    $submitLabel = $isEdit ? 'Perbarui & Hitung Ulang' : 'Hitung HPP & Harga Jual';
 @endphp
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="calc-app">
-        <div class="calc-hero">
-            <div class="calc-breadcrumb"><a href="{{ route('calculator.dashboard.index') }}">Kalkulator Kopi</a> / HPP & Harga Jual</div>
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-                <div>
-                    <h1>{{ $pageTitle }}</h1>
-                    <p>{{ $pageSubtitle }}</p>
-                </div>
-                <div class="d-flex gap-2 flex-wrap">
-                    @if($scenario)
-                        <a href="{{ route('calculator.scenarios.show', $scenario->id) }}" class="btn btn-outline-secondary"><i class="ri-file-list-3-line me-1"></i>Detail Skenario</a>
-                    @endif
-                    <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-outline-secondary"><i class="ri-history-line me-1"></i>Riwayat</a>
-                </div>
-            </div>
-        </div>
+        @include('pages.calculator.partials.module-hero')
 
         <form method="POST" action="{{ $formAction }}" data-calc-form>
             @csrf
@@ -39,72 +26,96 @@
 
             <div class="calc-card">
                 <div class="calc-card-header">
-                    <h5><i class="ri-money-dollar-circle-line me-1"></i>Input HPP & Target Harga Jual</h5>
+                    <h5><i class="ri-money-dollar-circle-line me-1"></i>Hitung HPP &amp; rekomendasi harga jual</h5>
                     @if($scenario)<span class="calc-badge">{{ $scenario->code }}</span>@endif
                 </div>
                 <div class="calc-card-body">
                     <fieldset @disabled(!$canSubmit)>
+                        <div class="calc-form-section">
+                            <div class="calc-section-title"><i class="ri-seedling-line"></i>Bahan baku &amp; rendemen</div>
+                            <div class="calc-section-desc">Tentukan harga bahan baku ceri dan hasil green bean yang diperoleh.</div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label" for="ceri_merah_price">Harga ceri merah (opsional)</label>
+                                    <div class="calc-field-unit">
+                                        <input type="number" step="0.01" min="0" id="ceri_merah_price" name="inputs[ceri_merah_price]"
+                                               class="form-control @error('inputs.ceri_merah_price') is-invalid @enderror"
+                                               value="{{ $val('ceri_merah_price') }}" placeholder="Kosongkan = dihitung dari biaya kebun">
+                                        <span class="unit">Rp/kg</span>
+                                    </div>
+                                    @error('inputs.ceri_merah_price')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="rendemen_percent">Hasil green bean dari kopi ceri</label>
+                                    <div class="calc-field-unit">
+                                        <input type="number" step="0.01" min="0.01" max="80" id="rendemen_percent" name="inputs[rendemen_percent]"
+                                               class="form-control @error('inputs.rendemen_percent') is-invalid @enderror"
+                                               value="{{ $val('rendemen_percent', $defaultInputs['rendemen_percent'] ?? 20) }}" placeholder="contoh: 20">
+                                        <span class="unit">%</span>
+                                    </div>
+                                    <div class="calc-help">20% berarti 5 kg ceri menjadi 1 kg green bean.</div>
+                                    @error('inputs.rendemen_percent')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="monthly_capacity_gb_kg">Kemampuan produksi per bulan</label>
+                                    <div class="calc-field-unit">
+                                        <input type="number" step="any" min="0.0001" id="monthly_capacity_gb_kg" name="inputs[monthly_capacity_gb_kg]"
+                                               class="form-control @error('inputs.monthly_capacity_gb_kg') is-invalid @enderror"
+                                               value="{{ $val('monthly_capacity_gb_kg', $defaultInputs['monthly_capacity_gb_kg'] ?? 2000) }}" placeholder="contoh: 2.000">
+                                        <span class="unit">kg GB/bln</span>
+                                    </div>
+                                    @error('inputs.monthly_capacity_gb_kg')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="calc-form-section">
+                            <div class="calc-section-title"><i class="ri-price-tag-3-line"></i>Target keuntungan &amp; harga jual</div>
+                            <div class="calc-section-desc">Harga jual rekomendasi dihitung dari HPP ditambah target keuntungan. Bila harga pasar sudah diketahui, isi harga jual sendiri.</div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label" for="target_margin_percent">Target keuntungan</label>
+                                    <div class="calc-field-unit">
+                                        <input type="number" step="0.1" min="-100" max="1000" id="target_margin_percent" name="inputs[target_margin_percent]"
+                                               class="form-control @error('inputs.target_margin_percent') is-invalid @enderror"
+                                               value="{{ $val('target_margin_percent', $defaultInputs['target_margin_percent'] ?? 10) }}" placeholder="contoh: 10">
+                                        <span class="unit">%</span>
+                                    </div>
+                                    <div class="calc-help">Tambahan di atas HPP. Contoh: 10%.</div>
+                                    @error('inputs.target_margin_percent')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label" for="selling_price_per_kg_gb">Harga jual yang ditentukan (opsional)</label>
+                                    <div class="calc-field-unit">
+                                        <input type="number" step="0.01" min="0" id="selling_price_per_kg_gb" name="inputs[selling_price_per_kg_gb]"
+                                               class="calc-form-control form-control @error('inputs.selling_price_per_kg_gb') is-invalid @enderror"
+                                               value="{{ $val('selling_price_per_kg_gb') }}" placeholder="Kosongkan = HPP × (1 + target keuntungan)">
+                                        <span class="unit">Rp/kg GB</span>
+                                    </div>
+                                    <div class="calc-help">Isi bila harga jual sudah ditetapkan pasar atau pembeli.</div>
+                                    @error('inputs.selling_price_per_kg_gb')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                                </div>
+                            </div>
+                            <div class="calc-help mt-2"><i class="ri-information-line me-1"></i>HPP = bahan baku + biaya proses + biaya tetap bulanan yang dibagi ke kapasitas produksi.</div>
+                        </div>
+
                         @include('pages.calculator.partials.scenario-meta')
-                        <hr class="my-3">
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <label class="form-label" for="ceri_merah_price">Harga Ceri Merah (Rp/kg, opsional)</label>
-                                <input type="number" step="0.01" min="0" id="ceri_merah_price" name="inputs[ceri_merah_price]" class="form-control" value="{{ $val('ceri_merah_price') }}" placeholder="Kosongkan = hitung dari biaya budidaya">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label" for="rendemen_percent">Rendemen (%)</label>
-                                <input type="number" step="0.01" min="0.01" max="80" id="rendemen_percent" name="inputs[rendemen_percent]" class="form-control" value="{{ $val('rendemen_percent', $defaultInputs['rendemen_percent'] ?? 20) }}">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label" for="target_margin_percent">Target Margin (%)</label>
-                                <input type="number" step="0.1" min="-100" max="1000" id="target_margin_percent" name="inputs[target_margin_percent]" class="form-control" value="{{ $val('target_margin_percent', $defaultInputs['target_margin_percent'] ?? 10) }}">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label" for="monthly_capacity_gb_kg">Kapasitas (kg GB/bulan)</label>
-                                <input type="number" step="any" min="0.0001" id="monthly_capacity_gb_kg" name="inputs[monthly_capacity_gb_kg]" class="form-control" value="{{ $val('monthly_capacity_gb_kg', $defaultInputs['monthly_capacity_gb_kg'] ?? 2000) }}">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label" for="selling_price_per_kg_gb">Harga Jual Eksplisit (opsional)</label>
-                                <input type="number" step="0.01" min="0" id="selling_price_per_kg_gb" name="inputs[selling_price_per_kg_gb]" class="form-control" value="{{ $val('selling_price_per_kg_gb') }}" placeholder="Kosongkan = HPP × (1 + margin)">
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label">Catatan</label>
-                                <div class="form-control bg-light small">HPP = bahan baku + biaya proses variabel + overhead tetap teralokasi.</div>
-                            </div>
-                        </div>
-                        <div class="mt-4">
-                            <div class="fw-semibold mb-2">Parameter Pascapanen & Operasional Tetap</div>
-                            @include('pages.calculator.partials.overrides', ['categories' => ['pascapanen', 'operasional']])
-                        </div>
+                        @include('pages.calculator.partials.overrides', ['categories' => ['pascapanen', 'operasional']])
                     </fieldset>
 
-                    <div class="calc-form-actions">
-                        @if(!$canSubmit)
-                            <span class="calc-badge warn"><i class="ri-lock-line"></i>Mode baca — izin simulasi diperlukan</span>
-                        @else
-                            @if(!$scenario)
-                                <div class="form-check me-auto">
-                                    <input class="form-check-input" type="checkbox" value="1" name="save_scenario" id="save_scenario" @checked(old('save_scenario'))>
-                                    <label class="form-check-label" for="save_scenario">Simpan sebagai skenario dan buat snapshot</label>
-                                </div>
-                            @endif
-                            <button type="submit" class="btn btn-primary" data-primary-submit data-loading-text="{{ $isEdit ? 'Menyimpan...' : 'Menghitung...' }}">
-                                <i class="ri-calculator-line me-1"></i>{{ $isEdit ? 'Perbarui & Hitung Ulang' : 'Hitung HPP & Harga Jual' }}
-                            </button>
-                        @endif
-                    </div>
+                    @include('pages.calculator.partials.form-actions')
                 </div>
             </div>
         </form>
 
         @if($result)
-            @include('pages.calculator.partials.result-meta', ['result' => $result])
+            @include('pages.calculator.partials.result-highlight', ['module' => $module])
             @include('pages.calculator.partials.result-hpp', ['result' => $result])
         @else
             <div class="calc-empty">
                 <i class="ri-money-dollar-circle-line"></i>
                 <div class="calc-serif fs-4 mt-2">Belum ada hasil perhitungan</div>
-                <p class="mb-0">Tetapkan rendemen, biaya proses, dan target margin untuk melihat HPP serta harga jual per kg green bean.</p>
+                <p class="mb-0">Isi hasil green bean dan target keuntungan, lalu tekan <strong>Hitung HPP &amp; Harga Jual</strong>.</p>
             </div>
         @endif
     </div>

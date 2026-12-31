@@ -13,6 +13,31 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // Pulihkan tombol bila halaman dikembalikan dari cache browser (tombol Back)
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('form[data-calc-form] [data-primary-submit]').forEach(function (btn) {
+            if (btn.dataset.loading === '1') {
+                btn.dataset.loading = '0';
+                btn.classList.remove('is-loading');
+                btn.innerHTML = btn.dataset.originalHtml || btn.innerHTML;
+            }
+        });
+    });
+    document.querySelectorAll('[data-primary-submit]').forEach(function (btn) {
+        btn.dataset.originalHtml = btn.innerHTML;
+    });
+
+    // Bila pengguna memilih menyimpan skenario, buka pengaturan nama & data pendukung
+    const saveCheckbox = document.getElementById('save_scenario');
+    const scenarioDetails = document.getElementById('calcScenarioDetails');
+    if (saveCheckbox && scenarioDetails) {
+        saveCheckbox.addEventListener('change', function () {
+            if (this.checked) {
+                scenarioDetails.open = true;
+            }
+        });
+    }
+
     // Prefill data petani/lahan (hanya mengisi input, pengguna tetap dapat mengubah)
     const dataEl = document.getElementById('calc-prefill-data');
     if (dataEl) {

@@ -21,7 +21,7 @@
                     <h1>{{ $pageTitle }}</h1>
                     <p>{{ $pageSubtitle }}</p>
                 </div>
-                <div class="d-flex gap-2 flex-wrap">
+                <div class="calc-inline-actions">
                     <a href="{{ route('calculator.scenarios.index') }}" class="btn btn-outline-secondary"><i class="ri-history-line me-1"></i>Riwayat</a>
                     <a href="{{ route('calculator.cultivation.index') }}" class="btn btn-outline-secondary"><i class="ri-add-line me-1"></i>Simulasi Baru</a>
                 </div>
@@ -29,7 +29,7 @@
         </div>
 
         @if($savedComparison)
-            <div class="alert alert-info border-0 mb-3">
+            <div class="calc-note mb-3">
                 <i class="ri-save-3-line me-1"></i>Perbandingan disimpan sebagai <strong>{{ $savedComparison->name }}</strong> pada {{ $savedComparison->created_at?->format('d/m/Y H:i') }}.
                 @if($savedComparison->notes) Catatan: {{ $savedComparison->notes }}@endif
             </div>
@@ -42,7 +42,13 @@
                 <p class="mb-0">Pilih 2–6 skenario dari halaman Riwayat Simulasi untuk melihat perbandingan metrik.</p>
             </div>
         @else
-            <div class="row g-3 mb-3">
+            <div class="calc-section-head">
+                <div>
+                    <h2>Ringkasan skenario</h2>
+                    <p>Angka utama setiap skenario yang dibandingkan.</p>
+                </div>
+            </div>
+            <div class="row g-3 mb-4">
                 @foreach($columns as $column)
                     <div class="col-md-6 col-xl-{{ (int) (12 / max(1, min(4, count($columns)))) }}">
                         <div class="calc-metric">
@@ -54,9 +60,9 @@
                                 <a href="{{ route('calculator.scenarios.show', $column['id']) }}" class="text-decoration-none">{{ $column['name'] }}</a>
                             </div>
                             <div class="calc-kv"><span>HPP / kg GB</span><span>{{ calc_rp($column['values']['hpp_per_kg_gb']) }}</span></div>
-                            <div class="calc-kv"><span>Harga Jual / kg GB</span><span>{{ calc_rp($column['values']['selling_price_per_kg_gb']) }}</span></div>
-                            <div class="calc-kv"><span>Laba Bulanan</span><span>{{ calc_rp($column['values']['profit_monthly']) }}</span></div>
-                            <div class="calc-kv"><span>BEP Unit</span><span>{{ calc_num($column['values']['bep_units_kg'], 2) }} kg</span></div>
+                            <div class="calc-kv"><span>Harga jual / kg GB</span><span>{{ calc_rp($column['values']['selling_price_per_kg_gb']) }}</span></div>
+                            <div class="calc-kv"><span>Laba bulanan</span><span>{{ calc_rp($column['values']['profit_monthly']) }}</span></div>
+                            <div class="calc-kv"><span>BEP unit</span><span>{{ calc_num($column['values']['bep_units_kg'], 2) }} kg</span></div>
                         </div>
                     </div>
                 @endforeach
@@ -65,6 +71,7 @@
             <div class="calc-card">
                 <div class="calc-card-header">
                     <h5><i class="ri-table-line me-1"></i>Matriks Perbandingan Metrik</h5>
+                    <span class="calc-note">Geser tabel ke kanan untuk melihat semua skenario.</span>
                 </div>
                 <div class="calc-card-body p-0 table-responsive">
                     <table class="calc-table">
@@ -97,19 +104,22 @@
                 </div>
             </div>
 
-            <div class="calc-card">
-                <div class="calc-card-header">
-                    <h5><i class="ri-seedling-line me-1"></i>Perbandingan Rendemen Ideal vs Konservatif</h5>
-                </div>
-                <div class="calc-card-body p-0 table-responsive">
+            <details class="calc-disclosure" open>
+                <summary>
+                    <span>
+                        Perbandingan rendemen ideal vs konservatif
+                        <span class="summary-sub">Dampak perbedaan rendemen terhadap HPP per kg green bean.</span>
+                    </span>
+                </summary>
+                <div class="calc-disclosure-body p-0 table-responsive">
                     <table class="calc-table">
                         <thead>
                             <tr>
                                 <th>Skenario</th>
-                                <th class="num">Rendemen Ideal</th>
-                                <th class="num">HPP Ideal</th>
-                                <th class="num">Rendemen Konservatif</th>
-                                <th class="num">HPP Konservatif</th>
+                                <th class="num">Rendemen ideal</th>
+                                <th class="num">HPP ideal</th>
+                                <th class="num">Rendemen konservatif</th>
+                                <th class="num">HPP konservatif</th>
                                 <th class="num">Selisih HPP</th>
                             </tr>
                         </thead>
@@ -127,7 +137,7 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </details>
         @endif
     </div>
 </div>
